@@ -2810,7 +2810,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.10';
+const APPVER='22.11';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -5995,7 +5995,7 @@ function onTick(){
   if(S.hr.bpm){ $('rHR').textContent=S.hr.bpm; $('rHRZ').textContent=T.noHR?'참고 안 함':S.hrLocked?(S.hrWhy==='drop'?'갑자기 떨어짐 · 미사용':'걸음과 같음 · 미사용'):(S.cad&&S.cad.spm>=LOCK_CAD&&S.hr.bpm>100&&Math.abs(S.hr.bpm-S.cad.spm)<=3)?'걸음 수와 같음 · 확인 중':hrZone(S.hr.bpm);
     /* 어느 세기로 얼마나 뛰었나 — 끝나고 '회색지대'를 짚으려면 이게 있어야 한다.
        심박이 걸음 박자를 따라가는 동안(잠김)은 세지 않는다 — 전엔 판정에선 빼고 존 시간엔 넣어, 결과에 '상한 37/40'과 'Z4 이상 82%'가 같이 나왔다(2026-11-16 실제 기기) */
-    if(S.hrLocked&&!S.paused)S.lockedSec+=Math.min(TD,5);
+    if(S.hrLocked&&!S.paused){ S.lockedSec+=Math.min(TD,5); S.lapLock=(S.lapLock||0)+Math.min(TD,5); S.lockLastEl=S.elapsed; }
     else if(S.zoneSec)S.zoneSec[Math.min(4,hrZoneIx(S.hr.bpm)-1)]+=Math.min(TD,5); }   /* 화면이 꺼졌다 돌아온 틱(최대 60초)을 한 심박 값으로 채우지 않는다 */
 
   /* 속도 칸 — GPS가 끊기면 마지막 페이스를 멈춰서 보여 준다 */
@@ -6144,17 +6144,22 @@ function onTick(){
     DEV.speak((S.hr.samples&&S.hr.samples.length)?'심박이 끊겼습니다. 속도로 코칭합니다.':S.hr.dev||BT.dev?'심박을 기다리는 중입니다. 우선 속도로 코칭합니다.':'심박계가 없어 속도로 코칭합니다.'); }   /* 뛰는 중에 들어오다 끊긴 것은 '심박계 없이'가 아니다 */
   if(S.noHrSaid&&S.hr.bpm&&!S.hrBackSaid){ S.hrBackSaid=true; DEV.speak(`심박이 들어옵니다. 지금 ${S.hr.bpm}입니다. 심박으로 코칭합니다.`); }
   /* 같은 구간 안 심박 표류 — 속도는 그대로인데 심박만 오르면 피로·더위·탈수 신호다 */
-  if(S.hr.bpm&&!tg.hard&&S.liveDrift!==S.segIx){
+  /* 심박을 못 믿은 시간(급락·걸음 잠김)이 기준(10~15분)이나 최근 5분에 있으면 표류를 재지 않는다 */
+  const lkE=S.lockLastEl, lkBad=S.hrLocked||(lkE!=null&&(S.elapsed-lkE<300||(lkE-S.segStart.t>=540&&lkE-S.segStart.t<=900)));
+  if(S.hr.bpm&&!tg.hard&&S.liveDrift!==S.segIx&&!lkBad){
     const segT=S.elapsed-S.segStart.t, ss=S.hr.segSamples;
     /* 심혈관 표류(cardiovascular drift)는 보통 10~15분 뒤부터 뚜렷 — 15분 넘은 구간에서, 5~8분 구간을 기준으로 마지막 3분과 비교(기준 대비 5% 이상·6회 이상) */
-    if(segT>900&&ss.length>700){
-      const a=ss.slice(Math.floor(ss.length*300/segT),Math.floor(ss.length*480/segT)), b=ss.slice(-Math.floor(ss.length*180/segT));
+    /* v22.11 — 전엔 15분째에 5~8분과 12~15분을 비교해, 웜업 중 심박이 오르는 것을 '같은 속도에서 +9 — 피로?'로 남겼다(실제 화면 2026-11-29: 1~3km 심박 160→170→173).
+       심혈관 표류는 10분 넘게 일정하게 뛴 뒤의 오름(Coyle·González-Alonso 2001) — 기준 10~15분, 30분 넘은 뒤 마지막 5분과 비교 */
+    if(segT>1800&&ss.length>1200){
+      const a=ss.slice(Math.floor(ss.length*600/segT),Math.floor(ss.length*900/segT)), b=ss.slice(-Math.floor(ss.length*300/segT));
       const avg=x=>x.length?x.reduce((u,v)=>u+v,0)/x.length:NaN, up=Math.round(avg(b)-avg(a));
-      const pw=S.win&&S.win.length>1, steady=!isFinite(p)||!S.segPace0||Math.abs(p-S.segPace0)<=12;
-      if(up>=Math.max(6,avg(a)*0.05)&&steady){ S.liveDrift=S.segIx; S.drift={seg:S.segIx,bpm:up,at:Math.round(S.elapsed)};
+      const pw=S.win&&S.win.length>1, steady=!isFinite(p)||!S.segPace10||Math.abs(p-S.segPace10)<=12;
+      if(up>=Math.max(6,avg(a)*0.05)&&steady){ S.liveDrift=S.segIx; S.drift={seg:S.segIx,bpm:up,at:Math.round(S.elapsed),km:+(S.dist/1000).toFixed(1),v:2};
         DEV.buzz(BZ.off); DEV.speak(`같은 속도인데 심박이 ${up} 올랐습니다. 속도를 늦추세요.`,true); }
     }
     if(segT>150&&segT<200&&isFinite(p))S.segPace0=p;
+    if(segT>750&&segT<800&&isFinite(p))S.segPace10=p;   /* 표류 기준(10~15분)의 속도 */
   }
   /* 구간 전환이 가까우면 */
   /* 상한 바로 위(또는 넘은 지 10초 안) — '좋아요'라고 하면 위에 적힌 '♥상한 아래'와 어긋난다. 말은 안 하고 화면만 노랗게 */
@@ -6265,7 +6270,7 @@ function onTick(){
     const lapPace=dd>0.1?dt/dd:NaN;
     const lapCad=cadence()||null;
     const lapEst=!!(S.gpsGap||(S.gapEndEl&&S.elapsed-S.gapEndEl<3));
-    S.splits.push(Object.assign({km:S.lapKm,time:dt,pace:lapPace,hr:lapHR,cad:lapCad},lapEst?{est:true}:{}));
+    S.splits.push(Object.assign({km:S.lapKm,time:dt,pace:lapPace,hr:lapHR,cad:lapCad},lapEst?{est:true}:{},(S.lapLock||0)>=dt*0.5&&lapHR?{hrOff:true}:{})); S.lapLock=0;
     S.lapStart={d:km,t:S.elapsed,h:S.hr.samples.length,seg:S.segIx};
 
     /* 1km마다 무조건 — 몇 킬로 · 이번 1km 페이스 · 총 거리 · 평균 페이스. 판정·지시는 그 뒤에 붙는다 */
@@ -6807,7 +6812,9 @@ function renderSummary(completed){
     ap:S.apN?{n:S.apN,sec:Math.round(S.apSec||0)}:null,   /* 자동 일시정지 — 횟수·뺀 시간 */
     gq:S.gq?{n:S.gq.n,bad:S.gq.bad,acc:S.gq.n?Math.round(S.gq.sum/S.gq.n):null,max:S.gq.max,gapN:S.gapN||0,gapSec:Math.round(S.gq.gapSec||0),rearm:S.gq.rearm||0,err:S.gq.err||0}:null,   /* GPS 품질 */   /* 화면 꺼짐·다른 앱으로 위치를 못 받은 시간 */
     hrAvg,hrMax:Math.max(heldMax(S.hr.samples,5)||S.hr.max||0,hrAvg||0)||null,   /* 최고는 평균보다 낮을 수 없다 — 값이 1~2씩 흔들리면 '5초 유지' 값이 평균보다 낮게 나왔다(평균 138 · 최고 137, 2026-11-17 시험) */   /* 최고 심박 = 5초 넘게 유지된 값 — 광학 센서가 한 번 튄 값이 아니라 */
-    hrMaxHeld:heldMax(S.hr.samples,30),drift:S.drift||null,cadAvg,cadRun:(()=>{ const a=cc.filter(v=>v>=130); return a.length>20&&a.length<cc.length*0.97?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null; })(),cadWhy,cadSrc:(cadAvg&&S.cad&&(S.cad.wN||0)>cc.length/2)?'dev':undefined,cal,calW:(PROF.w||null),calWalkKm:useW?calSplit.walkKm:undefined,asc:isFinite(S.asc)?Math.round(S.asc):null,desc:isFinite(S.desc)?Math.round(S.desc):null,
+    hrMaxHeld:heldMax(S.hr.samples,30),drift:S.drift||null,cadAvg,cadRun:(()=>{ const a=cc.filter(v=>v>=130); return a.length>20&&a.length<cc.length*0.97?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null; })(),cadWhy,cadSrc:(cadAvg&&S.cad&&(S.cad.wN||0)>cc.length/2)?'dev':undefined,cal,calW:(PROF.w||null),calWalkKm:useW?calSplit.walkKm:undefined,mv:(()=>{ try{ const m=moveSplit((S.pts||[]).filter(p=>isFinite(p.t)&&!p.veh).map(p=>({lat:p.lat,lon:p.lon,t:p.t/1000}))); if(!m)return undefined;
+      let lim=5, P; do{ P=[]; m.parts.forEach(x=>{ const L=P[P.length-1]; if(L&&(L.k===x.k||x.d<lim))L.d+=x.d; else P.push({k:x.k,d:x.d}); }); lim*=2; }while(P.length>300);
+      return {run:Math.round(m.run),walk:Math.round(m.walk),stop:Math.round(m.stop),tot:Math.round(m.tot),parts:P.map(x=>({k:x.k,d:Math.round(x.d)}))}; }catch(e){ return undefined; } })(),asc:isFinite(S.asc)?Math.round(S.asc):null,desc:isFinite(S.desc)?Math.round(S.desc):null,
     ceilSec:Math.round(S.ceilSec),ceilRatio:+ceilRatio.toFixed(3),
     zones:(S.zoneSec||[]).map(x=>Math.round(x)), zoneB:zoneBounds(),
     hrOverSec:Math.round(S.hrOverSec),hrOverRatio:+hrOverRatio.toFixed(3),spread,distRatio:isFree?null:+distRatio.toFixed(3),
@@ -6815,7 +6822,7 @@ function renderSummary(completed){
     ceiling:s.ceiling||null, cadGoal:S.cadGoal||null, hrCap:(T.hrZone&&T.hrZone[1])||null, hour:new Date(S.t0||Date.now()).getHours(),
     th:{spread:TH.spread,ceil:TH.ceil,hrOver:TH.hrOver,dist:TH.dist},
     breath:S.breath?S.breath.blocks:null, act:S.act||'run',
-    splits:S.splits.map(x=>Object.assign({km:x.km,sec:Math.round(x.time),pace:Math.round(x.pace),hr:x.hr,cad:x.cad},x.part?{part:x.part}:{},x.est?{est:true}:{})),
+    splits:S.splits.map(x=>Object.assign({km:x.km,sec:Math.round(x.time),pace:Math.round(x.pace),hr:x.hr,cad:x.cad},x.part?{part:x.part}:{},x.est?{est:true}:{},x.hrOff?{hrOff:true}:{})),
     segments:S.segRecords.map(r=>({nm:r.nm,plan:r.plan,pace:isFinite(r.actual)?Math.round(r.actual):null,
       km:+r.dist.toFixed(3),sec:Math.round(r.time),hr:r.hr,hrTop:r.hrTop,hrEnd:r.hrEnd,
       drop:r.drop,cad:r.cad,hard:r.hard,extra:!!r.extra,pass:segPass(r)})),
@@ -6886,9 +6893,12 @@ function hrAvgOf(r){ const f=hrFixOf(r); return (f&&f.hrAvg)||r.hrAvg; }
 function hrDropStopped(r){ try{ const D=r&&r.hrDrop, tr=r&&r.track; if(!D||!isFinite(+D.km)||!Array.isArray(tr)||tr.length<10)return false;
   const W=window.__hrDS||(window.__hrDS=new WeakMap()); if(W.has(r))return W.get(r);
   let d=0, out=false; const lo=(+D.km-0.4)*1000, hi=(+D.km+0.2)*1000; let slow=0;
+  /* 빈 곳 기준 = 10초와 저장 간격의 1.5배 중 큰 값 — 3시간 기록은 18초마다 한 점만 남아, 전엔 모든 급락이 '멈춤 때문'으로 보여 안내가 사라졌다(실제 화면 2026-11-29 30km) */
+  const tsOf=p=>+p.t>1e12?+p.t/1000:+p.t, gs=[]; for(let i=1;i<tr.length;i++){ const g=tsOf(tr[i])-tsOf(tr[i-1]); if(g>0&&isFinite(g))gs.push(g); } gs.sort((a,b)=>a-b);
+  const gapLim=Math.max(10,(gs.length?gs[Math.floor(gs.length/2)]:1)*1.5);
   for(let i=1;i<tr.length;i++){ const a=tr[i-1], b=tr[i], m=haversine(a,b); d+=m; if(d<lo)continue; if(d>hi)break;
-    const ta=+a.t>1e12?+a.t/1000:+a.t, tb=+b.t>1e12?+b.t/1000:+b.t, dt=tb-ta; if(!isFinite(dt))continue;
-    if(dt>10){ out=true; break; } if(dt>0&&m/dt<1){ slow+=dt; if(slow>10){ out=true; break; } } else slow=0; }
+    const ta=tsOf(a), tb=tsOf(b), dt=tb-ta; if(!isFinite(dt))continue;
+    if(dt>gapLim){ out=true; break; } if(dt>0&&m/dt<1){ slow+=dt; if(slow>10){ out=true; break; } } else slow=0; }
   W.set(r,out); return out; }catch(e){ return false; } }
 function hrDropOf(r){ if(!r)return null; if(r.hrDrop)return hrDropStopped(r)?null:r.hrDrop; const f=hrFixOf(r); return f?f.drop:null; }
 function paintZones(host,zs,T,zbIn){
@@ -12240,7 +12250,7 @@ function routeWire(root,r,st,full){
     const JM=splitJumps(r.splits,r.type||'free'), fullOK=LS&&g==='km'?LS.filter(x=>!x.part&&x.pace&&!JM.has(x.j+1)):[], fast=fullOK.length>1?fullOK.reduce((m,x)=>x.pace<m.pace?x:m):null;
     sw.hidden=!pcd.lo; sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.mm===st.mode));
     paintMap(mh,pace?pcd.tr:r.track,r.segments,null,{laps:st.sel!=null?G:null,sel:st.sel,full,onTap:full?null:()=>routeFull(r,st,paint)});
-    if(pace) lg.innerHTML=`<span class="pgl">더 느림 ${fmtPace(pcd.hi)}</span><span class="pgr">${PACE_COLS.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span class="pgl">${fmtPace(pcd.lo)} 더 빠름</span>`;
+    if(pace) lg.innerHTML=`<span class="pgl">${fmtPace(pcd.hi)}보다 느림</span><span class="pgr">${PACE_COLS.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span class="pgl">${fmtPace(pcd.lo)}보다 빠름</span>`;   /* 끝 색 = 가장 느린·빠른 5% — 전엔 '4'48" 더 빠름' 옆에 '가장 빠른 1km 4'37"'가 같이 보였다 */
     else { const has=new Set(r.track.map(p=>ptColor(p,r.segments)));
       /* 프리런은 구간 종류가 없다 — 전엔 초록 선에 '이지'라고 붙어, 목표 없이 뛴 기록이 이지런처럼 보였다(실제 기기 2026-11-18) */
       const free=r.type==='free'||(r.act&&r.act!=='run');
@@ -12375,6 +12385,7 @@ function promiseRows(r,s){
   const z=hrZonesOf(r)||[], zt=z.reduce((a,b)=>a+b,0);
   if(hrDropOf(r)) rows.push(['심박',`${hrDropOf(r).km}km쯤 갑자기 ${hrDropOf(r).d} 떨어짐 — 속도는 그대로라 심박계 문제로 보고 그 뒤 심박은 존·평균·판정에서 뺌 · 밴드를 조이거나 팔 안쪽으로`,'']);
   else if(r.hrSuspect&&(r.zones||[]).some(v=>v>0)) rows.push(['심박',`걸음 수와 같아 판정에서 뺌${r.hrLockSec?` (${fmtClock(r.hrLockSec)})`:''} — 속도로 판정`,'']);
+  else if(r.hrLockSec>=60) rows.push(['심박',`심박 값이 이상한 ${fmtClock(r.hrLockSec)}(갑자기 떨어짐·걸음 수와 같음)은 존·평균·부하에서 뺌 — 1km 표·그래프의 심박은 그대로`,'']);   /* 전엔 뺀 시간이 TRIMP 줄 끝에만 — 존 합계가 1:50인데 이유가 안 보였다(2026-11-29) */
   const hardFr=(r.segments||[]).filter(g=>g.hard).reduce((a,g)=>a+g.sec,0)/Math.max(1,r.sec);
   if(zt>300&&T.judgeBy==='spread'&&(z[3]+z[4])/zt>hardFr+0.15) rows.push(['힘듦(Z4) 이상 시간',`${Math.round((z[3]+z[4])/zt*100)}% — 회차 ${Math.round((r.segments||[]).filter(g=>g.hard).reduce((a,g)=>a+g.sec,0)/Math.max(1,r.sec)*100)}%`,'bad']);
   if(zt>300&&['easy','recovery','long'].includes(r.type)){ const hi=(z[3]+z[4])/zt;
@@ -12429,7 +12440,7 @@ function rvPaceHR(r){   /* 거리에 따른 페이스·심박 선그래프. 트�
   const ty=[yLo+pad*.5,(yLo+yHi)/2,yHi-pad*.5].map(v=>`<text x="${L-5}" y="${(Yp(v)+3.5).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--ink-3)">${fmtPace(v)}</text><line x1="${L}" x2="${W-R}" y1="${Yp(v).toFixed(1)}" y2="${Yp(v).toFixed(1)}" stroke="#E6DFF0" stroke-width="1"/>`).join('');
   /* 심박 눈금 — 위 숫자는 기록의 '최고 심박'(5초 유지 값)과 같은 값만. 선의 순간 꼭짓점을 따로 쓰면 188 / 187처럼 두 숫자가 된다 */
   const th=hrs.length?[[hLo+8,''],[r.hrMax||hHi-8,'']].map(([v,p])=>`<text x="${W-R+5}" y="${(Yh(v)+3.5).toFixed(1)}" font-size="9" fill="#D9412B">${p}♥${Math.round(v)}</text>`).join(''):'';
-  const step=totKm>12?2:1, tx=[];
+  const step=totKm>40?10:totKm>20?5:totKm>12?2:1, tx=[];   /* 30km에 2km마다 15개 — 글자가 겹쳤다(2026-11-29) */
   if(hasT){ for(let k=step;k<totKm;k+=step)tx.push(`<text x="${X(k).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="9" fill="var(--ink-3)">${k}km</text>`); }
   else { let d=0; pts.forEach((x,i)=>{ const w=x.bar||1; if(i%step===0)tx.push(`<text x="${X(d+w/2).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="9" fill="var(--ink-3)">${i+1}</text>`); d+=w; }); }
   return `<svg class="rvch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="페이스·심박 그래프">${bands}${ty}${th}${tx.join('')}${line}${hrl}</svg>
@@ -12475,7 +12486,7 @@ function renderResult(host,r,s,opt){
   const sgf=SG.length>=5&&new Set(SG.map(sgKind)).size>1?`<div class="sgf"><button type="button" class="on" data-sgf="all">모두</button>${SG.some(g=>sgKind(g)==='wc')?'<button type="button" data-sgf="wc">웜업·쿨다운</button>':''}<button type="button" data-sgf="main">본 구간</button>${SG.some(g=>sgKind(g)==='rest')?'<button type="button" data-sgf="rest">쉬기</button>':''}</div>`:'';
   const sp=sp0(); const spMin=sp.length?Math.min(...sp.map(x=>x.pace)):0, spMax=sp.length?Math.max(...sp.map(x=>x.pace)):1;
   const JMP=splitJumps(sp,r.type||'free');
-  const splits=sp.map((x,i)=>`<div class="spr"><span>${x.part?x.part+'<small>km</small>':i+1}${x.est?'<small style="color:var(--ink-3)"> 추정</small>':''}${!x.part&&JMP.has(+x.km)?'<small style="color:var(--ink-3)" title="앞뒤 1km보다 20% 넘게 빠름 — 위치가 튀었을 수 있어요"> 튐?</small>':''}</span><u><s style="width:${(30+70*(1-(x.pace-spMin)/Math.max(1,spMax-spMin))).toFixed(0)}%"></s></u><b>${fmtPace(x.pace)}</b><i>${x.hr?'♥'+x.hr:''}</i><i>${x.cad?x.cad+'<small>spm</small>':''}</i></div>`).join('');
+  const splits=sp.map((x,i)=>`<div class="spr"><span>${x.part?x.part+'<small>km</small>':i+1}${x.est?'<small style="color:var(--ink-3)"> 추정</small>':''}${!x.part&&JMP.has(+x.km)?'<small style="color:var(--ink-3)" title="앞뒤 1km보다 20% 넘게 빠름 — 위치가 튀었을 수 있어요"> 튐?</small>':''}</span><u><s style="width:${(30+70*(1-(x.pace-spMin)/Math.max(1,spMax-spMin))).toFixed(0)}%"></s></u><b>${fmtPace(x.pace)}</b><i>${x.hr?(x.hrOff?`<span style="opacity:.45" title="심박계 값이 이상해 존·평균에서 뺀 1km">♥${x.hr}?</span>`:'♥'+x.hr):''}</i><i>${x.cad?x.cad+'<small>spm</small>':''}</i></div>`).join('');
   /* 판정 — 색: 지킴 초록 · 애매 호박 · 벗어남 빨강 */
   const vc=vd?(vd[1]==='ok'?'#1E9B5C':vd[1]==='bad'?'#D9412B':'#C98A00'):'#7A55B8';
   const rows=(pr.rows||[]).map(x=>`<li class="${x[2]||''}${String(x[1]).replace(/<[^>]+>/g,'').length>18?' long':''}"><i>${x[2]==='ok'?'✓':x[2]==='bad'?'✗':'·'}</i><span>${x[0]}</span><b>${x[1]}</b></li>`).join('');
@@ -12488,7 +12499,7 @@ function renderResult(host,r,s,opt){
   /* 순서: 숫자(사실) → 판정(해석) */
   const hero=`<div class="rnum"><div class="r1"><div><b class="num">${r.km.toFixed(2)}</b><i>km</i></div><div><b class="num">${fmtClock(r.sec)}</b><i>시간</i></div><div><b class="num">${fmtPace(r.paceAvg)}</b><i>평균 /km</i></div></div>
       <div class="r2"><div><b class="num">${hrAvgOf(r)||'—'}</b><i>심박${r.hrMax?`·최고${r.hrMax}`:''}</i></div><div><b class="num">${r.cadAvg||'—'}</b><i>${r.cadAvg||!r.cadWhy?tm('cad'):r.cadWhy==='off'?'케이던스 꺼짐':r.cadWhy==='nosig'?'걸음 신호 없음':`걸음 ${r.cadWhy.valid||0}초뿐`}</i></div><div><b class="num">${isFinite(r.asc)&&r.asc!=null?'+'+r.asc+'m':'—'}</b><i>오르막</i></div><div><b class="num">${r.cal||'—'}</b><i>kcal</i></div></div></div>${verd}${pts}`;
-  const chart=rvPaceHR(r), mv=moveStripHTML(moveSplit(r.track));
+  const chart=rvPaceHR(r), mv=moveStripHTML(r.mv||moveSplit(r.track));   /* 새 기록은 모든 GPS 점으로 잰 값(r.mv) — 저장 경로는 18초마다 한 점이라 열량의 걸은 거리와 어긋났다 */
   const hasMap=r.track&&r.track.length>3;
   const bullets=rvBullets(reps,tgt);
   const segSec=(bullets||segs||splits)?SEC('goal',reps.length>=2?'회차 · 목표 대비':'구간',reps.length>=2&&r.spread!=null?`회차 차이 ${r.spread}초`:'',
@@ -12512,7 +12523,7 @@ function renderResult(host,r,s,opt){
     ${r.rw?'</details>':''}
         <div class="rs-snap">${snapBtn('#'+host.id,'result','훈련 결과','wide')}<button class="btn ghost" data-rs="share">꾸며서 공유</button></div>`;
   { const zh=host.querySelector('.rsZones'); const tmp=document.createElement('div'); paintZones(tmp,hrZonesOf(r)||r.zones,r.hrSuspect?null:T,r.zoneB);   /* 심박 의심이면 '쉬운 날 Z4↑' 같은 판정 문구 없이 */
-    if(!tmp.hidden&&tmp.innerHTML){ const card=tmp.querySelector('.card'); zh.innerHTML=SEC('body','심박 존','',`${r.hrSuspect?'<p class="rv-note">심박이 걸음 수와 같았어요(손목 심박계가 걸음을 읽음) — 이 존은 판정·부하·이번 주 합계에 쓰지 않아요</p>':''}<div class="rv-zw">${rvDonut(hrZonesOf(r)||r.zones)}<div class="rv-zr">${card?card.innerHTML:tmp.innerHTML}</div></div>`); } else zh.hidden=true; }
+    if(!tmp.hidden&&tmp.innerHTML){ const card=tmp.querySelector('.card'); zh.innerHTML=SEC('body','심박 존','',`${r.hrSuspect?'<p class="rv-note">심박이 걸음 수와 같았어요(손목 심박계가 걸음을 읽음) — 이 존은 판정·부하·이번 주 합계에 쓰지 않아요</p>':r.hrLockSec>=60?`<p class="rv-note">존은 심박을 믿은 ${fmtClock(Math.round((hrZonesOf(r)||r.zones||[]).reduce((a,b)=>a+(+b||0),0)))}만 — 값이 이상한 ${fmtClock(r.hrLockSec)}은 뺐어요</p>`:''}<div class="rv-zw">${rvDonut(hrZonesOf(r)||r.zones)}<div class="rv-zr">${card?card.innerHTML:tmp.innerHTML}</div></div>`); } else zh.hidden=true; }
   /* 지도 — 구간 색 / 페이스 색 · 바퀴 · 크게 보기 */
   { const rb=host.querySelector('.rroute'); if(rb){ let m0='seg'; try{ m0=localStorage.getItem('mapMode')||'seg'; }catch(e){} routeWire(rb,r,{mode:m0,sel:null},false); } }
   /* 제목 · 메모 바로 고치기 */
@@ -15677,12 +15688,16 @@ function debriefPoints(r,s){
   if(sp.length>=4&&sg.filter(g=>g.hard).length<2){ const h=Math.floor(sp.length/2), a=sp.slice(0,h).reduce((q,x)=>q+x.pace,0)/h, b=sp.slice(h).reduce((q,x)=>q+x.pace,0)/(sp.length-h);
     const d=Math.round(a-b); if(d>=3)good.push(['후반',`네거티브 스플릿 ${d}초/km`]); else if(d<=-8)bad.push(['후반',`후반 1km ${-d}초 느려짐 — 초반 과속?`]); }
   if(hrDropOf(r))bad.push(['심박',`${hrDropOf(r).km}km쯤 갑자기 ${hrDropOf(r).d} 떨어짐(속도는 그대로) — 심박계 문제로 보고 그 뒤 심박은 존·평균·판정에서 뺌 · 밴드를 조이거나 팔 안쪽으로`]);
+  else if(r.hrLockSec>=60&&!r.hrSuspect)bad.push(['심박',`심박 값이 이상한 ${fmtClock(r.hrLockSec)}(갑자기 떨어짐·걸음 수와 같음)은 존·평균·부하에서 뺌 — 1km 표·그래프의 심박은 그대로`]);
   /* 같은 종류의 최근 러닝과 비교 — 인터벌과 이지런의 케이던스는 원래 다르다 */
-  const same=RUNS.filter(x=>x!==r&&x.type===r.type&&x.cadAvg).slice(-5), cu=same.length>=3?Math.round(same.reduce((a,x)=>a+x.cadAvg,0)/same.length):null;
-  if(r.cadAvg&&cu){ if(r.cadAvg>=cu+3)good.push(['케이던스',`${r.cadAvg} — ${tm(r.type)} 5번 평균 ${cu}보다 가벼움`]); else if(r.cadAvg<140||r.cadAvg<=cu-25)bad.push(['케이던스',`${r.cadAvg} — 평소(${tm(r.type)} 5번 평균 ${cu})보다 크게 낮음 · 걸은 시간이 섞였거나 걸음 센서가 덜 잰 것`]);
-    else if(r.cadAvg<=cu-6)bad.push(['케이던스',`${r.cadAvg} — ${tm(r.type)} 5번 평균 ${cu}보다 낮음 · 보폭은 짧게, 발은 더 자주(+5%) (Heiderscheit 2011)`]); }
-  if(r.drift&&r.drift.bpm>=6)bad.push(['심박 표류',`같은 속도에서 심박 +${r.drift.bpm} — 피로?`]);
-  else if(hrAvgOf(r)&&r.sec>1500&&r.drift&&r.drift.bpm!=null&&r.drift.bpm<6)good.push(['심박',`후반도 안정 (표류 +${r.drift.bpm})`]);   /* 표류를 못 쟀으면 '안정적'이라 말하지 않는다 */
+  /* 달린 부분 케이던스(130↑)끼리 — 전엔 걸은 시간이 섞인 평균 132와 비교해 '184 — 132보다 가벼움'이 나왔다(2026-11-29). 140 아래인 기록(걷기가 섞임)은 비교에서 뺀다 */
+  const cvOf=x=>x.cadRun||x.cadAvg, same=RUNS.filter(x=>x!==r&&x.type===r.type&&cvOf(x)>=140).slice(-5), cu=same.length>=3?Math.round(same.reduce((a,x)=>a+cvOf(x),0)/same.length):null, rc=cvOf(r), nS=same.length;
+  if(rc&&cu){ if(rc>=cu+3)good.push(['케이던스',`${rc} — ${tm(r.type)} ${nS}번 평균 ${cu}보다 높음`]); else if(rc<140||rc<=cu-25)bad.push(['케이던스',`${rc} — 평소(${tm(r.type)} ${nS}번 평균 ${cu})보다 크게 낮음 · 걸은 시간이 섞였거나 걸음 센서가 덜 잰 것`]);
+    else if(rc<=cu-6)bad.push(['케이던스',`${rc} — ${tm(r.type)} ${nS}번 평균 ${cu}보다 낮음 · 보폭은 짧게, 발은 더 자주(+5%) (Heiderscheit 2011)`]); }
+  /* v22.10까지 저장한 표류(v 없음)는 웜업과 섞인 값이라 보여 주지 않는다 */
+  const dv=r.drift&&r.drift.v>=2?r.drift:null;
+  if(dv&&dv.bpm>=6)bad.push(['심박 표류',`같은 속도에서 심박 +${dv.bpm}${dv.km!=null?` (${dv.km}km쯤 · 10~15분 대비)`:''} — 피로·더위·탈수?`]);
+  else if(hrAvgOf(r)&&r.sec>1500&&dv&&dv.bpm!=null&&dv.bpm<6)good.push(['심박',`후반도 안정 (표류 +${dv.bpm})`]);   /* 표류를 못 쟀으면 '안정적'이라 말하지 않는다 */
   const z=hrZonesOf(r)||[], zt=z.reduce((a,b)=>a+b,0);
   if(zt>300&&['easy','recovery','long'].includes(r.type)){ const e=(z[0]+z[1])/zt; if(e>=0.8)good.push(['심박 존',`${Math.round(e*100)}%를 Z1·Z2에서 — 이지 날답게`]);
     /* 반대 경우도 알려 준다 — 2026-11-21 장거리: 8~22km 심박 160대, 시계 기준 '최고강도' 50%. 쉬운 날이 힘들면 회복이 안 되고 다음 강한 날을 망친다(80/20 원칙, Seiler 2010 B) */
