@@ -2861,7 +2861,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.17';
+const APPVER='22.18';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12458,7 +12458,7 @@ function crsCards(){
   const pt=CRS.pt, T=+CRS.km||0;
   if(!pt)return `<div class="crs-card one"><div class="crs-cn" style="white-space:normal">근처 코스 찾기</div><p class="crs-txt">지금 위치를 쓰거나 위에서 장소를 검색하면, 그 근처에서 러너들이 뛰는 코스를 보여 드려요.</p>
     <div class="crs-cr"><button type="button" class="crs-go" data-crs-gps="1">지금 위치로 찾기</button></div></div>`;
-  if(CRS.L===null)return `<div class="crs-card one"><p class="crs-txt">${CRS.err?'코스 목록을 받지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.':'코스 목록을 받는 중…'}</p></div>`;
+  if(CRS.L===null)return `<div class="crs-card one"><p class="crs-txt">${CRS.err?(/fs (401|403)/.test(CRS.err)?'코스 목록이 아직 열리지 않았어요. 서버 설정(보안 규칙)이 적용되면 보여요.':'코스 목록을 받지 못했어요. 인터넷 연결을 확인해 주세요.')+' <button type="button" class="crs-go" data-crs-retry="1" style="margin-top:8px">다시 받기</button>':'코스 목록을 받는 중…'}</p></div>`;
   const near=crsNear();
   if(!near.length)return `<div class="crs-card one"><div class="crs-cn" style="white-space:normal">반경 ${CRS.rad}km 안에 아직 코스가 없어요</div><p class="crs-txt">${CRS.rad<10?'위의 \'반경\'을 눌러 넓혀 보세요. ':''}여기서 뛰고 결과 화면에서 코스를 추천하면, 관리자가 확인한 뒤 올라가요.</p></div>`;
   if(!near.some(c=>c.id===CRS.sel))CRS.sel=near[0].id;
@@ -12499,6 +12499,7 @@ function crsSelect(id,scroll){ CRS.sel=id; document.querySelectorAll('#crsRail [
   if(scroll){ const el=document.querySelector(`#crsRail [data-crs-card="${CSS.escape(id)}"]`); if(el)el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}); }
   crsDraw(); }
 /* 지도 — 카카오(인터넷·우리 주소에서만), 안 되면 선 그림 */
+const box0=h=>Math.max(1,h&&h.clientHeight||0);
 async function crsDraw(){ const host=$('crsMap'); if(!host)return; const tok=host._tok=(host._tok||0)+1;
   const near=crsNear(), pt=CRS.pt, sel=near.find(c=>c.id===CRS.sel)||null, T=+CRS.km||0;
   const st=sel&&pt?crsStart(sel,pt):null, bg=sel?crsBig(sel,T):null, turn=st&&bg&&bg.turn!=null?crsAlong(st.pts,bg.turn*1000):null;
@@ -12524,7 +12525,8 @@ async function crsDraw(){ const host=$('crsMap'); if(!host)return; const tok=hos
     const key=(CRS.sel||'')+'|'+(pt?pt.lat+','+pt.lon:'')+'|'+CRS.rad;
     if(host._fit!==key&&pt){ host._fit=key; const bd=new k.maps.LatLngBounds(); bd.extend(LL(pt)); (sel?sel.pts:[]).forEach(p=>bd.extend(LL(p)));
       if(!sel){ const d=CRS.rad*1000/111320; bd.extend(new k.maps.LatLng(pt.lat+d*.3,pt.lon+d*.3)); bd.extend(new k.maps.LatLng(pt.lat-d*.3,pt.lon-d*.3)); }
-      m.setBounds(bd,170,40,250,40); }
+      const H=box0(host); m.setBounds(bd,Math.round(Math.min(170,H*.25)),40,Math.round(Math.min(250,H*.3)),40); host._fitH=H; }
+    if(!host._ro&&window.ResizeObserver){ let t=0; host._ro=new ResizeObserver(()=>{ clearTimeout(t); t=setTimeout(()=>{ const H=box0(host); if(host._map&&Math.abs(H-(host._fitH||0))>60){ host._fit=null; crsDraw(); } },250); }); host._ro.observe(host); }
   }catch(e){ console.warn('course map',e); host._map=null; host._svgOnly=true; host.innerHTML=crsSvgMap(near,pt,sel,st,turn); } }
 /* 지도를 못 쓸 때 — 코스와 지점을 같은 축척으로 그린 그림 */
 function crsSvgMap(near,pt,sel,st,turn){ const host=$('crsMap'), W=Math.max(320,host&&host.clientWidth||390), H=Math.max(420,host&&host.clientHeight||700);
@@ -12558,7 +12560,7 @@ async function crsRunCard(r){ const host=$('rvCrs'); if(!host)return; host.hidde
     host.hidden=false;
   }catch(e){ console.warn('run card',e); } }
 const crsJosa2=w=>{ const t=String(w).trim(), c=t.charCodeAt(t.length-1); return c>=0xAC00&&c<=0xD7A3?((c-0xAC00)%28?'을':'를'):'을(를)'; };
-function crsSetPt(p){ CRS.pt=p; CRS.hits=null; CRS.msg=''; CRS.sel=null; renderCourse(); }
+function crsSetPt(p){ try{ const q=$('crsQ'); if(q)q.blur(); }catch(e){} CRS.pt=p; CRS.hits=null; CRS.msg=''; CRS.sel=null; renderCourse(); }
 document.addEventListener('click',async e=>{
   if(!e.target.closest('#crsBody'))return;
   if(e.target.closest('#crsKmChip')){ const ok=await askSheet({title:'오늘 거리',yes:'바꾸기',no:'취소',html:`<label style="display:flex;align-items:center;gap:8px;font-size:15px">거리 <input id="crsKmIn" inputmode="decimal" value="${fmtKm1(CRS.km)}" style="width:90px;text-align:right;border:1px solid var(--line);border-radius:10px;padding:10px"> km</label><p class="meta" style="margin:8px 0 0">바퀴 수와 되돌아올 곳을 이 거리로 계산해요</p>`});
@@ -12571,6 +12573,7 @@ document.addEventListener('click',async e=>{
     navigator.geolocation.getCurrentPosition(p=>crsSetPt({lat:p.coords.latitude,lon:p.coords.longitude,name:'지금 위치'}),
       ()=>{ CRS.msg='위치를 받지 못했어요. 위치 권한을 확인하거나 장소를 검색해 주세요.'; crsPaint(); },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
     return; }
+  if(e.target.closest('[data-crs-retry]')){ CRS.err=null; crsPaint(); await crsLoad(true); crsPaint(); return; }
   const h=e.target.closest('[data-crs-hit]'); if(h){ const x=(CRS.hits||[])[+h.dataset.crsHit]; if(x)crsSetPt({lat:x.lat,lon:x.lon,name:x.name}); return; }
   const lk=e.target.closest('[data-crs-like]'); if(lk){ crsLike(lk.dataset.crsLike); return; }
   const cd=e.target.closest('[data-crs-card]'); if(cd&&!e.target.closest('a,button')){ crsSelect(cd.dataset.crsCard,true); return; }
@@ -14004,16 +14007,21 @@ document.addEventListener('click',e=>{ if(e.target.closest('#hOdo')){ try{ go('h
   if(k==='new')return mileHistAsk(null);
   if(k==='unk'){ const j=mileHist().findIndex(x=>!x.y); return j>=0?mileHistAsk(j):mileHistAsk(null,{unknown:true}); }
   mileHistAsk(+k); });
+/* '전체' 기간의 첫날 — 첫 기록·목표 시작일·지금 일정 첫날 중 가장 이른 날 (v22.18). 일정이 없던 날은 dayStatus가 'none'이라 세지 않는다 */
+function logAllFrom(b){ const L=[b]; try{ const f=RUNS.filter(isRun).map(r=>ldate(r.date).slice(0,10)).sort()[0]; if(f)L.push(f); }catch(e){}
+  try{ const p=planSince(); if(p)L.push(String(p).slice(0,10)); }catch(e){} if(BLOCK[0])L.push(BLOCK[0].d.slice(0,10)); return L.sort()[0]; }
+const logHM=sec=>{ const m=Math.round(sec/60), h=Math.floor(m/60); return h?`${h}<small>시간</small> ${m%60}<small>분</small>`:`${m}<small>분</small>`; };
 function logPage(){
   const [a,b]=perRange();
   const R=RUNS.filter(r=>isRun(r)&&ldate(r.date).slice(0,10)>=a&&ldate(r.date).slice(0,10)<=b);
   const km=R.reduce((s,r)=>s+r.km,0), sec=R.reduce((s,r)=>s+r.sec,0), easyKm=R.filter(r=>!isHardT(r.type)).reduce((s,r)=>s+r.km,0);
   /* 지킴 = 플랜의 ✓와 같은 기준: 계획한 날 뛰었거나, 쉬는 날 쉬었거나, 못 뛴 날을 정리했거나 */
-  let kept=0,tot=0; for(let d=a<'2020'?(BLOCK[0]?BLOCK[0].d.slice(0,10):b):a; d<=b; d=addDays(d,1)){ const st=dayStatus(d); if(['none','future','free','today','todayRest'].includes(st))continue; tot++; if(['kept','over','under','restKept','missedOk'].includes(st))kept++; if(tot>400)break; }
+  let kept=0,tot=0; for(let d=a<'2020'?logAllFrom(b):a; d<=b; d=addDays(d,1)){ const st=dayStatus(d); if(['none','future','free','today','todayRest'].includes(st))continue; tot++; if(['kept','over','under','restKept','missedOk'].includes(st))kept++; if(tot>400)break; }
   const per=`<div class="per">${[['week','이번 주'],['month','이번 달'],['3m','3달'],['all','전체']].map(p=>`<button class="${LOGPER===p[0]?'on':''}" data-per="${p[0]}">${p[1]}</button>`).join('')}</div>`;
-  const nums=`<div class="nums3"><div><i>달린 거리</i><b class="num">${fmtKm1(km)}<small>km</small></b></div>
+  let outK=0; try{ outK=km-R.filter(isAppRun).reduce((s2,r)=>s2+appKmOf(r),0); }catch(e){}
+  const nums=`<div class="nums3"><div><i>달린 거리</i><b class="num">${fmtKm1(km)}<small>km</small></b>${outK>=0.05?`<em style="color:var(--ink-3)">직접 넣은 ${fmtKm1(outK)}km 포함</em>`:''}</div>
       <div><i>계획한 날 실행</i><b class="num">${kept}<small>/${tot}</small></b><em>쉬는 날 포함</em></div>
-      <div><i>달린 시간</i><b class="num">${Math.floor(Math.round(sec/60)/60)}:${pad(Math.round(sec/60)%60)}</b></div></div>`;
+      <div><i>달린 시간</i><b class="num">${logHM(sec)}</b></div></div>`;
   let ana=''; try{ ana=calCard()+weekBars()+(R.length?`<div class="small">쉬운 날 ${km?Math.round(easyKm/km*100):0}% — 쉬운 날 80% 원칙 ${GRB('B')}</div>`:'')+logSkill()+logTips(); }catch(e){}
   return `${per}${SEC('train','달린 양',(perRange()[2]||''),nums)}${logList()}
     <details class="sec log-ana" open><summary class="sec-hd"><b>내 기록 분석</b><i>달력 · 훈련 구성 · 좋아지는 것 · 고칠 것</i></summary>${ana}</details>`;
@@ -14022,7 +14030,7 @@ function logSum(){
   const [a,b,lab]=perRange();
   const R=RUNS.filter(r=>isRun(r)&&ldate(r.date).slice(0,10)>=a&&ldate(r.date).slice(0,10)<=b);
   const km=R.reduce((s,r)=>s+r.km,0), sec=R.reduce((s,r)=>s+r.sec,0);
-  let kept=0,tot=0; for(let d=a<'2020'?(BLOCK[0]?BLOCK[0].d.slice(0,10):b):a; d<=b; d=addDays(d,1)){ const s=dayStatus(d); if(['none','future','free','today','todayRest'].includes(s))continue; tot++; if(['kept','restKept','missedOk'].includes(s))kept++; if(tot>400)break; }
+  let kept=0,tot=0; for(let d=a<'2020'?logAllFrom(b):a; d<=b; d=addDays(d,1)){ const s=dayStatus(d); if(['none','future','free','today','todayRest'].includes(s))continue; tot++; if(['kept','restKept','missedOk'].includes(s))kept++; if(tot>400)break; }
   /* 지난 기간 대비 */
   const days=(Date.parse(b)-Date.parse(a))/864e5+1;
   /* 비교 기간 = 지난주·지난달의 '같은 날까지' — 홈 화면 비교와 같은 기준. 월요일에 '이번 주 vs 일요일'로 비교하지 않는다 */
@@ -14036,7 +14044,7 @@ function logSum(){
     ${SEC('body','몸 상태','',bodyLight())}
     ${SEC('train','달린 양',(perRange()[2]||''),`<div class="nums3"><div><i>달린 거리</i><b class="num">${km.toFixed(0)}<small>km</small></b><em>${LOGPER!=='all'&&pkm>0?`${pLab} ${km>=pkm?'+':''}${Math.round((km-pkm)/pkm*100)}%`:''}</em></div>
       <div><i>약속 지킴</i><b class="num">${kept}<small>/${tot}</small></b><em>쉬는 날 포함</em></div>
-      <div><i>달린 시간</i><b class="num">${Math.floor(Math.round(sec/60)/60)}:${pad(Math.round(sec/60)%60)}</b><em style="color:var(--ink-3)">시간:분</em></div></div>`)}
+      <div><i>달린 시간</i><b class="num">${logHM(sec)}</b></div></div>`)}
     ${SEC('goal','달력','',calCard())}
     ${SEC('ana','훈련 구성','',weekBars()+(R.length?`<div class="small">쉬운 날 ${km?Math.round(easyKm/km*100):0}% — 쉬운 날 80% 원칙 ${GRB('B')}</div>`:''))}`;
 }
