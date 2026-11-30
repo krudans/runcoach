@@ -2810,7 +2810,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.12';
+const APPVER='22.13';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -4423,6 +4423,8 @@ function planRestoreBlock(){ try{
 function planSince(){ let g0=null; try{ g0=(typeof GLOG!=='undefined'&&GLOG||[]).find(x=>x.status==='active'); }catch(e){}
   const P=PLAN||{}; let st=(g0&&g0.start)||P.start||(BLOCK&&BLOCK[0]&&BLOCK[0].d)||todayStr();
   if(g0&&P.start&&goalKey(P.goal)===goalKey(g0.goal)&&String(P.start)<String(st))st=P.start;   /* 지금 일정이 같은 목표로 더 일찍 시작했으면 그날부터 */
+  /* 목표 목록에 진행 중 목표가 없으면 — 같은 목표(gk)로 이어 온 지난 일정의 첫날부터. 전엔 4주마다 새로 짜인 일정의 첫날(오늘)로 돌아가 '1주차'·지난 8주 모두 '이전 목표'가 됐다(실제 백업 2026-11-30) */
+  if(!g0&&P.goal){ const gk=goalKey(P.goal), e=(P.past||[]).filter(x=>x&&x.gk===gk).map(x=>String(x.d).slice(0,10)).sort()[0]; if(e&&e<String(st).slice(0,10))st=e; }
   return weekMonday(st); }
 function wkNo(mon){ return Math.round((Date.parse(mon)-Date.parse(planSince()))/6048e5)+1; }
 /* 일정 머리줄의 주 — 이번 주가 일정 안이면 이번 주, 아니면 첫 주. 예전엔 늘 첫 주라, 3주차(24km)인 날에도 머리줄은 '1주차 41km'로 아래 목록과 달랐다 */
@@ -5189,8 +5191,9 @@ uiPaint(); foldAll();
 /* 숫자만 굵게 — 속도·거리·심박·시간이 설명 글 속에서 바로 보이게 */
 function boldNums(t){ return String(t||'').replace(/(\d+'\d{2}"(?:~\d+'\d{2}")?|\d+(?:\.\d+)?\s?km|\d+(?:\.\d+)?m\b|♥\s?\d{2,3}(?:~\d{2,3})?|\b\d+:\d{2}(?::\d{2})?\b|\bZ[1-5]|\d+회|\d+분)/g,'<b>$1</b>'); }
 const hrOnly=s=>needTest()&&s&&['easy','recovery','long'].includes(s.type)&&TYPES[s.type]&&TYPES[s.type].hrZone?`♥${TYPES[s.type].hrZone[1]} 아래 · TT 전 심박으로`:null;
-const summary=s=>{ if(s&&s.rw)return s.rw.sum; if(hrOnly(s))return hrOnly(s); if(s&&s.type==='tt')return `가운데 ${fmtKm1(s.ttKm||2)}km 힘껏 · 기록 측정`; const T=TYPES[s.type]||{}, z=T.hrZone&&T.hrZone[1]&&!T.noHR?` · ${s.reps?'Z'+hrZoneIx(T.hrZone[1]-1):'Z'+hrZoneIx(T.hrZone[1]-1)+'↓'}`:''; if(s.mpFinish){ const L=(s.segs||[]).find(g=>!g.hard&&!isCool(g)&&g.to>2)||mainSeg(s), M=(s.segs||[]).find(g=>g.hard); return `${rangeText(L.pace)}${z} → 후반 ${s.mpFinish}km ${M?fmtPace((M.pace[0]+M.pace[1])/2):''} 목표 속도`; }   /* 존 표시는 앞부분(LSD)에만 — 후반 목표 속도 구간은 Z2가 아니다 */
-  return (s.reps?`회차 ${fmtPace(s.repTarget+(ADJ[s.type]||0))}`:rangeText(mainSeg(s).pace))+z; };   /* 거리·횟수는 제목에 — 여기선 속도·심박만 */
+const summary=s=>{ if(s&&s.rw)return s.rw.sum; if(hrOnly(s))return hrOnly(s); if(s&&s.type==='tt')return `가운데 ${fmtKm1(s.ttKm||2)}km 힘껏 · 기록 측정`; const T=TYPES[s.type]||{}, z=T.hrZone&&T.hrZone[1]&&!T.noHR?` · ${s.reps?'Z'+hrZoneIx(T.hrZone[1]-1):'Z'+hrZoneIx(T.hrZone[1]-1)+'↓'}`:''; if(s.mpFinish){ const L=(s.segs||[]).find(g=>!g.hard&&!isCool(g)&&g.to>2)||mainSeg(s), M=(s.segs||[]).find(g=>g.hard&&Array.isArray(g.pace)); return `${L&&L.pace?rangeText(L.pace):''}${z} → 후반 ${s.mpFinish}km ${M?fmtPace((M.pace[0]+M.pace[1])/2):''} 목표 속도`.replace(/^ · /,''); }   /* 존 표시는 앞부분(LSD)에만 — 후반 목표 속도 구간은 Z2가 아니다 */
+  /* 지난 일정은 구간 없이 저장된다(pastSlim) — 구간이 없으면 속도 없이 존만. 전엔 여기서 멈춰 플랜 '지난 기록 펼치기'가 눌러도 열리지 않았다(실제 백업 2026-11-30) */
+  const M0=mainSeg(s); return ((s.reps&&s.repTarget?`회차 ${fmtPace(s.repTarget+(ADJ[s.type]||0))}`:M0&&M0.pace?rangeText(M0.pace):'')+z).replace(/^ · /,''); };   /* 거리·횟수는 제목에 — 여기선 속도·심박만 */
 
 /* ───────── 조정 제안 (합의) ───────── */
 function renderProps(){
@@ -16357,7 +16360,7 @@ function goalPageHTML(){ try{
   const gapS=gs?P.hi-gs:null, gapT=gs==null?'':gapS<=0?(P.lo<=gs&&P.hi<=gs?'이미 목표 안':'목표 가능권'):fmtGap(gapS);
   const wn=g.date?'대회일':'12주 뒤';   /* 대회 날짜 없는 목표에 '대회일 예상'이라 쓰지 않는다 — 칸 제목은 '12주 뒤 예상' */
   const reach=gs?(fut.lo<=gs?(fut.hi<=gs?['ok',`${wn} 예상이 목표 안`]:['mid',`${wn} 예상이 목표에 걸침`]):['bad',`${wn} 예상이 목표 밖`]):null;
-  let prog=''; try{ const st=PLAN&&PLAN.start?String(PLAN.start).slice(0,10):null; if(st&&g.date&&st<gd){ const a=Date.parse(st+'T12:00:00'), b=Date.parse(gd+'T12:00:00'), n=Date.parse(t+'T12:00:00');
+  let prog=''; try{ const st=PLAN&&PLAN.start?planSince():null;   /* 주차와 같은 시작 — 일정이 4주마다 새로 짜여도 그대로 */ if(st&&g.date&&st<gd){ const a=Date.parse(st+'T12:00:00'), b=Date.parse(gd+'T12:00:00'), n=Date.parse(t+'T12:00:00');
       const f=Math.max(0,Math.min(1,(n-a)/(b-a))), totW=Math.max(1,Math.round((b-a)/6048e5)), curW=Math.max(1,Math.min(totW,Math.floor((n-a)/6048e5)+1));
       prog=`<div class="gp-prog"><div class="gp-pk"><span>준비 기간</span><b>${totW}주 중 ${curW}주째 · ${Math.round(f*100)}%</b></div><div class="gp-bar"><i style="width:${(f*100).toFixed(1)}%"></i></div><div class="gp-pe"><span>${dot(st)}</span><span>${dot(gd)}</span></div></div>`; } }catch(e){}
   const eq=RL_D.map(([d,l])=>{ const q=predRange(VDOT,d); return `<div class="${rlDist(m)===d?'on':''}"><i>${l}</i><b class="num">${predText(q)}</b></div>`; }).join('');
@@ -16576,14 +16579,14 @@ function glogPush(g,plan){
   { const a=GLOG.find(x=>x.status==='active');
     if(a&&goalSame(a.goal,g)){ a.goal=JSON.parse(JSON.stringify(g)); a.end=g.date?g.date.slice(0,10):null; glogSave(); return; } }   /* 같은 목표를 고친 것 — 새 줄 없이 고치고 시작일·주차는 그대로 */
   /* 진행 중이던 목표는 '잠시 멈춤'으로 보관한다 — 일정 스냅샷을 같이 두어 나중에 그 자리에서 이어갈 수 있게. 이미 달성했으면 '달성' */
-  GLOG.forEach(x=>{ if(x.status==='active'){ const m=glogMetric(x.goal); x.vEnd=m?m.now:null;
-    if(glogHit(x)){ x.status='done'; x.closedAt=t; }
+  GLOG.forEach(x=>{ if(x.status==='active'){ let m=null; try{ m=glogMetric(x.goal); }catch(e){} x.vEnd=m?m.now:null;
+    let hit=false; try{ hit=glogHit(x); }catch(e){} if(hit){ x.status='done'; x.closedAt=t; }
     else { x.status='paused'; x.pausedAt=t; try{ x.plan=PLAN?JSON.parse(JSON.stringify(PLAN)):null; x.dist=JSON.parse(JSON.stringify(DIST||{})); }catch(e){} } } });
   /* 잠시 멈춘 같은 목표가 있으면 새 줄을 만들지 않고 그 목표를 다시 진행 — 시작일·지난 기록이 그대로 이어진다.
      예전엔 다른 목표로 갔다가 같은 목표를 다시 고르면 새 줄이 생기고 시작일이 오늘로 바뀌어 주차가 1주차로 돌아갔다(2026-11-10 시즌 시뮬레이션) */
   { const pz=GLOG.slice().reverse().find(x=>x.status==='paused'&&goalSame(x.goal,g));
     if(pz){ pz.status='active'; pz.goal=JSON.parse(JSON.stringify(g)); pz.end=g.date?g.date.slice(0,10):null; pz.resumedAt=t; delete pz.pausedAt; delete pz.closedAt; glogSave(); return; } }
-  const m=glogMetric(g);
+  let m=null; try{ m=glogMetric(g); }catch(e){}
   GLOG.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),made:t,goal:JSON.parse(JSON.stringify(g)),start:(plan&&plan.start)||t,end:g.date?g.date.slice(0,10):null,status:'active',v0:m?m.now:null,vEnd:null,closedAt:null});
   glogSave();   /* 목표 목록은 자르지 않는다(전엔 60개) — 끝난 목표도 계속 보인다 */
 }
@@ -16877,6 +16880,15 @@ function cbSave(){
     CB=null; renderHome(); go('home'); toast('계획 시작');
   }catch(e){ alert('저장 실패: '+e.message); }
 }
+(function glogRepair(){ try{
+  if(!GLOG||!GLOG.length||!GOAL||!PLAN||!PLAN.sessions||!PLAN.sessions.length||GLOG.some(x=>x.status==='active'))return;
+  if(GLOG.some(x=>x.status==='done'&&JSON.stringify(x.goal)===JSON.stringify(GOAL)))return;   /* 이미 달성한 그 목표면 되살리지 않는다 */
+  const t=todayStr(), pz=GLOG.slice().reverse().find(x=>x.status==='paused'&&goalSame(x.goal,GOAL));
+  if(pz){ pz.status='active'; pz.goal=JSON.parse(JSON.stringify(GOAL)); pz.end=GOAL.date?GOAL.date.slice(0,10):null; pz.resumedAt=t; delete pz.pausedAt; delete pz.closedAt; glogSave(); return; }
+  const gk=goalKey(GOAL), e=(PLAN.past||[]).filter(x=>x&&x.gk===gk).map(x=>String(x.d).slice(0,10)).sort()[0], st=[e,String(PLAN.start||'').slice(0,10)].filter(Boolean).sort()[0]||t;
+  /* 번호를 정해 두어 두 폰이 각각 되살려도 한 줄로 합쳐진다 */
+  GLOG.push({id:'r-'+gk.replace(/[^a-z0-9]/gi,'')+'-'+st,made:st,goal:JSON.parse(JSON.stringify(GOAL)),start:st,end:GOAL.date?GOAL.date.slice(0,10):null,status:'active',v0:null,vEnd:null,closedAt:null,repaired:t}); glogSave();
+}catch(e){} })();
 (function glogBoot(){ try{ if(!GLOG.length&&GOAL&&PLAN&&PLAN.sessions){ const m=glogMetric(GOAL); GLOG.push({id:'g0',made:(PLAN.made||new Date().toISOString()).slice(0,10),goal:JSON.parse(JSON.stringify(GOAL)),start:PLAN.start||todayStr(),end:GOAL.date?GOAL.date.slice(0,10):null,status:'active',v0:null,vEnd:null,closedAt:null}); glogSave(); } }catch(e){} })();
 </script>
 </body>
