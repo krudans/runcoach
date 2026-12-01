@@ -2957,7 +2957,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.41';
+const APPVER='22.42';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -4166,7 +4166,7 @@ function makePlan(opts){
     /* 주간 거리 — 줄이는 주는 대회 기준 자리에. 그 외엔 앞 주보다 grow만큼. 테이퍼는 정점 대비 */
     let last=opts.prevPeak||null, peak=0; tapered=false;
     for(let w=0;w<4;w++){ const wtr=SEA.wtrOf(w), ph=SEA.phaseOf(wtr);
-      if(ph==='taper'){ const pk=Math.max(peak,base), f=SEA.D==='M'?[0.45,0.55,0.75][wtr]:[0.5,0.65][wtr];   /* 평균 감소 풀 41.7% · 그 외 42.5% — 메타분석 41~60% 범위 안(v22.41) */
+      if(ph==='taper'){ const pk=Math.max(peak,base), f=SEA.D==='M'?[0.4,0.6,0.75][wtr]:[0.5,0.65][wtr];   /* 풀: Pfitzinger 'Advanced Marathoning' 3주 테이퍼(3주 전 20~25% · 2주 전 40% · 대회 주 60% 줄임) = 평균 41.7% 감소 · 그 외 42.5% — 메타분석 41~60% 범위 안(v22.42) */
         wkKm[w]=Math.max(6,pk*(f||0.5)); wkRole[w]='대회 전 줄이기'; tapered=true; continue; }
       /* v22.14 — 예외는 처음 짜는 일정만. 전엔 '이어서 확정'이 그 주 안(월요일 새벽)에 돌아 이번 주 회복 주·TT가 빠졌고(예상 화면엔 12/1 TT), 11/2·11/30 두 덩어리 모두 회복 주 없이 8주가 됐다(실제 백업 2026-11-30) */
       if(SEA.cutOf(wtr)&&!(w===0&&!opts.fromReview&&(!opts.start||(()=>{ const ws=new Date(start); return Date.now()-ws.getTime()<7*864e5&&Date.now()>=ws.getTime(); })()))){ wkKm[w]=Math.max(6,(last||base)*0.72); wkRole[w]='줄이는 주'; continue; }
@@ -4182,7 +4182,7 @@ function makePlan(opts){
     why.push(`${SEA.nm} 대회 ${w0}주 전 · '${{base:'기초',build:'강화',peak:'실전',taper:'대회 전 줄이기'}[SEA.phaseOf(w0)]}' 시기 · 기초 → 강화 → 실전 → 줄이기 (Daniels·Pfitzinger 관행, C).`);
     why.push(`긴 날 +10% · 최장 ${SEA.Lmax}km${SEA.D==='M'?' — 최종 장거리: 3주 전':''} · 4주↓ (Frandsen 2025 · B / 최장 거리는 관행 · C).${SEA.D==='M'?' 긴 날 ≤ 주간 절반 (Higdon 계획 등 관행 · C).':''}`);
     why.push(`감량 주 첫 빠른 날 = TT ${SEA.D==='T5'?3:5}km → 목표 재설정 (Daniels·Pfitzinger 관행, C).`);
-    if(tapered) why.push(SEA.D==='M'?'거리 75% → 55% → 45% · 속도 유지 (41~60% 감소 · 21일 이하 — Bosquet 2007 · Wang 2023 메타분석 · A).':'2주 거리만 65% → 50% · 속도 유지 (Bosquet 2007 · Wang 2023 메타분석 · A).');
+    if(tapered) why.push(SEA.D==='M'?'거리 75% → 60% → 40% · 속도 유지 (41~60% 감소 · 21일 이하 — Bosquet 2007 · Wang 2023 메타분석 · A / 주별 값은 Pfitzinger · C).':'2주 거리만 65% → 50% · 속도 유지 (Bosquet 2007 · Wang 2023 메타분석 · A).');
     const lc=Math.floor(Math.min(SEA.longT,twe)*60/midPace(PACE.long)*2)/2;
     if(lc<SEA.Lmax*0.9) why.push(`⚠ 주말 ${fmtHM(twe*60)} · 1km ${fmtPace(midPace(PACE.long))}면 긴 날 ${lc}km 한계 · ${SEA.nm} 최장 ${SEA.Lmax}km(${fmtHM(SEA.Lmax*midPace(PACE.long))}) → 플랜 → 전체 고치기에서 시간↑`);
     if(SEA.lvl) why.push(`목표 기록 기준 정점 주간 ${SEA.wkRec}km · 최장 ${SEA.Lmax}km — 빠른 목표일수록 훈련량↑ (준엘리트·엘리트 관행 · C / Tanda 2011 · B). 주마다 8%↓로만 늘림.`);
@@ -4247,7 +4247,7 @@ function makePlan(opts){
     if(qNote&&!why.some(x=>/둘 다 넣으면/.test(x))) why.push(qNote);
     if(hardNx>0&&pool.length){
       const ok=set=>{ const all=(prevHard?[prevHard]:[]).concat(testD?[testD]:[]).concat(set).sort((a,b)=>a-b);   /* TT(측정)도 전력 달리기 — 빠른 날과 같은 간격을 둔다 */
-        for(let i=1;i<all.length;i++) if(all[i]-all[i-1]<(SEA?3:2)*864e5-1)return false; return true; };   /* 시즌에선 빠른 날 사이 72시간 (Pfitzinger·Hanson 관행, C) */
+        for(let i=1;i<all.length;i++) if(all[i]-all[i-1]<(SEA?3:2)*864e5-1)return false; return true; };   /* 시즌에선 빠른 날 사이 72시간 — 앱 선(D). Pfitzinger 책은 '힘든 날 뒤 회복 날 하루 이상 · 템포런끼리는 4일'이고 72시간이라는 값은 없음(2026-12-02 원문 확인) */
       const combos=(arr,k,st=0,cur=[],out=[])=>{ if(cur.length===k){out.push(cur.slice());return out;}
         for(let i=st;i<arr.length;i++){ cur.push(arr[i]); combos(arr,k,i+1,cur,out); cur.pop(); } return out; };
       const spread=set=>{ const a=set.slice().sort((x,y)=>x-y); let m=99; for(let i=1;i<a.length;i++)m=Math.min(m,a[i]-a[i-1]); return a.length>1?m:0; };
@@ -5977,11 +5977,15 @@ function onPos(pos){
   if(!sm) q={lat:c.latitude,lon:c.longitude};
   else{
     const gap=Math.max(0.05,Math.min(5,(now-sm.t)/1000));
-    const vr=(c.speed!=null&&c.speed>=0)?c.speed:((lr&&now>lr.t)?haversine(lr,rw)/((now-lr.t)/1000):0), tau=Math.max(0.6,Math.min(2.5,1.2*acc/Math.max(vr,0.5)));
+    /* 속도 어림 — 휴대폰이 속도를 주면 그 값, 아니면 2~3초 전 좌표와의 거리 ÷ 시간. 전엔 바로 앞 좌표(0.4초 전)와 비교해 좌표 떨림이 빠른 속도로 보였고, 걷는 속도에서 평활이 풀려 거리가 3% 길게 나왔다(v22.42) */
+    const rh=S.rawH||(S.rawH=[]); rh.push(rw); while(rh.length>1&&now-rh[1].t>=3000)rh.shift();
+    const r0=rh[0], dtb=(now-r0.t)/1000, vb=(dtb>=2&&dtb<=8)?haversine(r0,rw)/dtb:null;
+    const vr=(c.speed!=null&&c.speed>=0)?c.speed:vb, tau=vr==null?2.5:Math.max(0.6,Math.min(2.5,1.0*acc/Math.max(vr,0.5)));   /* 계수 1.0 — 가상 시험: 걷기 +3.0% → +0.5% 이내, 굽은 공원길 92.3~95.4% → 93.3~95.6%(v22.41 대비 나빠지지 않음) */
     const w=1-Math.exp(-gap/tau);
     q={lat:sm.lat+(c.latitude-sm.lat)*w, lon:sm.lon+(c.longitude-sm.lon)*w};
   }
   const p={lat:q.lat,lon:q.lon,t:now,alt:c.altitude,over:false,seg:S.segIx,hr:(S.hr&&S.hr.bpm)||null};
+  if(S.cadNowV&&Date.now()-S.cadNowAt<4000)p.cad=S.cadNowV;   /* 그 순간 걸음 수 — 끝난 뒤 걷기·달리기를 가르는 데 쓴다 */
   if(S._pzNext){ p.pz=1; S._pzNext=false; }   /* 일시정지 뒤 첫 점 — 앞 점과의 사이(멈춘 시간)는 구간·1km 시간에서 뺀다 */
   S.smooth=p;
 
@@ -6157,7 +6161,7 @@ function onTick(){
      예전엔 거리가 늘 때만 보여 줘서, GPS가 늦게 잡히면 걸음 수는 오르는데 케이던스는 '—'로 남았다 */
   const gpsBlind = !S.lastGoodAt || (Date.now()-S.lastGoodAt)>8000;
   const cadNow = (moving||gpsBlind) ? cadence() : null;
-  $('rCad').textContent=cadNow||'—';
+  $('rCad').textContent=cadNow||'—'; S.cadNowV=cadNow||null; S.cadNowAt=Date.now();
   { const u=$('rCadU'); const sl=cadNow&&isFinite(p)&&p>0?1000/p*60/cadNow:null, smax=S.act==='run'?2.5:1.3;   /* 걷기·등산 보폭 1.3m 넘는 값은 GPS 튐 — 걷기에서 '보폭 2.23m'이 나왔다(v21.85 점검) */
     if(u)u.textContent=((cadNow&&S.cad&&S.cad.srcNow==='w')?'기기 · ':'')+(sl&&sl>=0.3&&sl<=smax?`보폭 ${sl.toFixed(2)}m`:'분당'); }
   if(cadNow&&!S.paused){ S.cad.corr.push(cadNow); S.cad.seg.push(cadNow); if(S.cad.srcNow==='w')S.cad.wN=(S.cad.wN||0)+1; }
@@ -6896,7 +6900,7 @@ function renderSummary(completed){
   /* 열량 — 달린 부분은 1.036 × 체중 × km(어림식), 걸은 부분(시속 2~6.3km)은 ACSM 걷기 식 (0.1 × 분속 + 3.5) mL/kg/분 × 5kcal/L = (0.5 + 17.5 ÷ 분속) kcal/kg/km.
      전엔 걸은 거리까지 달리기 식 — 8분 걸은 4.13km가 347kcal(나이키 262, 실제 화면 2026-11-26) */
   const calSplit=(()=>{ try{ const P=(S.pts||[]).filter(p=>isFinite(p.t)&&!p.veh); let wk=0,wkc=0,rk=0;
-    for(let i=1;i<P.length;i++){ const dt=(P[i].t-P[i-1].t)/1000; if(!(dt>0)||dt>60||P[i].pz)continue; const d=haversine(P[i-1],P[i]), v=d/dt; if(v<0.55)continue; if(v<1.75){ wk+=d; wkc+=d*(0.5+17.5/Math.max(40,v*60)); } else rk+=d; }
+    for(let i=1;i<P.length;i++){ const dt=(P[i].t-P[i-1].t)/1000; if(!(dt>0)||dt>60||P[i].pz)continue; const d=haversine(P[i-1],P[i]), v=d/dt; if(v<0.55)continue; if(mvKind(v,P[i].cad)==='walk'){ wk+=d; wkc+=d*(0.5+17.5/Math.max(40,v*60)); } else rk+=d; }
     const tot=wk+rk; if(tot<100||S.act&&S.act!=='run')return null; const f=km*1000/tot; return {walkKm:+(wk*f/1000).toFixed(2),walkK:wkc*f/1000}; }catch(e){ return null; } })();
   const W0=PROF.w||75, useW=calSplit&&calSplit.walkKm>=0.05, cal=useW?Math.round(W0*(1.036*Math.max(0,km-calSplit.walkKm)+calSplit.walkK)):Math.round(1.036*W0*km);
   const reps=S.segRecords.filter(r=>r.hard&&isFinite(r.actual)).map(r=>r.actual);
@@ -7011,7 +7015,7 @@ function renderSummary(completed){
     ap:S.apN?{n:S.apN,sec:Math.round(S.apSec||0)}:null,   /* 자동 일시정지 — 횟수·뺀 시간 */
     gq:S.gq?{n:S.gq.n,bad:S.gq.bad,acc:S.gq.n?Math.round(S.gq.sum/S.gq.n):null,max:S.gq.max,gapN:S.gapN||0,gapSec:Math.round(S.gq.gapSec||0),rearm:S.gq.rearm||0,err:S.gq.err||0}:null,   /* GPS 품질 */   /* 화면 꺼짐·다른 앱으로 위치를 못 받은 시간 */
     hrAvg,hrMax:Math.max(heldMax(S.hr.samples,5)||S.hr.max||0,hrAvg||0)||null,   /* 최고는 평균보다 낮을 수 없다 — 값이 1~2씩 흔들리면 '5초 유지' 값이 평균보다 낮게 나왔다(평균 138 · 최고 137, 2026-11-17 시험) */   /* 최고 심박 = 5초 넘게 유지된 값 — 광학 센서가 한 번 튄 값이 아니라 */
-    hrMaxHeld:heldMax(S.hr.samples,30),drift:S.drift||null,cadAvg,cadRun:(()=>{ const a=cc.filter(v=>v>=130); return a.length>20&&a.length<cc.length*0.97?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null; })(),cadWhy,cadSrc:(cadAvg&&S.cad&&(S.cad.wN||0)>cc.length/2)?'dev':undefined,cal,calW:(PROF.w||null),calWalkKm:useW?calSplit.walkKm:undefined,mv:(()=>{ try{ const m=moveSplit((S.pts||[]).filter(p=>isFinite(p.t)&&!p.veh).map(p=>({lat:p.lat,lon:p.lon,t:p.t/1000}))); if(!m)return undefined;
+    hrMaxHeld:heldMax(S.hr.samples,30),drift:S.drift||null,cadAvg,cadRun:(()=>{ const a=cc.filter(v=>v>=130); return a.length>20&&a.length<cc.length*0.97?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null; })(),cadWhy,cadSrc:(cadAvg&&S.cad&&(S.cad.wN||0)>cc.length/2)?'dev':undefined,cal,calW:(PROF.w||null),calWalkKm:useW?calSplit.walkKm:undefined,mv:(()=>{ try{ const m=moveSplit((S.pts||[]).filter(p=>isFinite(p.t)&&!p.veh).map(p=>({lat:p.lat,lon:p.lon,t:p.t/1000,c:p.cad||null}))); if(!m)return undefined;
       let lim=5, P; do{ P=[]; m.parts.forEach(x=>{ const L=P[P.length-1]; if(L&&(L.k===x.k||x.d<lim))L.d+=x.d; else P.push({k:x.k,d:x.d}); }); lim*=2; }while(P.length>300);
       return {run:Math.round(m.run),walk:Math.round(m.walk),stop:Math.round(m.stop),tot:Math.round(m.tot),parts:P.map(x=>({k:x.k,d:Math.round(x.d)}))}; }catch(e){ return undefined; } })(),asc:isFinite(S.asc)?Math.round(S.asc):null,desc:isFinite(S.desc)?Math.round(S.desc):null,
     ceilSec:Math.round(S.ceilSec),ceilRatio:+ceilRatio.toFixed(3),
@@ -11512,7 +11516,7 @@ function linkToPlan(r,s){
 }
 /* ───────── 목표 페이스 롱런 — 긴 날 후반을 목표 속도로 (사용자 2026-11-30) ─────────
    앞부분은 LSD처럼 심박(Z2)으로, 뒤 N km는 속도로 코칭한다(빠른 구간 심박은 마라톤 페이스 범위로 확인 — 기존 계획의 '후반 목표 속도'와 같은 구조).
-   Pfitzinger MP 롱런: 목표 속도 12~15마일(19~24km), 계획 전체에 두어 번 (McMillan 정리, C) — 24km를 넘기면 알린다(막지는 않는다) */
+   Pfitzinger MP 롱런: 목표 속도 8~14마일(13~22km), 계획에 네 번까지 (Advanced Marathoning 본문, C. 전엔 2차 출처의 12~15마일·24km로 적었음) — 22km를 넘기면 알린다(막지는 않는다) */
 function applyMP(s0,km,pace){ if(!s0||s0.type!=='long'||!Array.isArray(s0.segs)||s0.segs.length<2)return s0;
   const s={...s0,segs:s0.segs.map(g=>({...g}))};
   const k=s.segs.findIndex(g=>g.hard&&g.nm==='목표 속도'); if(k>0){ s.segs[k-1].to=s.segs[k].to; s.segs.splice(k,1); }
@@ -11537,17 +11541,17 @@ function openMpDec(idx,km0,pace){
   if(km>0&&!mx)return alert('이 거리에서는 목표 속도 구간을 넣을 수 없어요 — 거리를 먼저 늘려 주세요');
   const hardT=['interval','threshold','goalpace','rep','tt','mpace'], isH=x=>!!x&&(hardT.includes(x.type)||!!applyMPF(x).mpFinish);
   const tm1=planOn(addDays(t,1)), ty=planOn(addDays(t,-1)), ease=+(nx.dist-mx).toFixed(1);
-  const tags=[]; if(mx>24)tags.push([`목표 속도 ${mx}km — 24km 넘음`,'bad']); if(isH(tm1))tags.push(['내일 빠른 날','bad']); if(isH(ty))tags.push(['어제 빠른 날','bad']);
+  const tags=[]; if(mx>22)tags.push([`목표 속도 ${mx}km — 22km 넘음`,'bad']); if(isH(tm1))tags.push(['내일 빠른 날','bad']); if(isH(ty))tags.push(['어제 빠른 날','bad']);
   if(mx&&!tags.length)tags.push(['빠른 날로 셈','']);
   const setM=(k2)=>()=>{ const v=Math.min(k2,mx||k2); if(s0.mpFinish===v&&(!v||Math.abs((s0.mpPace||mpDefPace(s0))-pace)<1))delete MPF[base.d]; else MPF[base.d]={km:v,pace:Math.round(pace||0)}; DEV.store.set('mpf',MPF); return v?`후반 ${v}km 목표 속도 ${fmtPace(pace)}`:'목표 속도 없이 LSD'; };
-  const opts=[{k:'A',t:mx?`후반 ${mx}km를 ${fmtPace(pace)}로`:'목표 속도 없이 LSD로',rec:!(mx>24),d:mx?`웜업·LSD·쿨다운 ${fmtKm1(ease)}km는 심박(Z2)으로, 목표 속도 ${mx}km는 속도로 코칭`:'처음부터 끝까지 심박(Z2)으로 코칭',tags:tags.length?tags:[['심박으로 코칭','ok']],apply:setM(mx)}];
-  if(mx>24)opts.push({k:'B',t:`후반 24km로 줄이기`,rec:true,d:`나머지 ${fmtKm1(nx.dist-24)}km 심박 · 목표 속도 24km 속도`,tags:[['Pfitzinger 범위 안(19~24km)','ok']],apply:setM(24)});
+  const opts=[{k:'A',t:mx?`후반 ${mx}km를 ${fmtPace(pace)}로`:'목표 속도 없이 LSD로',rec:!(mx>22),d:mx?`웜업·LSD·쿨다운 ${fmtKm1(ease)}km는 심박(Z2)으로, 목표 속도 ${mx}km는 속도로 코칭`:'처음부터 끝까지 심박(Z2)으로 코칭',tags:tags.length?tags:[['심박으로 코칭','ok']],apply:setM(mx)}];
+  if(mx>22)opts.push({k:'B',t:`후반 22km로 줄이기`,rec:true,d:`나머지 ${fmtKm1(nx.dist-22)}km 심박 · 목표 속도 22km 속도`,tags:[['Pfitzinger 범위 안(13~22km)','ok']],apply:setM(22)});
   if(MPF[base.d])opts.push({k:String.fromCharCode(65+opts.length),t:'계획대로 되돌리기',d:'',tags:[[s0.mpFinish?`계획: 후반 ${s0.mpFinish}km`:'계획: 목표 속도 없음','ok']],apply:()=>{ delete MPF[base.d]; DEV.store.set('mpf',MPF); return '계획대로'; }});
   opts.push({k:String.fromCharCode(65+opts.length),t:'그대로 두기',rec:!opts.some(o=>o.rec),tags:[['변경 없음','ok']],apply:()=>null});
   openDec({kind:'today',kicker:`${t.slice(5).replace('-','.')} ${dowOf(t)} · ${ESC(s.t)}`,title:mx?`후반 ${mx}km를<br>목표 속도로 뛸까요?`:'목표 속도 없이<br>LSD로 뛸까요?',
     rows:[['지금',ESC(s.t)],['바꾸면',ESC(nx.t)],['목표 속도',mx?`${fmtPace(pace)}/km · ${mx}km`:'없음'],['내일',tm1?ESC(tm1.t):'쉬는 날']],
-    say:mx?`${km>mx?`최대 ${mx}km예요(웜업·쿨다운 빼고). `:''}목표 속도 구간이 있으면 빠른 날이에요 — 앞뒤 날은 쉽게. ${mx>24?'목표 속도 24km 넘게는 대회 전 회복이 길어져요(경험칙).':''}`:'LSD는 심박이 주인 — 속도는 결과',
-    ev:[['C','Pfitzinger MP 롱런: 목표 속도 12~15마일(19~24km), 계획에 두어 번 (McMillan 정리)'],['C','빠른 날 앞뒤는 쉬운 날(경험칙)']],
+    say:mx?`${km>mx?`최대 ${mx}km예요(웜업·쿨다운 빼고). `:''}목표 속도 구간이 있으면 빠른 날이에요 — 앞뒤 날은 쉽게. ${mx>22?'목표 속도 22km 넘게는 대회 전 회복이 길어져요(경험칙).':''}`:'LSD는 심박이 주인 — 속도는 결과',
+    ev:[['C','Pfitzinger MP 롱런: 목표 속도 8~14마일(13~22km), 계획에 네 번까지 (Advanced Marathoning 본문)'],['C','빠른 날 앞뒤는 쉬운 날(경험칙)']],
     opts, back:'home', logExtra:{ref:base.d}});
 }
 /* ───────── 끝난 프리런을 그날 계획 훈련으로 (사용자 2026-11-30) ─────────
@@ -12848,11 +12852,14 @@ function paceColored(tr,splits){
 /* 지금 쓰는 심박 구간 경계 — 기록에 남겨서, 나중에 기준이 바뀌어도 그날 기준으로 보여 준다 */
 function zoneBounds(){ try{ return ZONES.slice(0,5).map((z,i)=>[z[0],i===4?null:z[1]]); }catch(e){ return null; } }
 /* 달리기·걷기·멈춤 — 기록된 점의 시간으로 나눈다(1분에 33m 안 되면 멈춤, 9분 31초/km보다 느리면 걷기) */
+/* 걷기·달리기 가르기 — 걸음 수가 있으면 1분 140보 이상 = 달리기(느린 조깅도 달리기, PubMed 37336086). 걸음 수가 없을 때만 속도 1.75m/s(ACSM 걷기 식 상한 100m/분 = 1.67m/s와 걷기→달리기 전환 속도 약 2m/s 사이, 앱 선 · D).
+   초속 2.2m(ACSM 달리기 식 하한 134m/분) 이상은 걸음 수와 무관하게 달리기 — 걸음 센서가 틀려도 뛰는 속도를 걷기로 적지 않는다 (v22.42) */
+function mvKind(v,cad){ return v<0.55?'stop':v>=2.2?'run':(cad?(cad>=CAD_RUN_MIN?'run':'walk'):(v<1.75?'walk':'run')); }
 function moveSplit(tr){
   if(!tr||tr.length<5||tr.filter(p=>isFinite(p.t)).length<tr.length*0.8)return null;
   const parts=[]; let run=0,walk=0,stop=0;
   for(let i=1;i<tr.length;i++){ const dt=tr[i].t-tr[i-1].t; if(!(dt>0)||dt>600)continue; const v=haversine(tr[i-1],tr[i])/dt;
-    const k=v<0.55?'stop':v<1.75?'walk':'run'; if(k==='run')run+=dt; else if(k==='walk')walk+=dt; else stop+=dt;
+    const k=mvKind(v,tr[i].c); if(k==='run')run+=dt; else if(k==='walk')walk+=dt; else stop+=dt;
     const L=parts[parts.length-1]; if(L&&L.k===k)L.d+=dt; else parts.push({k,d:dt}); }
   const tot=run+walk+stop; if(tot<120)return null; return {run,walk,stop,tot,parts};
 }
@@ -13575,7 +13582,7 @@ function openRunView(rid,back,_l){
       const tg=$('rvMpGo'); if(tg)tg.onclick=async()=>{ const km=+$('rvMpKm').value, pc=parsePaceIn($('rvMpPace').value);
         if(!(km>0))return alert('목표 속도로 뛴 km를 적어 주세요'); if(!(pc>=150&&pc<=600))return alert('목표 속도를 5:40처럼 적어 주세요');
         const nx=applyMP(F.sb,km,pc); if(!nx.mpFinish)return alert('이 거리에서는 목표 속도 구간을 넣을 수 없어요');
-        if(!(await ask(`'${nx.t}'로 판정할까요?\n뒤 ${nx.mpFinish}km는 ${fmtPace(pc)} 기준 속도로, 앞부분은 심박으로 봐요.${nx.mpFinish>24?'\n(목표 속도 24km 넘음 — Pfitzinger 범위 19~24km보다 길어요)':''}`,'판정하기')))return;
+        if(!(await ask(`'${nx.t}'로 판정할까요?\n뒤 ${nx.mpFinish}km는 ${fmtPace(pc)} 기준 속도로, 앞부분은 심박으로 봐요.${nx.mpFinish>22?'\n(목표 속도 22km 넘음 — Pfitzinger 범위 13~22km보다 길어요)':''}`,'판정하기')))return;
         await TRK.load(r).catch(()=>{}); convertFree(r,F.sb,{km,pace:pc}); done(`목표 페이스 롱런으로 판정`); }; } }
   if(r.conv){ $('rvwBody').insertAdjacentHTML('afterbegin',`<div class="hc" style="margin:0 0 12px"><p class="meta" style="margin:2px 2px 8px;line-height:1.6">프리런을 <b>${ESC(r.title||tm(r.type))}</b>로 판정했어요 · 1km 기록으로 다시 잰 값이에요</p><button type="button" class="btn ghost" id="rvUnconv">프리런으로 되돌리기</button></div>`);
     $('rvUnconv').onclick=async()=>{ if(!(await ask('프리런으로 되돌릴까요?\n판정과 이번 주 점수에서 빠져요.','되돌리기')))return; unconvertFree(r); DEV.store.set('runs',RUNS); try{ afterRunsChanged(); }catch(e){} toast('프리런으로 되돌림'); openRunView(r.rid,back,1); }; }
@@ -16267,9 +16274,9 @@ async function planImage(){ const host=document.createElement('div'); host.style
 /* 전체 고치기 */
 const PA={type:null,dk:0,dn:0,setKm:'',dl:null,dh:[]};
 function paDayLoad(){ const dp=(SURVEY&&SURVEY.dayPref)||{}; PA.dl=dp.long||'자동'; PA.dh=(dp.hard||[]).slice(); }
-/* 근거: 힘든 날(빠른 날·긴 날) 사이 48시간 — Daniels·Pfitzinger(B). 붙여 고르면 알려만 준다 */
+/* 근거: 힘든 날(빠른 날·긴 날) 사이 48시간 — Daniels·Pfitzinger 관행(C: 힘든 날 뒤엔 회복 날 하루 이상). 붙여 고르면 알려만 준다 */
 function paDayWarn(){ const ix=d=>DOW.indexOf(d), L=PA.dl&&PA.dl!=='자동'?[PA.dl]:[], all=L.concat(PA.dh).map(ix).sort((a,b)=>a-b);
-  for(let i=1;i<all.length;i++) if(all[i]-all[i-1]<=1)return '연속 힘든 날 → 띄우기 (Daniels · Pfitzinger, B)';
+  for(let i=1;i<all.length;i++) if(all[i]-all[i-1]<=1)return '연속 힘든 날 → 띄우기 (Daniels · Pfitzinger, C)';
   if(all.length>1&&all[0]+7-all[all.length-1]<=1)return '일·월 연속 힘듦 → 띄우기';
   if(L.length&&PA.dh.includes(PA.dl))return 'LSD·빠른 날 요일 겹침';
   return ''; }
@@ -17447,7 +17454,7 @@ function cbEv(step){
     2:[row('B','Daniels — 인터벌 3~5분, 주 8%·10km 이하 · 템포 20~60분, 주 10% 이하 · LSD 주 25~30%·150분 이하'),
        row('B','템포 = VO₂max 88% 속도 · 인터벌 = 97.5% 속도 · 레페티션 = 인터벌보다 400m에 6초 빠름 (Daniels 4판 표 5.2와 대조)'),
        row('D','내 값 우선(판정 포함)')],
-    3:[row('B','Daniels·Pfitzinger — 힘든 날 48시간↑ 간격 · 자동: 화·목 또는 수'),
+    3:[row('C','Daniels·Pfitzinger — 힘든 날 48시간↑ 간격 · 자동: 화·목 또는 수'),
        row('C','긴 날 주말은 관습 — 요일 무관'),
        row('B','Foster 1998 — 매일 같은 부하 → 과훈련·부상')],
     4:[row('B','Nielsen 2014(초보 874명) — 2주 30%↑ 시 일부 부상 위험비 1.59 · "10% 규칙"은 관행'),
