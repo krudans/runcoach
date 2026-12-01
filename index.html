@@ -2871,7 +2871,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.20';
+const APPVER='22.21';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12214,7 +12214,7 @@ try{ if(localStorage.getItem('rc_vopt')==null)localStorage.setItem('rc_vopt',JSO
 /* ══════════ 코스 (v22.16) ══════════
    관리자가 승인한 코스(courses)만 보여 준다. 코스에는 선·거리·종류·이름만 있다 — 누가·언제 뛰었는지는 없다.
    지점(지금 위치·검색)은 이 화면 메모리에만 두고 저장하지 않는다. */
-const CRS={L:null,at:0,pt:null,rad:5,km:null,hits:null,msg:'',err:null,busy:{},mode:'list'};
+const CRS={L:null,at:0,pt:null,rad:5,km:null,hits:null,msg:'',err:null,busy:{},mode:'list',sort:'like'};
 /* 좋아요 — 유튜브 '좋아요'처럼 누른 수만 보인다. 누가 눌렀는지는 본인과 관리자만(courses/{id}/likes/{uid}).
    내가 누른 코스는 이 폰에도 적어 둔다(목록마다 서버에 묻지 않으려고). 다른 폰에서 누른 건 다시 누를 때 서버가 알려 준다 */
 /* 코스 추천 동의(선택) — 개인정보 동의 기록(consent)에 같이 둔다. consent는 클라우드로 동기화돼 폰이 여러 대여도 같은 값 */
@@ -12454,7 +12454,7 @@ function crsStart(c,pt){ if(c.kind==='loop'){ const n=crsNearest(c,pt); return {
 /* ── 코스 추천 화면 (지도 중심) ── */
 const LIKE_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 21h3.5V9.5H2zM22 10.5a2 2 0 00-2-2h-6.3l1-4.6v-.3a1.5 1.5 0 00-.45-1.06L13.2 1.5 7.6 7.1A2 2 0 007 8.5v10.5a2 2 0 002 2h9a2 2 0 001.84-1.22l3-7.05c.1-.23.16-.48.16-.73z"/></svg>';
 function crsNear(){ const pt=CRS.pt; if(!pt||!CRS.L)return [];
-  return CRS.L.map(c=>Object.assign(c,{nd:crsNearest(c,pt).d})).filter(c=>c.nd<=CRS.rad*1000).sort((a,b)=>a.nd-b.nd); }
+  return CRS.L.map(c=>Object.assign(c,{nd:crsNearest(c,pt).d})).filter(c=>c.nd<=CRS.rad*1000).sort((a,b)=>CRS.sort==='near'?a.nd-b.nd:((b.likes||0)-(a.likes||0)||a.nd-b.nd)); }
 /* 크게 보여 줄 숫자 — 한 바퀴는 바퀴 수, 이어진 길은 되돌아올 거리 */
 function crsBig(c,T){ if(!(T>0))return {b:'',s:''};
   if(c.kind==='loop'){ const n=Math.floor(T/c.km+1e-9), rem=T-n*c.km;
@@ -12492,7 +12492,7 @@ function renderCourse(){ const b=$('crsBody'); if(!b)return;
       <div class="crs-bar"><form class="crs-srch" id="crsF" role="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="crsQ" type="search" placeholder="장소·주소 검색" autocomplete="off" enterkeyhint="search" aria-label="장소·주소 검색"></form>
         <button type="button" class="crs-gps" id="crsGps" aria-label="지금 위치로 찾기"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm9 3h-2.07A7 7 0 0013 5.07V3h-2v2.07A7 7 0 005.07 11H3v2h2.07A7 7 0 0011 18.93V21h2v-2.07A7 7 0 0018.93 13H21zm-9 6a5 5 0 110-10 5 5 0 010 10z"/></svg></button></div>
       <div class="crs-hits" id="crsHits" hidden></div>
-      <div class="crs-chips"><button type="button" class="crs-chip on" id="crsKmChip"></button><button type="button" class="crs-chip" id="crsRadChip"></button><button type="button" class="crs-chip" id="crsModeChip"></button></div></div>
+      <div class="crs-chips"><button type="button" class="crs-chip on" id="crsKmChip"></button><button type="button" class="crs-chip" id="crsRadChip"></button><button type="button" class="crs-chip" id="crsSortChip"></button><button type="button" class="crs-chip" id="crsModeChip"></button></div></div>
     <div class="crs-rail" id="crsRail"></div>`;
     let tm=null; $('crsRail').addEventListener('scroll',()=>{ clearTimeout(tm); tm=setTimeout(()=>{ const r=$('crsRail'); if(!r)return; const cs=[...r.querySelectorAll('[data-crs-card]')]; if(!cs.length)return;
       if(CRS.mode!=='map')return; const mid=r.scrollLeft+r.clientWidth/2; let bi=0,bd=Infinity; cs.forEach((c,i)=>{ const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid); if(d<bd){ bd=d; bi=i; } });
@@ -12505,7 +12505,7 @@ function renderCourse(){ const b=$('crsBody'); if(!b)return;
 function crsPaint(){ if(!$('crsMap'))return;
   const h=$('crsHits'); h.innerHTML=crsHitsHTML(); h.hidden=!(CRS.msg||(CRS.hits&&CRS.hits.length));
   $('crsKmChip').textContent=crsChipKm(); $('crsRadChip').textContent=`반경 ${CRS.rad}km`;
-  const lm=CRS.mode!=='map', cb=$('crsBody'); cb.classList.toggle('crs-listm',lm); cb.classList.toggle('crs-hitson',!h.hidden); $('crsModeChip').textContent=lm?'지도로 보기':'목록으로 보기';
+  const lm=CRS.mode!=='map', cb=$('crsBody'); cb.classList.toggle('crs-listm',lm); cb.classList.toggle('crs-hitson',!h.hidden); $('crsModeChip').textContent=lm?'지도로 보기':'목록으로 보기'; $('crsSortChip').textContent=CRS.sort==='near'?'거리순':'추천순'; $('crsSortChip').setAttribute('aria-label','정렬: '+(CRS.sort==='near'?'거리순':'추천순')+' — 눌러서 바꾸기');
   const n=crsReqs().length, mb=$('crsMineBtn'); mb.hidden=!n; mb.textContent=`내 추천 ${n}`;
   $('crsRail').innerHTML=crsCards(); try{ const tp=cb.querySelector('.crs-top'); cb.style.setProperty('--crsTop',(tp.offsetTop+tp.offsetHeight+10)+'px'); }catch(e){}
   if(!lm){ const el=document.querySelector('#crsRail .crs-card.sel'); if(el)try{ el.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} }
@@ -12591,6 +12591,7 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('[data-crs-retry]')){ CRS.err=null; crsPaint(); await crsLoad(true); crsPaint(); return; }
   const h=e.target.closest('[data-crs-hit]'); if(h){ const x=(CRS.hits||[])[+h.dataset.crsHit]; if(x)crsSetPt({lat:x.lat,lon:x.lon,name:x.name}); return; }
   const lk=e.target.closest('[data-crs-like]'); if(lk){ crsLike(lk.dataset.crsLike); return; }
+  if(e.target.closest('#crsSortChip')){ CRS.sort=CRS.sort==='near'?'like':'near'; CRS.sel=null; const m=$('crsMap'); if(m)m._fit=null; crsPaint(); try{ $('crsRail').scrollTo(0,0); }catch(x){} toast(CRS.sort==='near'?'가까운 순으로 보여요':'추천 많은 순으로 보여요'); return; }
   if(e.target.closest('#crsModeChip')){ CRS.mode=CRS.mode==='map'?'list':'map'; const m=$('crsMap'); if(m)m._fit=null; crsPaint(); return; }
   const cd=e.target.closest('[data-crs-card]'); if(cd&&!e.target.closest('a,button')){ if(CRS.mode!=='map'){ CRS.mode='map'; CRS.sel=cd.dataset.crsCard; const m=$('crsMap'); if(m)m._fit=null; crsPaint(); } else crsSelect(cd.dataset.crsCard,true); return; }
 });
