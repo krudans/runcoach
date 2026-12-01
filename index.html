@@ -2957,7 +2957,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.42';
+const APPVER='22.43';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -9139,8 +9139,9 @@ function bsTick(t,f){ try{ if(DEV.sound===false)return; BS_AC=BS_AC||new (window
    예전엔 지금 값(43.8)만 보이고 적용을 눌러야 새 값(43.2)이 나와, 같은 TT 결과가 두 숫자로 보였다. */
 function basisOpen(c,opts){
   if(!c)return; opts=opts||{};
-  const first=needTest(), v0=+VDOT.toFixed(1), v1=c.v, dv=+(v1-v0).toFixed(1), up=dv>=0;
-  const A=basisVals(v0,true), B=basisVals(c.vx||v1,false), gl=A.gm>=42000?'풀코스':A.gm>=21000?'하프':rlLab(A.gm);
+  const VW=opts.view||null;   /* 다시 보기 — 그때의 앞 기준(v0)에서 이 기록으로 바뀐 값을 보여 주기만 한다(적용·취소 없음) */
+  const first=!VW&&needTest(), v0=VW?+(+VW.v0).toFixed(1):+VDOT.toFixed(1), v1=c.v, dv=+(v1-v0).toFixed(1), up=dv>=0;
+  const A=VW?basisVals(VW.v0,false):basisVals(v0,true), B=basisVals(c.vx||v1,false), gl=A.gm>=42000?'풀코스':A.gm>=21000?'하프':rlLab(A.gm);
   const dsec=(a,b)=>Math.abs(Math.round(a-b));
   const rows=[['이지런',`심박 ${Math.round(easyCapOv()||z2Top(HRMAX))} 아래 · 빠른 끝`,fmtPace(A.E),fmtPace(B.E),A.E-B.E,'초'],
     [tm('threshold'),'30분 버틸 수 있는 속도',fmtPace(A.T),fmtPace(B.T),A.T-B.T,'초'],
@@ -9149,22 +9150,23 @@ function basisOpen(c,opts){
   const chip=d=>{ if(Math.abs(d)<1)return '<span class="bs-d same">그대로</span>'; const f=d>0, a=Math.abs(d);
     const t=a>=60?`${Math.floor(a/60)}분${a%60?' '+(a%60)+'초':''}`:`${a}초`; return `<span class="bs-d ${f?'up':'dn'}">${t} ${f?'빨라짐':'느려짐'}</span>`; };
   const hr=c.hrTop?`최고 심박 ${c.hrTop} · 최대의 ${Math.round(c.hrTop/HRMAX*100)}%`:'';
-  const warn=c.src==='tt'&&(!c.hrTop?'심박 기록 없음 — 전력으로 뛰었을 때만 적용하세요':c.hrTop<HRMAX*0.88?'최고 심박이 낮아요 — 전력이 아니었다면 적용 안 함':'');
+  const warn=!VW&&c.src==='tt'&&(!c.hrTop?'심박 기록 없음 — 전력으로 뛰었을 때만 적용하세요':c.hrTop<HRMAX*0.88?'최고 심박이 낮아요 — 전력이 아니었다면 적용 안 함':'');
   const title=first?(up?'첫 측정 · 실력이 올랐어요':'첫 측정 · 입력한 기록보다 느려요'):up?'실력이 올랐어요':'지난번보다 느렸어요';
-  const sub=first?'입력한 기록 대신 이 측정으로 훈련 기준을 맞출까요?':up?'이 기록으로 훈련 기준을 새로 맞출까요?':'더위·언덕·컨디션 탓이면 적용하지 않는 게 좋아요.';
+  const sub=VW?(VW.applied?'이 기록으로 훈련 기준이 이렇게 바뀌었어요.':'이 기록을 기준으로 삼으면 이렇게 바뀌어요. (지금 기준은 다른 기록)'):first?'입력한 기록 대신 이 측정으로 훈련 기준을 맞출까요?':up?'이 기록으로 훈련 기준을 새로 맞출까요?':'더위·언덕·컨디션 탓이면 적용하지 않는 게 좋아요.';
   const nm=c.src==='tt'?`TT ${fmtKm1(c.m/1000)}km`:(c.name?ESC(c.name):`대회 ${rlLab(c.m)}`);
   const ic=c.src==='tt'?LOOK.tt.bg:'linear-gradient(150deg,#E8A23A,#C2410C)';
   let sh=$('basisSheet'); if(!sh){ sh=document.createElement('div'); sh.id='basisSheet'; sh.className='msheet'; sh.hidden=true; document.body.appendChild(sh); }
   sh.innerHTML=`<div class="ms-card bs" role="dialog" aria-label="${title}">
-    <div class="bs-eb">${c.src==='tt'?'TT 결과':'대회 기록'} · ${c.at.slice(5).replace('-','.')}</div>
+    <div class="bs-eb">${c.src==='tt'?'TT 결과':'대회 기록'} · ${c.at.slice(5).replace('-','.')}${VW?' · 다시 보기':''}</div>
     <h2 class="bs-h">${title}</h2><p class="bs-sub">${sub}</p>
     <div class="bs-run"><i style="background:${ic}">${symSVG(c.src==='tt'?'tt':'race')}</i><div><b>${nm}</b><span>${hr||(c.src==='tt'?'':c.fromRun?'대회 날 뛴 기록 · 거리는 대회 공인 거리':'날짜를 넣어 올린 기록')}</span></div><strong class="num">${fmtClock(c.sec)}</strong></div>
     ${warn?`<p class="bs-warn">${warn}</p>`:''}
     <div class="bs-lv go"><small>실력 점수</small><span class="bs-old num">${v0.toFixed(1)}</span><span class="bs-arr">→</span><span class="bs-v num">${v1.toFixed(1)}</span><span class="bs-dv show ${Math.abs(dv)<0.05?'same':dv>0?'up':'dn'}">${Math.abs(dv)<0.05?'그대로':(dv>0?'+':'−')+Math.abs(dv).toFixed(1)}</span></div>
     <p class="bs-crit"><b>판정</b> 전력 TT·대회의 거리+시간 → VDOT 공식<br>입력만 한 기록·평소 훈련 제외 · 1점 ≈ 풀코스 4분</p>
     <div class="bs-rows">${rows.map(r=>`<div class="bs-r"><div class="bs-k"><b>${r[0]}</b><span>${r[1]}</span></div><span class="bs-val num">${r[3]}</span>${chip(r[4]).replace('class="bs-d ','class="bs-d show ')}</div>`).join('')}</div>
-    <div class="bs-btns" id="bsBtns"><button type="button" class="bs-no" data-bs="later">나중에</button><button type="button" class="bs-no" data-bs="skip">적용 안 함</button><button type="button" class="bs-yes" data-bs="apply">${up?'적용하기':'그래도 적용'}</button></div>
-    <p class="bs-note">적용하면 남은 플랜의 속도가 새 기준으로 바뀌어요. 운동 요일·긴 날 같은 틀과 지난 기록은 그대로예요.</p></div>`;
+    ${VW?`<div class="bs-btns" id="bsBtns"><button type="button" class="bs-yes" data-bs="ok">닫기</button></div>
+    <p class="bs-note">앞 기준(실력 점수 ${v0.toFixed(1)})과 견준 값이에요. 목표 화면의 '실력 확인 기록'에서 줄을 누르면 언제든 다시 볼 수 있어요.</p></div>`:`<div class="bs-btns" id="bsBtns"><button type="button" class="bs-no" data-bs="later">나중에</button><button type="button" class="bs-no" data-bs="skip">적용 안 함</button><button type="button" class="bs-yes" data-bs="apply">${up?'적용하기':'그래도 적용'}</button></div>
+    <p class="bs-note">적용하면 남은 플랜의 속도가 새 기준으로 바뀌어요. 운동 요일·긴 날 같은 틀과 지난 기록은 그대로예요.</p></div>`}`;
   sh.hidden=false; requestAnimationFrame(()=>sh.classList.add('up'));
   const close=()=>{ sh.classList.remove('up'); setTimeout(()=>sh.hidden=true,200); sh.onclick=null; };
   const msg=(h,t)=>{ $('bsBtns').outerHTML=`<div class="bs-msg"><b>${h}</b>${t}</div><div class="bs-btns"><button type="button" class="bs-yes" data-bs="ok">확인</button></div>`; };
@@ -9192,6 +9194,19 @@ function basisSpin(sh,up,done){
   rows.forEach((r,i)=>setTimeout(()=>{ r.classList.add('flash'); const d=r.querySelector('.bs-d'); if(d)d.classList.add('show'); if(!reduce)bsTick(0,up?880:440); },T0+i*step));
   setTimeout(()=>{ B.outerHTML=`<div class="bs-btns"><button type="button" class="bs-yes ok" data-bs="ok">확인 · 새 일정 보기</button></div>`; if(!reduce)bsTick(0,up?1046:392); done&&done(); },T0+rows.length*step+300);
 }
+/* 지난 TT·대회로 실력이 바뀐 화면 다시 보기 — 실력 기록(vhist)의 그 날짜 점과 바로 앞 점을 견준다. 기록·기준은 건드리지 않는다 (v22.43) */
+function basisView(d){ try{
+  const H=(PROF.vhist||[]).filter(x=>x&&x.v&&x.d&&!x.off).sort((a,b)=>a.d<b.d?-1:1), x=H.find(h=>h.d===d); if(!x)return false;
+  const prev=H.filter(h=>h.d<d).slice(-1)[0]; if(!prev){ toast('첫 기록이라 견줄 앞 기록이 없어요'); return false; }
+  let m=x.m, sec=x.sec, hrTop=null;
+  if(x.src==='tt'){ const r=RUNS.filter(q=>q&&q.type==='tt'&&ldate(q.date).slice(0,10)===d).map(q=>basisFromTT(q)).filter(Boolean).sort((a,b)=>b.v-a.v)[0]; if(r){ hrTop=r.hrTop; if(!(m&&sec)){ m=r.m; sec=r.sec; } } }
+  if(!(m&&sec))return false;
+  const now=!!(PROF.race&&PROF.race.at===d);
+  basisOpen({src:x.src==='tt'?'tt':'race',m,sec,kind:x.src,asc:x.asc||null,at:d,hrTop,name:'',fromRun:false,vx:now?VDOT:x.v,v:+(now?VDOT:x.v).toFixed(1)},{view:{v0:prev.v,applied:now}});
+  return true; }catch(e){ return false; } }
+/* 12월 1일 TT — 기록이 잘못 저장돼 이 화면이 뜨지 않았고 보정 때도 조용히 지나갔다. 한 번 다시 보여 준다 */
+function basisReplay1201(){ try{ if(!DEV.store.get('wfix1201',0)||DEV.store.get('bsRe1201',0))return; if(!(PROF.vhist||[]).some(x=>x.d==='2026-12-01'&&!x.off))return;
+  if(document.querySelector('.msheet.up'))return; DEV.store.set('bsRe1201',1); setTimeout(()=>{ try{ basisView('2026-12-01'); }catch(e){} },700); }catch(e){} }
 /* 예전 이름 — 다른 곳에서 부르면 시트를 연다 */
 function applyTest(r){ const c=basisFromTT(r); if(c)basisOpen(c); return null; }
 
@@ -11299,7 +11314,7 @@ function watchFix1201(){ try{
   try{ if(typeof FB!=='undefined'&&FB.user)FB.sync().catch(()=>{}); }catch(e){}
   try{ toast('12월 1일 TT 기록을 워치 값으로 보정했어요 — 11.44km · 1:04:50 · TT 5km 21:05'); }catch(e){}
 }catch(e){ try{ console.warn('wfix',e); }catch(x){} } }
-function renderHome(){ try{ watchFix1201(); }catch(e){}
+function renderHome(){ try{ watchFix1201(); }catch(e){} try{ basisReplay1201(); }catch(e){}
   try{ glogTick(); }catch(e){}   /* 기한이 지난 목표를 닫는다 — 전엔 목표 목록을 열 때만 닫혀, 홈은 끝난 목표를 '진행 중'으로 봤다 */
   const today=todayStr(), d=new Date();
   $('tlDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${dowOf(today)}요일`;
@@ -16877,7 +16892,7 @@ function aeroCount(a){ const W=aeroSplits(Date.parse(weekMonday(todayStr())+'T00
 /* 실력 확인 기록 — 전력으로 뛴 TT·대회만. 점마다 원래 기록과 그 기록으로 본 예상 기록, 잘못된 점은 빼기 */
 function fitListHTML(g){ const L=fitPoints(); if(!L.length||!(g&&g.m))return `<div class="fp-hd"><b>실력 확인 기록</b><i>아직 없어요 · 일정의 TT를 뛰면 여기에 쌓여요</i></div>`;
   const KL={tt:'TT',race:'대회',solo:'혼자 전력'};
-  return `<div class="fp-hd"><b>실력 확인 기록</b><i>전력으로 뛴 TT·대회만 · 평소 훈련은 넣지 않아요</i></div><ul class="fp-list">${L.slice(-6).reverse().map(x=>`<li><b>${x.d.slice(2).replace(/-/g,'.')}</b><span>${KL[x.src]||''}${x.m&&x.sec?` ${[5000,10000,21097,42195].some(v=>Math.abs(v-x.m)<60)?gdLabel(x.m):fmtKm1(x.m/1000)+'km'} ${fmtClock(x.sec)}`:''}</span><em>→ ${gdLabel(g.m)} ${predText(predRange(PROF.race&&x.d===PROF.race.at?VDOT:x.m&&x.sec?profVdot({race:{m:x.m,sec:x.sec,kind:x.src,asc:x.asc}}):x.v,g.m))}</em>${PROF.race&&x.d===PROF.race.at?'<u class="fp-now">지금 기준</u>':`<button type="button" data-fpoff="${x.d}">빼기</button>`}</li>`).join('')}</ul>`; }
+  return `<div class="fp-hd"><b>실력 확인 기록</b><i>전력으로 뛴 TT·대회만 · 평소 훈련은 넣지 않아요 · 줄을 누르면 그때 오른 폭과 바뀐 훈련 속도</i></div><ul class="fp-list">${L.slice(-6).reverse().map(x=>`<li data-fpview="${x.d}" style="cursor:pointer"><b>${x.d.slice(2).replace(/-/g,'.')}</b><span>${KL[x.src]||''}${x.m&&x.sec?` ${[5000,10000,21097,42195].some(v=>Math.abs(v-x.m)<60)?gdLabel(x.m):fmtKm1(x.m/1000)+'km'} ${fmtClock(x.sec)}`:''}</span><em>→ ${gdLabel(g.m)} ${predText(predRange(PROF.race&&x.d===PROF.race.at?VDOT:x.m&&x.sec?profVdot({race:{m:x.m,sec:x.sec,kind:x.src,asc:x.asc}}):x.v,g.m))}</em>${PROF.race&&x.d===PROF.race.at?'<u class="fp-now">지금 기준</u>':`<button type="button" data-fpoff="${x.d}">빼기</button>`}</li>`).join('')}</ul>`; }
 function goalTrend(M,big){
   if(M.vT==null)return '';
   /* 측정값이 없어도 축은 그린다 — 시작점은 공식 추정값(속이 빈 점)으로 두고, 기록이 쌓이면 실측 점이 그 위에 찍힌다 */
@@ -16997,6 +17012,7 @@ function goalEditSave(box){ const g=(PLAN&&PLAN.goal)||GOAL; if(!g||!g.aero)retu
   toast('목표 수정 완료'); try{ renderHome(); }catch(e){} openMyGoal(); }
 /* '목표 고치기' — 홈·목표 칸 시트 어디서 눌러도 같은 화면으로 (시트 안 버튼은 따로 연결이 안 돼 눌러도 반응이 없었다) */
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-mygoal]'); if(!b)return; try{ tileClose(); }catch(err){} try{ document.querySelectorAll('.msheet').forEach(s=>s.hidden=true); }catch(err){} openMyGoal(); });
+document.addEventListener('click',e=>{ if(e.target.closest('[data-fpoff]'))return; const v=e.target.closest('[data-fpview]'); if(v)basisView(v.dataset.fpview); });
 document.addEventListener('click',async e=>{ const f=e.target.closest('[data-fpoff]'); if(!f)return;
   if(!(await ask(`${f.dataset.fpoff} 기록을 실력 그래프에서 뺄까요?\n(기록 목록에는 남아요)`,'빼기')))return;
   PROF=Object.assign({},PROF,{vhist:(PROF.vhist||[]).map(x=>x.d===f.dataset.fpoff?Object.assign({},x,{off:true}):x)}); DEV.store.set('prof',PROF);
