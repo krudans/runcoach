@@ -2957,7 +2957,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.39';
+const APPVER='22.40';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -3131,11 +3131,12 @@ function bisect(f,lo,hi){let a=lo,b=hi;const fa=f(a),fb=f(b);
 const raceTime=(vd,m)=>bisect(t=>vo2(m/t)-vd*pctMax(t),0.5,1200);
 const vdotOf=(m,tmin)=>bisect(vd=>raceTime(vd,m)-tmin,10,90);
 const vFromVo2=x=>bisect(v=>vo2(v)-x,40,700);
-function zonesOf(vd){const dT=bisect(d=>raceTime(vd,d)-60,4000,32000);
+function zonesOf(vd){const I=60000/vFromVo2(vd*0.975);
   return {E:[60000/vFromVo2(vd*0.74),60000/vFromVo2(vd*0.59)],
-    M:raceTime(vd,42195)/42.195*60, T:60/(dT/1000)*60+8,
-    I:raceTime(vd,3000)/3*60+6, R:raceTime(vd,1200)/1.2*60};}
-/* 템포(역치)·인터벌 속도는 앱 전체에서 이 하나 — 1시간 한계 속도 +8초, 3km 예상 속도 +6초(Daniels 표 값에 가깝게, 여유).
+    M:raceTime(vd,42195)/42.195*60, T:60000/vFromVo2(vd*0.88),
+    I, R:I-15};}
+/* 템포(역치)·인터벌·레페티션 속도는 앱 전체에서 이 하나 — Daniels' Running Formula 4판(2021) 표 5.2에 맞춤: T = VO₂max 88% 속도(본문 85~88%), I = 97.5% 속도, R = I보다 400m에 6초(1km 15초) 빠름.
+   표 대조: VDOT 51 → T 4:11 · I 3:51 · R 3:35(86초/400m), VDOT 60 → T 3:40 · I 3:22.5 · R 3:07.5. 전엔 60분 한계 +8초 · 3km +6초 · 1.2km 속도라 T가 6~7초 느리고 R이 7~8초 빨랐다.
    일정·안내·판정·rTSS·훈련 원리·훈련 기준이 모두 Z.T / Z.I(= PACE.T / PACE.I)를 쓴다 */
 
 /* 새 사용자의 기본값은 비워둔다. 예전에는 만든 사람의 나이·심박·기록이 박혀 있어서
@@ -15220,9 +15221,9 @@ function renderGuide(){
       fx(ZONES.kind==='hrr'?`경계 = round(R + (M − R) × 0.6/0.7/0.8/0.9) · R=안정 필수 · M=최대 (Karvonen)`:`구간 경계 = round(최대 심박 × 0.70 / 0.80 / 0.88 / 0.92 / 0.97)`)+src('ZONES — 최대 심박 바뀌면 재계산')),
     item('pace',ic('pace'),'훈련 속도 5가지','E · M · T · I · R',`T ${fp(Z.T)}`,
       kv([['E 이지런',`${pr(PACE.easy)} — VDOT 59~74% 산소 속도`],['M 마라톤',`${fp(Z.M)} — 풀코스 예상 기록 ÷ 42.195`],
-          ['T 템포',`${fp(Z.T)} — 60분 유지 속도 + 8초`],['I 인터벌',`${fp(Z.I)} — 3km 예상 속도 + 6초`],['R 레페티션',`${fp(Z.R)} — 1.2km 예상 속도`]])+
-      fx(`E = 1 ÷ v(VO₂ = VDOT × 0.74 ~ 0.59)<br>T = 60분 ÷ (60분 거리) + 8초<br>I = 3000m 예상 시간 ÷ 3 + 6초<br>R = 1200m 예상 시간 ÷ 1.2`)+
-      note('T·I의 +8초·+6초 = Daniels 표 값에 맞춘 여유 (C) · 일정·판정·훈련 기준이 모두 이 값')+
+          ['T 템포',`${fp(Z.T)} — VO₂max 88% 속도(약 1시간 유지 속도)`],['I 인터벌',`${fp(Z.I)} — VO₂max 97.5% 속도`],['R 레페티션',`${fp(Z.R)} — I보다 400m에 6초 빠름`]])+
+      fx(`E = 1 ÷ v(VO₂ = VDOT × 0.74 ~ 0.59)<br>T = 1 ÷ v(VO₂ = VDOT × 0.88)<br>I = 1 ÷ v(VO₂ = VDOT × 0.975)<br>R = I − 15초/km`)+
+      note("T·I·R = Daniels' Running Formula 4판(2021) 표 5.2와 대조한 값 — VDOT 51: T 4:11 · I 3:51 · R 3:35, VDOT 60: T 3:40 · I 3:22 · R 3:07 (B) · 일정·판정·훈련 기준이 모두 이 값")+
       note('직접 바꾼 값 우선')+src('Daniels Running Formula · 함수 zonesOf(VDOT)')),
     item('learn',ic('learn'),'맞춤 이지런 속도','심박 맞춤',L.applied?'적용 중':`${L.n||0}/3`,
       note('쉬운 날 기록 직선 → 상한 심박 속도가 공식보다 느릴 때만 교체')+
@@ -15466,7 +15467,7 @@ function renderGuide(){
     stride:{man:!!(O.stride||GW_MAN.stride), mine:myStride?`평균 ${myStride.toFixed(2)}m`:'—', auto:autoNote(strideAuto()?`평균 보폭 ${strideAuto().toFixed(2)}m — 최근 10번 · 쉬운 달리기 구간 (거리 ÷ 걸음 수)`:'케이던스 기록 3번부터 자동'), form:fld('stride','평균 보폭',O.stride||myStride||'','m','1.00')+autoNote('표시용 · 코칭 미사용')},
     hr:{man:!!(O.hrmax||GW_MAN.hr), mine:`최대 ${HRMAX}`, auto:autoNote(`자동 최대 ${SUG.hrmax} · ${HRSRC[hsrc==='manual'?(PROF.hrmaxSrc==='measured'&&PROF.hrmax?'measured':(PROF.hrmaxObs&&PROF.hrmaxObs>=estHrMax(PROF.age))?'observed':'estimated'):hsrc]}`), form:fld('hrmax','최대 심박',O.hrmax||HRMAX,'bpm','185')},
     thr:{man:!!(O.T||GW_MAN.thr), mine:`템포 ${fp(PACE.T)} · ♥${TYPES.threshold.hrZone[0]}~${TYPES.threshold.hrZone[1]}`,
-      auto:autoNote(`템포 = 1시간 한계 속도 + 8초 = ${fp(SUG.T)}<br>심박 = Z4 ${ZONES[3][0]}~${ZONES[3][1]} (${ZONES.kind==='hrr'?'여유 심박 80~90%':'최대 심박 88~92%'} · Daniels, B)`), form:fld('T','템포 페이스',mmss(PACE.T),'/km')},
+      auto:autoNote(`템포 = VO₂max 88% 속도(약 1시간 유지 속도) = ${fp(SUG.T)}<br>심박 = Z4 ${ZONES[3][0]}~${ZONES[3][1]} (${ZONES.kind==='hrr'?'여유 심박 80~90%':'최대 심박 88~92%'} · Daniels, B)`), form:fld('T','템포 페이스',mmss(PACE.T),'/km')},
     zone:{man:!!(O.easyCap||GW_MAN.zone), mine:`Z2 ${ZONES[1][0]}~${ZONES[1][1]}${(()=>{ const c=easyCapOv(); return c&&c!==ZONES[1][1]?` · 이지 상한 ${c}${c>HRMAX*0.82?' ⚠':''}`:''; })()}`,
       auto:autoNote(`Z2 상한 = ${ZONES.kind==='hrr'?`안정 ${ZONES.rhr} + (최대 ${HRMAX} − 안정) × 0.70`:`최대 심박 ${HRMAX} × 0.80`} = ${SUG.easyCap}${(()=>{ const c=easyCapOv(), a=aeroGoal(); return c&&c>HRMAX*0.82?`<br><b>⚠ 쉬운 날 상한 ${c}</b> (${!ovGet().easyCap&&a?'목표 설정값':'직접 입력값'}) — 최대 ${Math.round(c/HRMAX*100)}%(88%↑ = 역치) · 권장 ~80%(${SUG.easyCap}) (Daniels E 65~79%, B)`:''; })()}`), form:fld('easyCap','Z2 상한 (편한 심박)',O.easyCap||ZONES[1][1],'bpm','145')}
   };
@@ -17444,7 +17445,7 @@ function cbEv(step){
        row('B','Daniels, Running Formula(3판) — 이지 VO₂max 59~74%, 템포 83~88%, 인터벌 95~100%'),
        row('C','"편한 페이스 → VDOT" = 앱 경험칙 · 대회·TT 기록이 더 정확')],
     2:[row('B','Daniels — 인터벌 3~5분, 주 8%·10km 이하 · 템포 20~60분, 주 10% 이하 · LSD 주 25~30%·150분 이하'),
-       row('C','템포 = 1시간 한계 +8초 · 인터벌 = 3km 속도 +6초 (Daniels 표 값에 맞춘 여유)'),
+       row('B','템포 = VO₂max 88% 속도 · 인터벌 = 97.5% 속도 · 레페티션 = 인터벌보다 400m에 6초 빠름 (Daniels 4판 표 5.2와 대조)'),
        row('D','내 값 우선(판정 포함)')],
     3:[row('B','Daniels·Pfitzinger — 힘든 날 48시간↑ 간격 · 자동: 화·목 또는 수'),
        row('C','긴 날 주말은 관습 — 요일 무관'),
