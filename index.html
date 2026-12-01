@@ -1988,6 +1988,19 @@ body.has-ad #course.view.on{bottom:calc(100px + env(safe-area-inset-bottom))}
 .mus-empty{text-align:center;padding:18px 0 8px}.mus-empty p{color:var(--ink-2);font-size:14px;line-height:1.6;margin:14px 0 0}
 .mus-disc{width:120px;height:120px;margin:0 auto;border-radius:50%;background:radial-gradient(circle,var(--bg) 0 14%,var(--plum) 15% 100%);display:grid;place-items:center;color:#fff;box-shadow:var(--sh-btn)}
 .mus-disc svg{display:none}
+.mpk-hd{display:flex;align-items:baseline;gap:8px;margin:4px 2px 8px}.mpk-hd b{font-size:17px}.mpk-hd i{font-style:normal;font-size:13px;color:var(--ink-3)}
+.mpk-all,.mpk-gh,.mpk-t{display:flex;align-items:center;gap:10px;cursor:pointer}
+.mpk-all{padding:12px 12px;background:var(--panel);border-radius:12px;font-size:14px;font-weight:700}
+.mpk-all input,.mpk-gh input,.mpk-t input{flex:none;width:22px;height:22px;margin:0;accent-color:#5B2D86}
+.mpk-list{margin-top:8px;background:var(--panel);border-radius:14px;overflow:hidden}
+.mpk-g{display:flex;align-items:center;border-top:1px solid var(--line)}.mpk-g:first-child{border-top:0}
+.mpk-gh{flex:1;min-width:0;padding:12px 4px 12px 12px}.mpk-gh svg{flex:none;width:20px;height:20px;color:var(--accent)}
+.mpk-gh b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mpk-gh i{flex:none;font-style:normal;font-size:12px;color:var(--ink-3)}
+.mpk-x{flex:none;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--accent);padding:12px 12px;cursor:pointer}
+.mpk-t{padding:10px 12px 10px 44px;border-top:1px solid var(--line);font-size:13px;color:var(--ink)}.mpk-t span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpk-act{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom));display:flex;gap:8px;margin:12px -18px 0;padding:10px 18px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.mpk-act button{flex:1;border-radius:12px;padding:13px;font:inherit;font-size:15px;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);cursor:pointer}
+.mpk-act button.ok{flex:1.7;background:var(--accent-bg);border-color:var(--accent);color:var(--on)}.mpk-act button:disabled{opacity:.45}
 .mus-pick{display:flex;gap:10px;margin:16px 0 4px}
 .mus-add{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border-radius:14px;border:none;background:var(--panel);color:var(--accent);font:inherit;cursor:pointer}
 .mus-add svg{width:26px;height:26px}.mus-add b{font-size:13px;color:var(--ink)}
@@ -2972,7 +2985,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.44';
+const APPVER='22.45';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -15134,7 +15147,9 @@ const MUS={a:null,url:null,lists:[],files:{},q:[],i:-1,cur:null,
   /* 앱 — 휴대폰의 폴더 고르기를 직접 연다(앱 화면의 폴더 고르기는 기기에 따라 열리지 않는다). 파일을 하나씩 읽어 담는다(한꺼번에 읽으면 메모리가 모자란다) */
   async addNative(){ const N=window.GAJI_NATIVE; let r;
     try{ r=await N.pickFolder(); }catch(e){ if(!/CANCELLED/.test(String(e&&e.message)))this.toast('폴더를 열지 못했어요'); return; }
-    const fs=(r&&r.files)||[]; if(!fs.length){ this.toast('음악 파일 없음'); return; }
+    const all=(r&&r.files)||[]; if(!all.length){ this.toast('음악 파일 없음'); return; }
+    this.pickOpen(all.map(x=>({name:x.name,path:x.path||x.name,ref:x})),sel=>this.addNativeRun(sel.map(x=>x.ref))); },
+  async addNativeRun(fs){ const N=window.GAJI_NATIVE; if(!fs.length)return;
     let n=0, fail=0; const tot=fs.length;
     for(const x of fs){ this.busy(`담는 중 ${n+fail}/${tot}`);
       try{ const res=await fetch(N.fileUrl(x.uri)); if(!res.ok)throw new Error('read '+res.status); const b=await res.blob();
@@ -15157,6 +15172,29 @@ const MUS={a:null,url:null,lists:[],files:{},q:[],i:-1,cur:null,
     try{ await MDB.put('kv',m3u,'m3u'); }catch(e){}
     this.build(m3u); if(!this.st.sel&&this.lists.length){ this.st.sel=this.lists[0].id; this.save(); }
     if(!quiet){ this.busy(null); this.toast(`${n}곡${pl.length?` · 목록 ${pl.length}개`:''} 추가`); this.paint(); } },
+  /* ── 담을 노래 고르기 — 폴더를 고르면 앨범(하위 폴더)별로 묶어 보여 준다. 전체 선택 · 앨범 체크 · 곡마다 체크 → '담기'. 처음엔 모두 체크 ── */
+  pickOpen(items,commit){ const L=items.filter(x=>M3U_EXT.test(x.name)||MUS_EXT.test(x.name)||(x.ref&&/^audio\//.test(x.ref.type||x.ref.mime||''))).sort((a,b)=>String(a.path).localeCompare(String(b.path),'ko'));
+    if(!L.length){ this.toast('음악 파일 없음'); return; }
+    const G=[], by={}; L.forEach((x,i)=>{ x.i=i; x.pl=M3U_EXT.test(x.name); const p=String(x.path||'').split('/'); const d=x.pl?'\u0000pl':(p.length>1?p.slice(0,-1).join('/'):'');
+      if(!by[d]){ by[d]={d,nm:x.pl?'플레이리스트 파일':(d?d.split('/').pop():'폴더 밖의 곡'),pl:x.pl,ix:[]}; G.push(by[d]); } by[d].ix.push(i); });
+    this.pk={L,G,sel:new Set(L.map(x=>x.i)),open:new Set(G.length===1?[0]:[]),commit};
+    if($('musSheet').hidden)this.open(); else this.render(); try{ $('musSheet').querySelector('.ms-card').scrollTop=0; }catch(e){} },
+  pickHTML(){ const P=this.pk, tot=P.L.length, n=P.sel.size, songs=[...P.sel].filter(i=>!P.L[i].pl).length;
+    const g=(x,gi)=>{ const k=x.ix.filter(i=>P.sel.has(i)).length, op=P.open.has(gi);
+      return `<div class="mpk-g"><label class="mpk-gh"><input type="checkbox" data-pk="g:${gi}"${k===x.ix.length?' checked':''}${k>0&&k<x.ix.length?' data-ind="1"':''}>${x.pl?MIC.list:MIC.folder}<b>${ESC(x.nm)}</b><i>${k}/${x.ix.length}${x.pl?'개':'곡'}</i></label><button type="button" class="mpk-x" data-pk="x:${gi}" aria-expanded="${op}">${op?'접기':(x.pl?'파일 보기':'곡 보기')}</button></div>`
+        +(op?x.ix.map(i=>`<label class="mpk-t"><input type="checkbox" data-pk="t:${i}"${P.sel.has(i)?' checked':''}><span>${ESC(String(P.L[i].name).replace(/\.[^.]+$/,'').replace(/_/g,' '))}</span></label>`).join(''):''); };
+    return `<div class="mpk-hd"><b>담을 노래 고르기</b><i>${tot}개 중 ${n}개 선택</i></div>
+      <label class="mpk-all"><input type="checkbox" data-pk="all"${n===tot?' checked':''}${n>0&&n<tot?' data-ind="1"':''}> 전체 선택</label>
+      <div class="mpk-list">${P.G.map(g).join('')}</div>
+      <div class="mpk-act"><button type="button" data-pk="cancel">취소</button><button type="button" class="ok" data-pk="ok"${n?'':' disabled'}>${songs?songs+'곡 ':''}담기</button></div>`; },
+  pickAct(k,on){ const P=this.pk; if(!P)return; const i=k.indexOf(':'), a=i<0?k:k.slice(0,i), v=i<0?null:+k.slice(i+1);
+    if(a==='cancel'){ this.pk=null; this.render(); return; }
+    if(a==='ok'){ const sel=P.L.filter(x=>P.sel.has(x.i)); if(!sel.length)return; this.pk=null; this.render(); P.commit(sel); return; }
+    if(a==='x'){ if(P.open.has(v))P.open.delete(v); else P.open.add(v); }
+    else if(a==='all'){ if(on)P.L.forEach(x=>P.sel.add(x.i)); else P.sel.clear(); }
+    else if(a==='g'){ P.G[v].ix.forEach(j=>{ if(on)P.sel.add(j); else P.sel.delete(j); }); }
+    else if(a==='t'){ if(on)P.sel.add(v); else P.sel.delete(v); }
+    const c=$('musSheet').querySelector('.ms-card'), y=c?c.scrollTop:0; this.render(); if(c)c.scrollTop=y; },
   async wipe(){ this.natStop(); this.stop(); await MDB.clear().catch(()=>{}); this.pend=null; try{ DEV.store.set('musPos',null); }catch(e){} this.files={}; this.lists=[]; this.st.sel=null; this.save(); this.paint(); },
   list(id){ return this.lists.find(x=>x.id===(id||this.st.sel)); },
   /* ── 듣던 곳 기억 — 앱을 다시 열어도 듣던 곡·위치부터 ── */
@@ -15236,7 +15274,9 @@ const MUS={a:null,url:null,lists:[],files:{},q:[],i:-1,cur:null,
     s.classList.remove('up'); setTimeout(()=>{ s.hidden=true; this.paint(); },200);
     /* 창을 닫아도 노래는 계속 — 닫는 사이 멈췄으면(사용자가 멈춘 게 아니면) 다시 튼다 */
     if(was) [150,500,1000].forEach(ms=>setTimeout(()=>{ if(this.a&&this.a.paused&&!this.userPaused&&!this.a.ended)this.a.play().catch(()=>{}); },ms)); },
-  render(){ const b=$('musBody'); if(!b)return; const a=this.a, on=!!(a&&!a.paused), f=this.files[this.cur], L=this.list();
+  render(){ const b=$('musBody'); if(!b)return;
+    if(this.pk){ b.innerHTML=this.pickHTML(); b.querySelectorAll('input[data-ind]').forEach(x=>{ x.indeterminate=true; }); return; }
+    const a=this.a, on=!!(a&&!a.paused), f=this.files[this.cur], L=this.list();
     const canDir='webkitdirectory' in document.createElement('input');
     const pick=`<div class="mus-pick">${canDir?`<button class="mus-add" data-m="dir">${MIC.folder}<b>폴더 선택</b></button>`:''}
       <button class="mus-add" data-m="files">${MIC.note}<b>파일 선택</b></button></div>`;
@@ -15278,13 +15318,15 @@ const MIC=(()=>{ const s=(d,f)=>`<svg viewBox="0 0 24 24" aria-hidden="true" ${f
 (function musWire(){
   const inp=(dir)=>{ const i=document.createElement('input'); i.type='file'; i.multiple=true;
     i.accept='audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac,.m3u,.m3u8'; if(dir){ i.webkitdirectory=true; i.setAttribute('webkitdirectory',''); }
-    i.onchange=()=>{ if(i.files&&i.files.length)MUS.add(i.files); }; i.click(); };
+    /* 폴더를 골랐으면 바로 담지 않고 '담을 노래 고르기'로 — 파일을 하나하나 고른 경우는 이미 고른 것이라 바로 담는다 */
+    i.onchange=()=>{ if(!(i.files&&i.files.length))return; if(dir)MUS.pickOpen([...i.files].map(f=>({name:f.name,path:f.webkitRelativePath||f.name,ref:f})),sel=>MUS.add(sel.map(x=>x.ref))); else MUS.add(i.files); }; i.click(); };
   document.addEventListener('click',e=>{
     const m=e.target.closest('[data-m]'); const inMus=e.target.closest('#musSheet,#mBar,#mDock');
     if(e.target.closest('[data-mhalt]')){ MUS.halt(); return; }
     if(e.target.closest('[data-mopen]')){ MUS.open(); MUS.paint(); return; }
     if(e.target.closest('#btnMusic,#cMusic,#setMusic')){ MUS.open(); return; }
-    if(e.target.id==='musSheet'||e.target.closest('#musClose')){ MUS.close(); return; }
+    if(e.target.id==='musSheet'||e.target.closest('#musClose')){ MUS.pk=null; MUS.close(); return; }
+    { const pb=e.target.closest('button[data-pk]'); if(pb){ MUS.pickAct(pb.dataset.pk); return; } if(e.target.closest('[data-pk],.mpk-all,.mpk-gh,.mpk-t'))return; }
     if(!inMus)return;
     if(e.target.closest('#mBar .mb-t')){ MUS.open(); return; }
     const l=e.target.closest('[data-l]'); if(l){ MUS.play(l.dataset.l); return; }
@@ -15297,7 +15339,8 @@ const MIC=(()=>{ const s=(d,f)=>`<svg viewBox="0 0 24 24" aria-hidden="true" ${f
   });
   document.addEventListener('input',e=>{ if(e.target.classList&&e.target.classList.contains('mus-pos')&&MUS.a&&MUS.a.duration){
     MUS.a.currentTime=e.target.value/1000*MUS.a.duration; } });
-  document.addEventListener('change',e=>{ const o=e.target.dataset&&e.target.dataset.o; if(o&&e.target.closest('#musSheet')){ MUS.st[o]=e.target.checked; MUS.save(); MUS.paint(); } });
+  document.addEventListener('change',e=>{ const pk=e.target.dataset&&e.target.dataset.pk; if(pk&&e.target.closest('#musSheet')){ MUS.pickAct(pk,e.target.checked); return; }
+    const o=e.target.dataset&&e.target.dataset.o; if(o&&e.target.closest('#musSheet')){ MUS.st[o]=e.target.checked; MUS.save(); MUS.paint(); } });
   document.querySelectorAll('#mBar [data-m],#mDock [data-m]').forEach(b=>b.innerHTML=MIC[b.dataset.m]||MIC.play);
   MUS.init();
 })();
