@@ -2902,7 +2902,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.28';
+const APPVER='22.29';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12418,9 +12418,9 @@ async function crsAskAfter(r,manual){ try{
       <p class="meta" style="margin:6px 0 0;line-height:1.6">관리자가 확인하면 다른 회원의 '코스 추천'에 올라가요. 공개되는 건 이 선·거리·이름뿐이에요. 날짜는 공개되지 않아요.${c.kind==='path'?' 출발·도착 쪽 200m는 잘라 냈어요.':''}</p></div></div>
       <p class="meta" style="margin:10px 0 0;line-height:1.6">승인되면 '내 추천'에서 내 코스와 좋아요 수를 볼 수 있어요. 집 앞 골목처럼 사는 곳이 드러나는 길은 올리지 마세요.</p>
       <label style="display:block;margin-top:12px;font-size:13px;font-weight:700;color:var(--ink-2)">코스 이름 <input id="crsReqNm" maxlength="40" value="${ESC(auto)}" placeholder="예: 부평구 부평공원 한 바퀴" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:10px 12px"></label>
-      ${PROF&&PROF.nick?`<label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13px;line-height:1.5;color:var(--ink-2)"><input type="checkbox" id="crsReqNk" checked style="margin-top:3px"> <span><b>내 별명 붙이기</b> — 이름 뒤에 '· ${ESC(PROF.nick)} 추천'이 붙어요. 별명이 코스 이름과 함께 모든 회원에게 보여요. 끄면 별명은 공개되지 않아요.</span></label>`:''}`});
+      ${PROF&&PROF.nick?`<label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13px;line-height:1.5;color:var(--ink-2)"><input type="checkbox" id="crsReqNk" checked style="margin-top:3px"> <span><b>내 별명 붙이기</b> — 이름 뒤에 '· ${ESC(PROF.nick)}코스'가 붙어요. 별명이 코스 이름과 함께 모든 회원에게 보여요. 끄면 별명은 공개되지 않아요.</span></label>`:''}`});
   let nm=(($('crsReqNm')||{}).value||'').trim();
-  { const nk=$('crsReqNk'); if(ok&&nk&&nk.checked&&PROF&&PROF.nick){ const base=nm||auto||(c.kind==='loop'?'한 바퀴':'길'), suf=' · '+PROF.nick+' 추천'; nm=base.endsWith(suf)?base:base.slice(0,Math.max(4,40-suf.length)).trim()+suf; } }
+  { const nk=$('crsReqNk'); if(ok&&nk&&nk.checked&&PROF&&PROF.nick){ const base=nm||auto||(c.kind==='loop'?'한 바퀴':'길'), suf=' · '+PROF.nick+'코스'; nm=base.endsWith(suf)?base:base.slice(0,Math.max(4,40-suf.length)).trim()+suf; } }
   if(!ok){ if(!manual){ const L=DEV.store.get('crsNo',[])||[]; L.push({kind:c.kind,pts:CR.enc(pts)}); DEV.store.set('crsNo',L.slice(-50)); } return; }
   const body={fields:{uid:fsEnc(FB.user.uid),name:fsEnc(nm||auto||(c.kind==='loop'?'이름 없는 한 바퀴':'이름 없는 길')),kind:fsEnc(c.kind),km:fsEnc(km),pts:fsEnc(CR.enc(pts)),at:fsEnc(new Date()),st:fsEnc('new')}};
   const res=await fetch(`${FSR}/course_reqs?key=${FSKEY}`,{method:'POST',headers:await fsHdr(),body:JSON.stringify(body)});
@@ -12507,8 +12507,8 @@ async function crsMini(el){ if(!el||el._mm)return; el._mm=1; const c=(CRS.L||[])
 function crsMinis(){ const els=[...document.querySelectorAll('#crsRail .crs-rth[data-crsid]')]; if(!els.length)return;
   if(window.IntersectionObserver){ CRS.io=CRS.io||new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ CRS.io.unobserve(e.target); crsMini(e.target); } }),{rootMargin:'200px'}); els.forEach(e=>CRS.io.observe(e)); }
   else els.slice(0,10).forEach(crsMini); }
-/* 이름 뒤의 '· 별명 추천'을 떼어 본다 */
-function crsNmBy(n){ const m=/^(.+) · (.{1,20}) 추천$/.exec(String(n||'')); return m?{nm:m[1],by:m[2]}:{nm:String(n||''),by:''}; }
+/* 이름 뒤의 '· 별명코스'를 떼어 본다 (옛 표기 '· 별명 추천'도 읽는다) */
+function crsNmBy(n){ const m=/^(.+) · (.{1,20}?)(?:코스| 추천)$/.exec(String(n||'')); return m?{nm:m[1],by:m[2]}:{nm:String(n||''),by:''}; }
 function crsNear(){ const pt=CRS.pt; if(!pt||!CRS.L)return [];
   return CRS.L.map(c=>Object.assign(c,{nd:crsNearest(c,pt).d})).filter(c=>c.nd<=CRS.rad*1000).filter((c,i,A)=>!A.some((o,j)=>j!==i&&crsSameLine(c,o)&&crsBeats(o,c,j,i))).sort((a,b)=>CRS.sort==='near'?a.nd-b.nd:((b.likes||0)-(a.likes||0)||a.nd-b.nd)); }
 /* 크게 보여 줄 숫자 — 한 바퀴는 바퀴 수, 이어진 길은 되돌아올 거리 */
@@ -12535,7 +12535,7 @@ function crsCards(){
       return `<article class="crs-row" data-crs-card="${ESC(c.id)}">
         <div class="crs-rth" aria-hidden="true" data-crsid="${ESC(c.id)}">${crsSvg(c.pts,{w:72,h:72})}</div>
         <div class="crs-rb"><div class="crs-rn">${ESC(crsNmBy(c.name).nm)}</div>
-          <div class="crs-rm"><b>${c.kind==='loop'?'한 바퀴':'이어진 길'} ${crsKmTxt(c.km)}km</b> · ${crsDistTxt(c.nd)} 거리${crsNmBy(c.name).by?` · <span class="crs-by">${ESC(crsNmBy(c.name).by)} 추천</span>`:''}</div>
+          <div class="crs-rm"><b>${c.kind==='loop'?'한 바퀴':'이어진 길'} ${crsKmTxt(c.km)}km</b> · ${crsDistTxt(c.nd)} 거리${crsNmBy(c.name).by?` · <span class="crs-by">${ESC(crsNmBy(c.name).by)}코스</span>`:''}</div>
           ${td?`<div class="crs-rt">${fmtKm1(T)}km 뛰려면 ${td}</div>`:''}</div>
         <button type="button" class="crs-rlike${on?' on':''}" data-crs-like="${ESC(c.id)}" aria-pressed="${on}" aria-label="좋아요 ${c.likes||0}">${LIKE_SVG}<span>${(c.likes||0).toLocaleString('ko-KR')}</span></button></article>`; }).join('')}</div>`;
   return near.map(c=>{ const st=crsStart(c,pt), bg=crsBig(c,T), go=`https://map.kakao.com/link/to/${encodeURIComponent(c.name)},${st.p.lat.toFixed(6)},${st.p.lon.toFixed(6)}`, on=mine.has(c.id);
