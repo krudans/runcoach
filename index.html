@@ -1850,6 +1850,7 @@ body.has-ad #course.view.on{bottom:calc(100px + env(safe-area-inset-bottom))}
 .crs-card{flex:none;width:calc(100% - 48px);max-width:360px;scroll-snap-align:center;background:var(--panel);border-radius:18px;padding:14px 16px;box-shadow:0 6px 22px rgba(42,22,56,.22);border:2px solid transparent;box-sizing:border-box;cursor:pointer}
 .crs-card.sel{border-color:var(--accent)}
 .crs-th{display:none}
+.crs-hitson .crs-rail{visibility:hidden}
 .crs-listm{background:var(--bg)}
 .crs-listm .crs-map{visibility:hidden}
 .crs-listm .crs-rail{top:var(--crsTop,180px);bottom:0;flex-direction:column;overflow-x:hidden;overflow-y:auto;scroll-snap-type:none;padding:2px 12px 16px}
@@ -2870,7 +2871,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.19';
+const APPVER='22.20';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12460,9 +12461,10 @@ function crsBig(c,T){ if(!(T>0))return {b:'',s:''};
     if(n<1)return {b:'한 바퀴',s:`오늘 ${fmtKm1(T)}km보다 길어요`};
     return {b:`${n}바퀴`,s:`${rem>=0.05?`+ ${crsKmTxt(rem)}km `:''}= ${fmtKm1(T)}km`}; }
   const half=T/2; if(half<=c.km)return {b:`${fmtKm1(half)}km`,s:`가서 되돌아오면 ${fmtKm1(T)}km`,turn:half};
-  return {b:`${(T/(c.km*2)).toFixed(1)}번 왕복`,s:`끝에서 끝까지 ${fmtKm1(c.km*2)}km`}; }
+  const rt=c.km*2, n=Math.floor(T/rt+1e-9), rem=T-n*rt;
+  return {b:`${n}번 왕복`,s:`${rem>=0.05?`+ ${crsKmTxt(rem)}km `:''}= ${fmtKm1(T)}km`}; }
 const crsDistTxt=d=>d<1000?Math.round(d/10)*10+'m':fmtKm1(d/1000)+'km';
-const crsSrcTxt=u=>!u?'':/명/.test(u)?u+'이 뛴 길':u;
+const crsSrcTxt=u=>!u||/미만/.test(u)?'':/명/.test(u)?u+'이 뛴 길':u;
 function crsCards(){
   const pt=CRS.pt, T=+CRS.km||0;
   if(!pt)return `<div class="crs-card one"><div class="crs-cn" style="white-space:normal">근처 코스 찾기</div><p class="crs-txt">지금 위치를 쓰거나 위에서 장소를 검색하면, 그 근처에서 러너들이 뛰는 코스를 보여 드려요.</p>
@@ -12503,7 +12505,7 @@ function renderCourse(){ const b=$('crsBody'); if(!b)return;
 function crsPaint(){ if(!$('crsMap'))return;
   const h=$('crsHits'); h.innerHTML=crsHitsHTML(); h.hidden=!(CRS.msg||(CRS.hits&&CRS.hits.length));
   $('crsKmChip').textContent=crsChipKm(); $('crsRadChip').textContent=`반경 ${CRS.rad}km`;
-  const lm=CRS.mode!=='map', cb=$('crsBody'); cb.classList.toggle('crs-listm',lm); $('crsModeChip').textContent=lm?'지도로 보기':'목록으로 보기';
+  const lm=CRS.mode!=='map', cb=$('crsBody'); cb.classList.toggle('crs-listm',lm); cb.classList.toggle('crs-hitson',!h.hidden); $('crsModeChip').textContent=lm?'지도로 보기':'목록으로 보기';
   const n=crsReqs().length, mb=$('crsMineBtn'); mb.hidden=!n; mb.textContent=`내 추천 ${n}`;
   $('crsRail').innerHTML=crsCards(); try{ const tp=cb.querySelector('.crs-top'); cb.style.setProperty('--crsTop',(tp.offsetTop+tp.offsetHeight+10)+'px'); }catch(e){}
   if(!lm){ const el=document.querySelector('#crsRail .crs-card.sel'); if(el)try{ el.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} }
