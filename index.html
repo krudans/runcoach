@@ -2957,7 +2957,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.36';
+const APPVER='22.38';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -5929,6 +5929,7 @@ function onPos(pos){
     $('rGps').textContent=`GPS 정확도 ±${Math.round(acc)}m`+(acc>25?' — 샘플 무시':'');
   if(acc>25)return;
   S.lastFix={lat:c.latitude,lon:c.longitude,t:Date.now()};   /* 자동 일시정지의 기준점 */
+  { const fx=S.fx||(S.fx=[]), tn=Date.now(); fx.push({t:tn,lat:c.latitude,lon:c.longitude}); while(fx.length&&tn-fx[0].t>8000)fx.shift(); }   /* 최근 8초 좌표 — 정말 제자리인지 확인용 */
   /* ── GPS 끊김에서 돌아올 때 ──────────────────────────
      자동차 내비처럼: 끊긴 동안은 멈춰 두고, 신호가 돌아오면 '끊기기 전 마지막 점 → 돌아온 첫 점'의 거리와
      그 사이 시간으로 한 번에 메운다. 사람이 낼 수 있는 속도일 때만 넣는다(아니면 차 탄 구간 처리로). */
@@ -5940,7 +5941,7 @@ function onPos(pos){
       const tFill=g.dr>0?0:(S.paceHold?Math.min(dt*1000/S.paceHold,dm*1.3):0);
       const gapKm=Math.max(dm,g.dr,tFill), add=Math.max(0,gapKm-g.dr);
       S.dist+=add; np.gap=true; np.gapM=Math.round(gapKm); S.pts.push(np); S.anchor=np; S.smooth=np; S.rawLast={lat:np.lat,lon:np.lon,t:now};
-      S.lastMove=now; S.lastMoveEl=S.elapsed; S.lastMoveSteps=(S.cad&&S.cad.steps)||0; S.win=[]; S.paceHold=gapKm>30?dt/(gapKm/1000):S.paceHold; S.gapEndEl=S.elapsed;
+      S.lastMove=Date.now(); S.lastMoveEl=S.elapsed; S.lastMoveSteps=(S.cad&&S.cad.steps)||0; S.win=[]; S.paceHold=gapKm>30?dt/(gapKm/1000):S.paceHold; S.gapEndEl=S.elapsed;
       S.gpsGap=null; S.gapN=(S.gapN||0)+1;
       if(gapKm>=50)DEV.speak(`GPS가 다시 잡혔습니다. 끊긴 동안은 ${Math.round(gapKm/10)*10}미터로 채웠습니다.${S.act==='run'?` 1킬로미터에 ${fmtPaceVoice(dt/(gapKm/1000))} 속도입니다.`:S.act==='bike'?` 시속 ${Math.round(gapKm/dt*3.6)}킬로미터 속도입니다.`:''}`,false);   /* 자전거는 시속, 걷기·등산은 속도 말 없음(v21.85) */   /* 전엔 '242미터 6분 17초로 채웠어요' — 6분 17초가 걸린 시간처럼 들렸다 */
       return; }
@@ -5959,7 +5960,8 @@ function onPos(pos){
   if(!sm) q={lat:c.latitude,lon:c.longitude};
   else{
     const gap=Math.max(0.05,Math.min(5,(now-sm.t)/1000));
-    const w=1-Math.exp(-gap/2.5);
+    const vr=(c.speed!=null&&c.speed>=0)?c.speed:((lr&&now>lr.t)?haversine(lr,rw)/((now-lr.t)/1000):0), tau=Math.max(0.6,Math.min(2.5,1.2*acc/Math.max(vr,0.5)));
+    const w=1-Math.exp(-gap/tau);
     q={lat:sm.lat+(c.latitude-sm.lat)*w, lon:sm.lon+(c.longitude-sm.lon)*w};
   }
   const p={lat:q.lat,lon:q.lon,t:now,alt:c.altitude,over:false,seg:S.segIx,hr:(S.hr&&S.hr.bpm)||null};
@@ -5992,7 +5994,7 @@ function onPos(pos){
       if(dt>8) S.anchor=p;
       S.pts.push(p); return;
     }
-    S.dist+=dm; S.anchor=p; S.lastMove=now; S.lastMoveEl=S.elapsed; S.lastMoveSteps=(S.cad&&S.cad.steps)||0;
+    S.dist+=dm; S.anchor=p; S.lastMove=Date.now(); S.lastMoveEl=S.elapsed; S.lastMoveSteps=(S.cad&&S.cad.steps)||0;
   } else S.anchor=p;
   if(c.altitude!=null&&(c.altitudeAccuracy==null||c.altitudeAccuracy<18)){
     S.altBuf.push(c.altitude); if(S.altBuf.length>5)S.altBuf.shift();
@@ -6641,6 +6643,9 @@ function apCheck(tg){
   const stillFor=S.lastMove?(Date.now()-S.lastMove)/1000:(S.stillSec||0);
   if(S.elapsed<30||S.dist<50||stillFor<6)return false;
   if(S.gpsGap||!S.lastGoodAt||Date.now()-S.lastGoodAt>4000)return false;
+  /* 정말 제자리인 좌표가 있어야 멈춘다 — 최근 6.5초 안에 좌표 3개 이상, 그 사이가 4.5초 이상, 모두 첫 점에서 8m(정확도가 나쁘면 그 1.5배) 안. 좌표가 늦게·뭉쳐 오거나 움직이고 있으면 멈추지 않는다 */
+  { const tn=Date.now(), fx=(S.fx||[]).filter(x=>tn-x.t<=6500); if(fx.length<3||fx[fx.length-1].t-fx[0].t<4500)return false;
+    const lim=Math.max(8,(S.gpsAcc||5)*1.5); if(fx.some(x=>haversine(fx[0],x)>lim))return false; }
   if(tg&&(tg.end==='time'||tg.nm===tm('rest')))return false;
   let cn=null; try{ cn=cadence(); }catch(e){}
   if(S.act!=='bike'&&cn&&cn>=(S.act==='run'?130:90))return false;
@@ -6673,10 +6678,15 @@ function apWatch(pos){
   if(d>=12){ S.apMv=(S.apMv||0)+1; if(S.apMv>=2||(sp!=null&&sp>=1.2))apResume('gps'); } else S.apMv=0; }
 function apResume(why){
   if(!S.running||!S.paused||!S.autoPz)return;
-  const sec=Math.max(0,(Date.now()-S._p)/1000); S.pausedAt+=sec; S.apSec=(S.apSec||0)+sec;
+  const sec=Math.max(0,(Date.now()-S._p)/1000);
+  let mv=0; try{ if(S.apRef&&S.rawLast)mv=haversine(S.apRef,S.rawLast); }catch(e){}
+  const cap=S.act==='bike'?25:7, human=sec>0&&mv/sec<=cap, wrong=human&&mv>=20&&mv/sec>=1.0;   /* 멈춘 동안 평균 초속 1m 넘게 20m 이상 갔다 = 서 있지 않았다 */
+  if(human&&mv>=3){ S.dist+=mv; }
+  if(wrong){ S.apN=Math.max(0,(S.apN||0)-1); S.apBad=(S.apBad||0)+1; S.elapsed+=sec; S.lastTickEl=S.elapsed; }   /* 잘못 멈춘 것 — 뺐던 시간을 돌려주고 횟수에서 뺀다 */
+  else { S.pausedAt+=sec; S.apSec=(S.apSec||0)+sec; }
   S.paused=false; S.autoPz=false; S.apStep=0; S.apMv=0;
   /* 멈춘 자리를 거리 기준점으로 둔다 — 다시 출발해 움직인 12m가량도 거리에 들어간다(시각은 6초 전으로 잡아 '차 탄 속도'로 오인하지 않게) */
-  S.gpsGap=null; S.smooth=null; S.anchor=(why==='gps'&&S.apRef)?{lat:S.apRef.lat,lon:S.apRef.lon,t:Date.now()-6000}:null; S.apRef=null;
+  S.gpsGap=null; S.smooth=null; S.anchor=null; S.apRef=null;   /* 거리는 위에서 넣었다 — 다음 좌표가 새 기준점 */
   S.lastFixAt=S.lastGoodAt=Date.now(); S.stillSec=0; S._stillT=null; S.lastMove=Date.now();
   S.win=[]; S._pzNext=true; S.hrStopEl=S.elapsed;
   setPauseIcon(false); $('btnStop').hidden=true; try{ $('rRow').classList.remove('pzd'); }catch(e){} $('rCtl').classList.add('one');
@@ -10097,7 +10107,7 @@ function reviewData(mon){
   /* 4주가 바뀌는 월요일 — 지난주(4주차)는 새 일정에서 빠지고 지난 일정 보관(PLAN.past)에만 있다. 전엔 거기를 안 봐서 4주마다 한 번 결산이 뜨지 않았다(모의 2026-11-19) */
   if(!sess.length&&PLAN&&Array.isArray(PLAN.past)){ const gk=goalKey(PLAN.goal); sess=PLAN.past.filter(s=>s&&s.d&&String(s.d).slice(0,10)>=mon&&String(s.d).slice(0,10)<end&&s.dist&&s.type!=='off'&&(!s.gk||s.gk===gk)); }
   const rows=sess.map(s=>{
-    const r=RUNS.find(x=>x.planId===s.d);
+    const r=sessRun(s.d);
     return {s,r,v:r?runPass(r):null};
   });
   /* 계획 거리에서 '추가 훈련'(쉬는 날 뛴 프리런을 훈련으로 넣은 것)은 뺀다 — 원래 약속한 양이 아니다. 넣으면 '같은 양 한 주 더'가 그만큼 커진다(v21.91) */
@@ -10628,7 +10638,7 @@ function dayStatus(ds){
   const made=planFrom();
   if(made&&ds<made&&!(s&&RUNS.some(x=>x.planId===s.d)))return runs.length?'free':'none';
   if(s){
-    const r=RUNS.find(x=>x.planId===s.d);
+    const r=sessRun(s.d);
     /* 계획과 연결되지 않은 달리기는 '약속 지킴'이 아니라 '자유'다 — 홈 타일(planId 기준)과 같은 기준 */
     if(!r){ if(ds===today)return 'today'; return runs.length?'free':(MISSSEEN[ds]?'missedOk':'missed'); }
     const v=runPass(r), th=r.th||judgeTh();
@@ -11246,7 +11256,29 @@ function openGoalEnd(){ const I=goalEndInfo(); if(!I)return; const key='goalEnd:
     opts:[{k:'A',t:'새 목표 세우기',rec:true,d:I.rec?`시작은 ${md(I.easyTo)} 뒤가 좋아요`:'다음 목표',apply:()=>{ sigMark(key); setTimeout(()=>{ try{ goalStart(); }catch(e){} },60); return null; }},
           {k:'B',t:'나중에',d:'홈에 회복 안내를 남겨 둠',apply:()=>{ sigMark(key); return '확인'; }}],
     back:'home'}); }
-function renderHome(){
+/* 2026-12-01 TT 기록(쐬주2병) — 뛰는 중 자동 일시정지 7번과 굽은 길 거리 손실로 10.13km·58:58로 저장된 것을, 사용자 지시로 같은 달리기의 워치(Zepp · Amazfit GTR 2e) 값으로 한 번 보정한다.
+   거리 11.44km · 시간 1:04:50 · 1km 랩 12칸은 워치 값 그대로, TT 5km는 워치 4~8km 랩의 합 21:05. 원래 값은 r.wfix.orig에 그대로 남긴다(지우지 않음). 경로·심박은 앱 것 그대로 */
+function watchFix1201(){ try{
+  if(DEV.store.get('wfix1201',0)||!PROF||PROF.nick!=='쐬주2병')return;
+  const r=RUNS.find(x=>x&&x.type==='tt'&&!x.wfix&&ldate(x.date).slice(0,10)==='2026-12-01'&&Math.abs((+x.km||0)-10.13)<0.02&&Math.abs((+x.sec||0)-3538)<6); if(!r)return;
+  DEV.store.set('wfix1201',1);
+  const orig={km:r.km,sec:r.sec,dur:r.dur,paceAvg:r.paceAvg,ap:r.ap||null,splits:r.splits||null,segments:JSON.parse(JSON.stringify(r.segments||[]))};
+  const laps=[[387,165],[350,178],[275,181],[263,182],[236,184],[253,186],[257,183],[256,187],[371,171],[343,168],[525,141]], KM=11.44, SEC=3890, TT=1265;
+  r.wfix={by:'watch',src:'Zepp · Amazfit GTR 2e',at:new Date().toISOString(),orig};
+  if(r.shoe){ const sh=SHOES.find(x=>x.name===r.shoe); if(sh){ sh.km+=KM-r.km; DEV.store.set('shoes',SHOES); } }
+  r.km=KM; r.sec=SEC; r.dur=SEC; r.paceAvg=Math.round(SEC/KM); r.ap=null; r.editedAt=new Date().toISOString();
+  r.splits=laps.map((x,i)=>({km:i+1,sec:x[0],pace:x[0],hr:x[1],cad:null})).concat([{km:KM,sec:374,pace:851,hr:100,cad:null,part:0.44}]);
+  const G=r.segments||[], tt=G.find(g=>isTTseg(g.nm));
+  if(tt){ const oth=G.filter(g=>g!==tt), ok=oth.reduce((a,g)=>a+(+g.km||0),0), os=oth.reduce((a,g)=>a+(+g.sec||0),0), ks=ok?(KM-(+tt.km||5))/ok:1, ss=os?(SEC-TT)/os:1;
+    tt.sec=TT; tt.pace=Math.round(TT/(+tt.km||5));
+    oth.forEach(g=>{ g.km=+((+g.km||0)*ks).toFixed(2); g.sec=Math.round((+g.sec||0)*ss); if(g.km>0)g.pace=Math.round(g.sec/g.km); }); }
+  DEV.store.set('runs',RUNS);
+  try{ const c=basisFromTT(r); if(c){ if(PROF.race&&PROF.race.kind==='tt'&&PROF.race.at==='2026-12-01')basisCommit(c); else DEV.store.set('basisPend',c); } }catch(e){}
+  try{ afterRunsChanged(); }catch(e){}
+  try{ if(typeof FB!=='undefined'&&FB.user)FB.sync().catch(()=>{}); }catch(e){}
+  try{ toast('12월 1일 TT 기록을 워치 값으로 보정했어요 — 11.44km · 1:04:50 · TT 5km 21:05'); }catch(e){}
+}catch(e){ try{ console.warn('wfix',e); }catch(x){} } }
+function renderHome(){ try{ watchFix1201(); }catch(e){}
   try{ glogTick(); }catch(e){}   /* 기한이 지난 목표를 닫는다 — 전엔 목표 목록을 열 때만 닫혀, 홈은 끝난 목표를 '진행 중'으로 봤다 */
   const today=todayStr(), d=new Date();
   $('tlDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${dowOf(today)}요일`;
@@ -11283,7 +11315,7 @@ function renderHome(){
   /* 2. 오늘 카드 */
   let hw='';
   const tR=todayRuns()[0], tDone=sess&&RUNS.some(x=>x.planId===sess.d);
-  if(tR&&(tDone||!sess||tR.planId)) hw+=todayResultCard(RUNS.find(x=>sess&&x.planId===sess.d)||tR,sess);
+  if(tR&&(tDone||!sess||tR.planId)) hw+=todayResultCard((sess&&sessRun(sess.d))||tR,sess);
   else if(tR&&sess) hw+=todayResultCard(tR,sess)+todayCard(sess,idx);
   else if(sess) hw+=todayCard(sess,idx);
   else if(inP) hw+=restCard(today);
@@ -11538,8 +11570,12 @@ function unconvertFree(r){ const c=r&&r.conv; if(!c)return false; CONVK.forEach(
    거리·속도로 판정하는 쉬운 훈련(이지·LSD·리커버리)만 — 템포·인터벌은 이어서 해야 효과가 있어 나누지 않는다 */
 let CONT=null;   /* {rid, ix, left} — 이어 뛸 앞 기록 */
 const CONT_T=['easy','long','recovery'];
+/* 그 일정의 기록 하나 — 한 일정에 기록이 둘 이상 이어졌으면(조금 뛰고 일정을 고쳐 다시 뛴 날) 지금 일정과 종류가 같은 것, 그중 가장 긴 것. 홈·플랜·점수·달력이 모두 이것 하나를 쓴다 */
+function sessRun(d){ const L=RUNS.filter(x=>x&&x.planId===d&&!x.contOf); if(L.length<2)return L[0]||null;
+  let b=null; try{ b=BLOCK.find(x=>x.d===d)||((PLAN&&PLAN.past)||[]).find(x=>x.d===d)||null; }catch(e){}
+  const same=b?L.filter(x=>x.type===b.type):[]; return (same.length?same:L).slice().sort((a,c)=>(+c.km||0)-(+a.km||0))[0]; }
 /* 이 일정을 '덜 뛴' 상태인가 — 이어진 기록은 있지만 뛴 거리(이어 뛴 것 포함)가 약속 거리의 판정 기준(judgeTh().dist, 기본 90%)에 못 미친다. 이런 날은 끝난 날이 아니라 아직 고칠 수 있는 날이다 */
-function sessShort(d){ try{ const r=RUNS.find(x=>x&&x.planId===d&&!x.contOf); if(!r||r.manual||r.rw)return false; const b=BLOCK.find(x=>x.d===d), pk=+(DIST[d]||(b&&b.dist)||r.planKm)||0; if(!(pk>0))return false;
+function sessShort(d){ try{ const r=sessRun(d); if(!r||r.manual||r.rw)return false; const b=BLOCK.find(x=>x.d===d), pk=+(DIST[d]||(b&&b.dist)||r.planKm)||0; if(!(pk>0))return false;
   const km=RUNS.filter(x=>x&&x.planId===d).reduce((a,x)=>a+(+x.km||0),0); return km<pk*((r.th||judgeTh()).dist||0.9); }catch(e){ return false; } }
 function contParts(rid){ return RUNS.filter(x=>x&&x.contOf===rid); }
 function contTotal(r){ return +((((r.own?r.own.km:r.km)||0)+contParts(r.rid).reduce((a,x)=>a+(+x.km||0),0))).toFixed(3); }
@@ -11877,7 +11913,7 @@ function dayScore(d){ /* 그날 점수 — 계획과 짝이 맞는 기록 우선
   if(!rs.length||!planOn(d)){ const R=restScore(d); if(R)return {score:R.score,parts:R.parts,rest:R.kind}; if(!rs.length)return null; }
   const b=BLOCK.find(x=>x.d.slice(0,10)===d&&x.type!=='off')||pastSessOn(d);
   /* 계획과 이어지지 않은 기록 중에서는 500m·2분 이상인 것만 그날 점수로 본다 — 잘못 눌러 저장된 1~2분짜리(자동 저장, v21.42)가 그날 훈련 '0점'·'훈련 1/3회'로 세졌다 */
-  const r=rs.find(x=>b&&x.planId===b.d)||rs.find(x=>(+x.km||0)>=0.5&&(+x.sec||0)>=120); if(!r)return null;   /* 지난 4주 날도 그날 계획으로 점수 */
+  const r=(b&&sessRun(b.d))||rs.find(x=>(+x.km||0)>=0.5&&(+x.sec||0)>=120); if(!r)return null;   /* 지난 4주 날도 그날 계획으로 점수 */
   /* 신청한 대회 날 — 대회는 '속도 약속'이 아니라 완주가 약속이다. 공인 거리 95% 이상 뛰면 100점(전엔 점수가 없어 주간 '훈련 0/4'에 안 셌다) */
   if(b&&b.race&&r&&r.planId===b.d){ const ok=b.race.m&&(+r.km*1000>=b.race.m*0.95); return {score:ok?100:Math.round(Math.min(1,(+r.km*1000)/(b.race.m||1))*100),parts:[['대회 완주',ok?100:0,100]],race:true}; }
   return runScore(r,runSess(r,applyMPF(b))); }
@@ -12277,7 +12313,7 @@ function decResult(dc){
     if(!r)return null; const v=runPass(r);
     return v===null?null:`결과: 다음 ${(TYPES[dc.evalType]||{}).nm||''} ${v?'계획대로 ✓':'또 어긋남 — 재검토'}`;
   }
-  if(dc.kind==='today'&&dc.ref){ const r=RUNS.find(x=>x.planId===dc.ref); if(!r)return null;
+  if(dc.kind==='today'&&dc.ref){ const r=sessRun(dc.ref); if(!r)return null;
     const v=runPass(r); return `결과: ${r.km.toFixed(1)}km 뜀${v===true?' · 계획대로':v===false?' · 어긋남':''}`; }
   if(dc.kind==='missed'&&dc.ref) return null;
   if(dc.kind==='rest'){ const ds=ldate(dc.d); const s=dayStatus(addDays(ds,1)); return s==='kept'?'결과: 다음 날 계획대로 ✓':null; }
@@ -15915,7 +15951,7 @@ function planListHTML0(src,monsIn){
         /* 뛴 날 표시는 주간 막대와 같은 등급(80↑ 초록 ✓ · 50↑ 호박 · 그 아래 빨강) — 전엔 뛰기만 하면 점수와 상관없이 초록 '✓ 25점' */
         const dsc=did?((dayScore(ds)||{}).score??null):null, short=did&&sessShort(sx.d), st=did?(dsc==null&&short?`<em class="pd-st mid">덜 뜀</em>`:`<em class="pd-st ${dsc==null||dsc>=80?'ok':dsc>=50?'mid':'miss'}">${dsc==null||dsc>=80?'✓':''}${dsc!=null?` ${dsc}점`:''}</em>`):(!did&&skippedDay(ds))?'<em class="pd-st miss">건너뜀</em>':miss?'<em class="pd-st miss">놓침</em>':pre?'<em class="pd-st">일정 전</em>':ds===t?'<em class="pd-st now">오늘</em>':'';
         return `<div class="pd-row${did?' did':''}${miss?' past':''}${ds===t?' today':''}" style="--tc:${col}">${dn}
-          <button type="button" class="pd-main" ${i>=0?`data-pgo="${i}"`:(()=>{ const r=RUNS.find(r=>r.planId===sx.d); return r?`data-wkrun="${ESC(r.rid)}"`:'disabled'; })()}><span class="pd-bar"><i style="height:${Math.max(18,km/max*100)}%"></i></span>
+          <button type="button" class="pd-main" ${i>=0?`data-pgo="${i}"`:(()=>{ const r=sessRun(sx.d); return r?`data-wkrun="${ESC(r.rid)}"`:'disabled'; })()}><span class="pd-bar"><i style="height:${Math.max(18,km/max*100)}%"></i></span>
             <span class="pd-tx"><b>${ESC(String(sv.t).replace(/\s*\([^)]*\)/g,''))}${sx.edited?'<small>바꿈</small>':''}${!sx.edited&&sx.capCut?`<small title="최근 30일 최장 +10% 한도">줄임 ${fmtKm1(sx.capCut.from)}→${fmtKm1(sx.capCut.to)}km</small>`:''}${CUSTOM&&CUSTOM[sx.d]&&!did?`<small class="pd-unp" data-unpaste="${sx.d}" role="button">받아 적음 · 되돌리기</small>`:''}${ds>=t&&km&&overCap(km,sx.d)?'<small style="background:var(--bad-bg);color:var(--bad-ink)">⚠ 최장+10% 넘음</small>':''}</b><i>${boldNums(summary(sv))}</i></span></button>
           ${st}${(()=>{ /* v21.88: 오른쪽 = 한 거리 / 해야 할 거리. 주 머리 '한 것 / 계획'과 같은 순서라 세로로 더하면 머리 숫자가 된다 */
             const pk=fmtKm1(+sKm(sx)||0); if(!(+sKm(sx)>0))return '';
