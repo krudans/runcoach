@@ -2901,7 +2901,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.25';
+const APPVER='22.26';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12590,22 +12590,22 @@ async function crsDraw(){ const host=$('crsMap'); if(!host)return; const tok=hos
     const add=o=>{ host._ov.push(o); return o; };
     near.slice().sort((a,b)=>(a.id===CRS.sel)-(b.id===CRS.sel)).forEach(c=>{ const on=c.id===CRS.sel, path=c.pts.map(LL);
       if(on)add(new k.maps.Polyline({map:m,path,strokeWeight:11,strokeColor:'#FFFFFF',strokeOpacity:.95}));
-      const pl=add(new k.maps.Polyline({map:m,path,strokeWeight:on?6:4,strokeColor:on?'#5B2D86':(c.kind==='path'?'#E35A32':'#8C6BB1'),strokeOpacity:on?1:.8}));
+      const pl=add(new k.maps.Polyline({map:m,path,strokeWeight:on?6:(CRS.sel?3:4),strokeColor:on?'#5B2D86':(c.kind==='path'?'#E35A32':'#8C6BB1'),strokeOpacity:on?1:(CRS.sel?.45:.8)}));
       k.maps.event.addListener(pl,'click',()=>crsSelect(c.id,true));
       const lp=c.kind==='loop'?c.pts.reduce((a,p)=>p.lat>a.lat?p:a,c.pts[0]):c.pts[c.pts.length>>1];
-      add(new k.maps.CustomOverlay({map:m,position:LL(lp),content:`<div class="crs-lab${on?' on':''}">${ESC(c.name)} ${crsKmTxt(c.km)}km</div>`,yAnchor:1.5,zIndex:on?5:3})); });
+      if(on||!CRS.sel)add(new k.maps.CustomOverlay({map:m,position:LL(lp),content:`<div class="crs-lab${on?' on':''}">${ESC(c.name)} ${crsKmTxt(c.km)}km</div>`,yAnchor:1.5,zIndex:on?5:3})); });
     if(st)add(new k.maps.CustomOverlay({map:m,position:LL(st.p),content:'<div class="crs-mk" style="background:#0E9B72"></div>',xAnchor:.5,yAnchor:.5,zIndex:6}));
     if(turn)add(new k.maps.CustomOverlay({map:m,position:LL(turn),content:'<div class="crs-mk" style="background:#E35A32"></div>',xAnchor:.5,yAnchor:.5,zIndex:6}));
     if(pt)add(new k.maps.CustomOverlay({map:m,position:LL(pt),content:'<div class="crs-me"></div>',xAnchor:.5,yAnchor:.5,zIndex:7}));
     const key=(CRS.sel||'')+'|'+(pt?pt.lat+','+pt.lon:'')+'|'+CRS.rad;
-    if(host._fit!==key&&pt){ host._fit=key; const bd=new k.maps.LatLngBounds(); bd.extend(LL(pt)); (sel?sel.pts:[]).forEach(p=>bd.extend(LL(p)));
+    if(host._fit!==key&&pt){ host._fit=key; const bd=new k.maps.LatLngBounds(); if(sel)sel.pts.forEach(p=>bd.extend(LL(p))); else bd.extend(LL(pt));
       if(!sel){ const d=CRS.rad*1000/111320; bd.extend(new k.maps.LatLng(pt.lat+d*.3,pt.lon+d*.3)); bd.extend(new k.maps.LatLng(pt.lat-d*.3,pt.lon-d*.3)); }
       const H=box0(host); m.setBounds(bd,Math.round(Math.min(170,H*.25)),40,Math.round(Math.min(250,H*.3)),40); host._fitH=H; }
     if(!host._ro&&window.ResizeObserver){ let t=0; host._ro=new ResizeObserver(()=>{ clearTimeout(t); t=setTimeout(()=>{ const H=box0(host); if(host._map&&Math.abs(H-(host._fitH||0))>60){ host._fit=null; crsDraw(); } },250); }); host._ro.observe(host); }
   }catch(e){ console.warn('course map',e); host._map=null; host._svgOnly=true; host.innerHTML=crsSvgMap(near,pt,sel,st,turn); } }
 /* 지도를 못 쓸 때 — 코스와 지점을 같은 축척으로 그린 그림 */
 function crsSvgMap(near,pt,sel,st,turn){ const host=$('crsMap'), W=Math.max(320,host&&host.clientWidth||390), H=Math.max(420,host&&host.clientHeight||700);
-  const fitPts=(sel?sel.pts:[]).concat(pt?[pt]:[]).concat(sel?[]:near.flatMap(c=>c.pts));
+  const fitPts=sel?sel.pts.slice():(pt?[pt]:[]).concat(near.flatMap(c=>c.pts));
   if(!fitPts.length)return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect width="${W}" height="${H}" fill="#E9ECE4"/></svg>`;
   const la=fitPts.map(p=>p.lat),lo=fitPts.map(p=>p.lon),a0=Math.min(...la),a1=Math.max(...la),o0=Math.min(...lo),o1=Math.max(...lo),kx=Math.cos((a0+a1)/2*Math.PI/180);
   const top=170,bot=260,side=40, sx=Math.max((o1-o0)*kx,2e-4),sy=Math.max(a1-a0,2e-4), sc=Math.min((W-side*2)/sx,(H-top-bot)/sy);
