@@ -1892,6 +1892,33 @@ body.has-ad #course.view.on{bottom:calc(100px + env(safe-area-inset-bottom))}
 .crs-listm .crs-cr{clear:both}
 .crs-card.one{width:calc(100% - 32px);max-width:none;cursor:default}
 .crs-ck{font-size:12px;font-weight:700;color:var(--accent)}
+/* 지도 화면(B안): 지도는 테마와 상관없이 밝으므로 판도 늘 반투명 흰색 */
+.crs-wrap:not(.crs-listm) .crs-hd h1{display:none}
+.crs-wrap:not(.crs-listm) .crs-hd:not(:has(.crs-mine:not([hidden]))){display:none}
+.crs-wrap:not(.crs-listm) .crs-srch,.crs-wrap:not(.crs-listm) .crs-gps,.crs-wrap:not(.crs-listm) .crs-mine,.crs-wrap:not(.crs-listm) .crs-chip,.crs-wrap:not(.crs-listm) .crs-card[data-crs-card]{background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7);box-shadow:0 2px 10px rgba(30,20,48,.14)}
+.crs-wrap:not(.crs-listm) .crs-srch{color:#7B7388;border-radius:12px}
+.crs-wrap:not(.crs-listm) .crs-srch input{color:#1E1430;padding:11px 0;font-size:14px}
+.crs-wrap:not(.crs-listm) .crs-gps{color:#5B2D86;width:44px;border-radius:12px}
+.crs-wrap:not(.crs-listm) .crs-mine{color:#3B3348}
+.crs-wrap:not(.crs-listm) .crs-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.crs-wrap:not(.crs-listm) .crs-chips::-webkit-scrollbar{display:none}
+.crs-wrap:not(.crs-listm) .crs-chip{flex:none;font-size:12px;padding:6px 11px;color:#3B3348}
+.crs-wrap:not(.crs-listm) .crs-chip.on{background:#5B2D86;border-color:#5B2D86;color:#fff}
+.crs-wrap:not(.crs-listm) #crsModeChip{margin-left:auto}
+.crs-card[data-crs-card]{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 14px;border-radius:14px}
+.crs-wrap:not(.crs-listm) .crs-card[data-crs-card].sel{border-color:rgba(91,45,134,.5)}
+.crs-wrap:not(.crs-listm) .crs-card.one{background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7);box-shadow:0 2px 10px rgba(30,20,48,.14);border-radius:14px}
+.crs-wrap:not(.crs-listm) .crs-card.one .crs-cn{color:#1E1430;font-size:15px;font-weight:700}
+.crs-wrap:not(.crs-listm) .crs-card.one .crs-txt{color:#3B3348;font-size:13px}
+.crs-ctx{flex:1;min-width:0}
+.crs-card[data-crs-card] .crs-cn{font-size:14px;font-weight:700;letter-spacing:-.2px;line-height:1.35;margin:0;color:#1E1430;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.crs-card[data-crs-card] .crs-ck{font-size:12px;font-weight:400;color:#6C647A;margin-top:3px;line-height:1.6}
+.crs-card[data-crs-card] .crs-ck b{color:#3B3348;font-weight:700}
+.crs-card[data-crs-card] .crs-by{margin:0 0 0 4px;background:#FFF1DA;color:#8A5A00;font-size:11px;padding:1px 7px;vertical-align:baseline}
+.crs-card[data-crs-card] .crs-like{flex:none;height:40px;padding:0 10px;border-radius:10px;font-size:13px;gap:5px;background:rgba(255,255,255,.7);border:1px solid #D9D2E3;color:#3B3348}
+.crs-card[data-crs-card] .crs-like.on{background:#5B2D86;border-color:#5B2D86;color:#fff}
+.crs-card[data-crs-card] .crs-go{flex:none;height:40px;padding:0 12px;border-radius:10px;font-size:13px;background:#5B2D86;color:#fff}
+
 .crs-cn{font-size:19px;font-weight:800;margin:3px 0 1px;letter-spacing:-.3px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crs-cm{font-size:13px;color:var(--ink-3)}
 .crs-bigv{display:flex;align-items:baseline;gap:6px;margin-top:8px;flex-wrap:wrap}
@@ -1905,7 +1932,7 @@ body.has-ad #course.view.on{bottom:calc(100px + env(safe-area-inset-bottom))}
 .crs-txt{margin:6px 0 0;font-size:14px;line-height:1.6;color:var(--ink-2)}
 .crs-me{width:14px;height:14px;border-radius:50%;background:#3E86D6;border:3px solid #fff;box-shadow:0 0 0 8px rgba(62,134,214,.22)}
 .crs-mk{width:12px;height:12px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-.crs-lab{background:#fff;color:#5B2D86;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.2);white-space:nowrap;font-family:system-ui,sans-serif}
+.crs-lab{background:#fff;color:#5B2D86;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.2);white-space:nowrap;font-family:system-ui,sans-serif}
 .crs-lab.on{background:#5B2D86;color:#fff}
 .sum-crsl{margin-top:10px}
 .sum-crsl .crs-like{margin-top:8px}
@@ -2902,7 +2929,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.30';
+const APPVER='22.31';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12538,15 +12565,14 @@ function crsCards(){
           <div class="crs-rm"><b>${c.kind==='loop'?'한 바퀴':'이어진 길'} ${crsKmTxt(c.km)}km</b> · ${crsDistTxt(c.nd)} 거리</div>
           ${td?`<div class="crs-rt">${fmtKm1(T)}km 뛰려면 ${td}</div>`:''}${crsNmBy(c.name).by?`<div><span class="crs-by">${ESC(crsNmBy(c.name).by)}코스</span></div>`:''}</div>
         <button type="button" class="crs-rlike${on?' on':''}" data-crs-like="${ESC(c.id)}" aria-pressed="${on}" aria-label="좋아요 ${c.likes||0}">${LIKE_SVG}<span>${(c.likes||0).toLocaleString('ko-KR')}</span></button></article>`; }).join('')}</div>`;
-  return near.map(c=>{ const st=crsStart(c,pt), bg=crsBig(c,T), go=`https://map.kakao.com/link/to/${encodeURIComponent(c.name)},${st.p.lat.toFixed(6)},${st.p.lon.toFixed(6)}`, on=mine.has(c.id);
+  return near.map(c=>{ const st=crsStart(c,pt), bg=crsBig(c,T), go=`https://map.kakao.com/link/to/${encodeURIComponent(crsNmBy(c.name).nm)},${st.p.lat.toFixed(6)},${st.p.lon.toFixed(6)}`, on=mine.has(c.id);
+    const nb=crsNmBy(c.name);
     return `<article class="crs-card${c.id===CRS.sel?' sel':''}" data-crs-card="${ESC(c.id)}">
-      <div class="crs-th" aria-hidden="true">${crsSvg(c.pts,{w:72,h:72})}</div>
-      <div class="crs-ck">${c.kind==='loop'?'한 바퀴':'이어진 길'} · ${crsKmTxt(c.km)}km · ${crsDistTxt(c.nd)} 거리</div>
-      <div class="crs-cn">${ESC(c.name)}</div><div class="crs-cm">${ESC(crsSrcTxt(c.users))||'&nbsp;'}</div>
-      ${bg.b?`<div class="crs-bigv"><b>${ESC(bg.b)}</b><span>${ESC(bg.s)}</span></div>`:''}
-      <div class="crs-cr"><button type="button" class="crs-like${on?' on':''}" data-crs-like="${ESC(c.id)}" aria-pressed="${on}" aria-label="좋아요 ${c.likes||0}">${LIKE_SVG}${(c.likes||0).toLocaleString('ko-KR')}</button>
-        <a class="crs-go" href="${go}" target="_blank" rel="noopener">출발점까지 길찾기</a></div></article>`; }).join(''); }
-function crsChipKm(){ const td=crsToday(); return td&&Math.abs(td.km-CRS.km)<0.01?`오늘 ${/km/.test(td.t)?td.t:td.t+' '+fmtKm1(td.km)+'km'}`:`오늘 ${fmtKm1(CRS.km)}km`; }
+      <div class="crs-ctx"><div class="crs-cn">${ESC(nb.nm)}</div>
+        <div class="crs-ck"><b>${c.kind==='loop'?'한 바퀴 ':''}${crsKmTxt(c.km)}km</b> · ${crsDistTxt(c.nd)} 거리${nb.by?`<span class="crs-by">${ESC(nb.by)}코스</span>`:''}</div></div>
+      <button type="button" class="crs-like${on?' on':''}" data-crs-like="${ESC(c.id)}" aria-pressed="${on}" aria-label="좋아요 ${c.likes||0}">${LIKE_SVG}${(c.likes||0).toLocaleString('ko-KR')}</button>
+      <a class="crs-go" href="${go}" target="_blank" rel="noopener" aria-label="출발점까지 길찾기">길찾기</a></article>`; }).join(''); }
+function crsChipKm(){ return `목표 ${fmtKm1(CRS.km)}km`; }
 function crsHitsHTML(){ const H=CRS.hits||[]; return (CRS.msg?`<p>${ESC(CRS.msg)}</p>`:'')+H.map((h,i)=>`<button type="button" data-crs-hit="${i}"><b>${ESC(h.name)}</b><i>${ESC(h.addr||'')}</i></button>`).join(''); }
 function renderCourse(){ const b=$('crsBody'); if(!b)return;
   if(CRS.km==null){ const td=crsToday(); CRS.km=td?td.km:10; }
@@ -12569,7 +12595,7 @@ function renderCourse(){ const b=$('crsBody'); if(!b)return;
 function crsPaint(){ if(!$('crsMap'))return;
   const h=$('crsHits'); h.innerHTML=crsHitsHTML(); h.hidden=!(CRS.msg||(CRS.hits&&CRS.hits.length));
   $('crsKmChip').textContent=crsChipKm(); $('crsRadChip').textContent=`반경 ${CRS.rad}km`;
-  const lm=CRS.mode!=='map', cb=$('crsBody'); cb.classList.toggle('crs-listm',lm); cb.classList.toggle('crs-hitson',!h.hidden); $('crsModeChip').textContent=lm?'지도':'목록으로 보기'; if(lm)$('crsKmChip').textContent=`목표 ${fmtKm1(CRS.km)}km`; $('crsSortChip').textContent=CRS.sort==='near'?'거리순':'추천순'; $('crsSortChip').setAttribute('aria-label','정렬: '+(CRS.sort==='near'?'거리순':'추천순')+' — 눌러서 바꾸기');
+  const lm=CRS.mode!=='map', cb=$('crsBody'); cb.classList.toggle('crs-listm',lm); cb.classList.toggle('crs-hitson',!h.hidden); $('crsModeChip').textContent=lm?'지도':'목록'; if(lm)$('crsKmChip').textContent=`목표 ${fmtKm1(CRS.km)}km`; $('crsSortChip').textContent=CRS.sort==='near'?'거리순':'추천순'; $('crsSortChip').setAttribute('aria-label','정렬: '+(CRS.sort==='near'?'거리순':'추천순')+' — 눌러서 바꾸기');
   const n=crsReqs().length, mb=$('crsMineBtn'); mb.hidden=!n; mb.textContent=`내 추천 ${n}`;
   $('crsRail').innerHTML=crsCards(); try{ const tp=cb.querySelector('.crs-top'); cb.style.setProperty('--crsTop',(tp.offsetTop+tp.offsetHeight+10)+'px'); }catch(e){}
   if(lm)crsMinis();
@@ -12598,7 +12624,7 @@ async function crsDraw(){ const host=$('crsMap'); if(!host)return; const tok=hos
       const pl=add(new k.maps.Polyline({map:m,path,strokeWeight:on?6:(CRS.sel?3:4),strokeColor:on?'#5B2D86':(c.kind==='path'?'#E35A32':'#8C6BB1'),strokeOpacity:on?1:(CRS.sel?.45:.8)}));
       k.maps.event.addListener(pl,'click',()=>crsSelect(c.id,true));
       const lp=c.kind==='loop'?c.pts.reduce((a,p)=>p.lat>a.lat?p:a,c.pts[0]):c.pts[c.pts.length>>1];
-      if(on||!CRS.sel)add(new k.maps.CustomOverlay({map:m,position:LL(lp),content:`<div class="crs-lab${on?' on':''}">${ESC(c.name)} ${crsKmTxt(c.km)}km</div>`,yAnchor:1.5,zIndex:on?5:3})); });
+      if(on||!CRS.sel)add(new k.maps.CustomOverlay({map:m,position:LL(lp),content:`<div class="crs-lab${on?' on':''}">${ESC(crsNmBy(c.name).nm)} ${crsKmTxt(c.km)}km</div>`,yAnchor:1.5,zIndex:on?5:3})); });
     if(st)add(new k.maps.CustomOverlay({map:m,position:LL(st.p),content:'<div class="crs-mk" style="background:#0E9B72"></div>',xAnchor:.5,yAnchor:.5,zIndex:6}));
     if(turn)add(new k.maps.CustomOverlay({map:m,position:LL(turn),content:'<div class="crs-mk" style="background:#E35A32"></div>',xAnchor:.5,yAnchor:.5,zIndex:6}));
     if(pt)add(new k.maps.CustomOverlay({map:m,position:LL(pt),content:'<div class="crs-me"></div>',xAnchor:.5,yAnchor:.5,zIndex:7}));
@@ -12675,7 +12701,7 @@ document.addEventListener('change',e=>{
 });
 function crsOpenMap(c){ let sh=$('crsSheet'); if(!sh){ sh=document.createElement('div'); sh.className='msheet'; sh.id='crsSheet'; sh.hidden=true; document.body.appendChild(sh);
     sh.addEventListener('click',e=>{ if(e.target===sh||e.target.closest('#crsX')){ sh.classList.remove('up'); setTimeout(()=>sh.hidden=true,200); } }); }
-  sh.innerHTML=`<div class="ms-card" role="dialog" aria-label="코스 지도"><div class="ms-hd"><b>${ESC(c.name)}</b><button type="button" id="crsX" aria-label="닫기">✕</button></div>
+  sh.innerHTML=`<div class="ms-card" role="dialog" aria-label="코스 지도"><div class="ms-hd"><b>${ESC(crsNmBy(c.name).nm)}</b><button type="button" id="crsX" aria-label="닫기">✕</button></div>
     <div class="meta">${c.kind==='loop'?'한 바퀴':'이어진 길'} ${crsKmTxt(c.km)}km</div><div class="crs-big" id="crsBig"></div></div>`;
   sh.hidden=false; requestAnimationFrame(()=>sh.classList.add('up'));
   try{ paintMap($('crsBig'),c.pts,null,'#5B2D86',{full:true}); }catch(e){ $('crsBig').innerHTML=crsSvg(c.pts,{w:360,h:360}); } }
