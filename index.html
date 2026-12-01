@@ -2901,7 +2901,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.24';
+const APPVER='22.25';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12491,7 +12491,9 @@ function crsStart(c,pt){ if(c.kind==='loop'){ const n=crsNearest(c,pt); return {
 /* ── 코스 추천 화면 (지도 중심) ── */
 const LIKE_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 21h3.5V9.5H2zM22 10.5a2 2 0 00-2-2h-6.3l1-4.6v-.3a1.5 1.5 0 00-.45-1.06L13.2 1.5 7.6 7.1A2 2 0 007 8.5v10.5a2 2 0 002 2h9a2 2 0 001.84-1.22l3-7.05c.1-.23.16-.48.16-.73z"/></svg>';
 /* 두 코스가 같은 길인지 — 한쪽 선의 점 80% 이상이 다른 쪽 선 40m 안 */
-function crsSameLine(a,b){ const st=Math.max(1,Math.floor(a.pts.length/40)); let n=0,h=0; for(let i=0;i<a.pts.length;i+=st){ n++; if(crsNearest(b,a.pts[i]).d<=40)h++; } return n>0&&h/n>=0.8; }
+function crsSameLine(a,b){ const one=(x,y)=>{ const st=Math.max(1,Math.floor(x.pts.length/40)); let n=0,h=0; for(let i=0;i<x.pts.length;i+=st){ n++; if(crsNearest(y,x.pts[i]).d<=80)h++; } return n>0&&h/n>=0.8; };
+  return Math.abs(a.km-b.km)<=Math.max(a.km,b.km)*0.15&&one(a,b)&&one(b,a); }
+function crsBeats(o,c,j,i){ const lo=o.likes||0, lc=c.likes||0; if(lo!==lc)return lo>lc; if(o.kind!==c.kind)return o.kind==='loop'; return j<i; }
 async function crsMini(el){ if(!el||el._mm)return; el._mm=1; const c=(CRS.L||[]).find(x=>x.id===el.dataset.crsid); if(!c||!c.pts||c.pts.length<2)return;
   const k=await loadKakao(); if(!k||!el.isConnected)return; const svg=el.innerHTML;
   try{ const box=document.createElement('div'); box.className='kmini'; el.innerHTML=''; el.appendChild(box);
@@ -12503,7 +12505,7 @@ function crsMinis(){ const els=[...document.querySelectorAll('#crsRail .crs-rth[
   if(window.IntersectionObserver){ CRS.io=CRS.io||new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ CRS.io.unobserve(e.target); crsMini(e.target); } }),{rootMargin:'200px'}); els.forEach(e=>CRS.io.observe(e)); }
   else els.slice(0,10).forEach(crsMini); }
 function crsNear(){ const pt=CRS.pt; if(!pt||!CRS.L)return [];
-  return CRS.L.map(c=>Object.assign(c,{nd:crsNearest(c,pt).d})).filter(c=>c.nd<=CRS.rad*1000).filter((c,i,A)=>!A.some((o,j)=>j!==i&&o.kind===c.kind&&Math.abs(o.km-c.km)<=Math.max(o.km,c.km)*0.08&&crsSameLine(c,o)&&((o.likes||0)>(c.likes||0)||((o.likes||0)===(c.likes||0)&&j<i)))).sort((a,b)=>CRS.sort==='near'?a.nd-b.nd:((b.likes||0)-(a.likes||0)||a.nd-b.nd)); }
+  return CRS.L.map(c=>Object.assign(c,{nd:crsNearest(c,pt).d})).filter(c=>c.nd<=CRS.rad*1000).filter((c,i,A)=>!A.some((o,j)=>j!==i&&crsSameLine(c,o)&&crsBeats(o,c,j,i))).sort((a,b)=>CRS.sort==='near'?a.nd-b.nd:((b.likes||0)-(a.likes||0)||a.nd-b.nd)); }
 /* 크게 보여 줄 숫자 — 한 바퀴는 바퀴 수, 이어진 길은 되돌아올 거리 */
 function crsBig(c,T){ if(!(T>0))return {b:'',s:''};
   if(c.kind==='loop'){ const n=Math.floor(T/c.km+1e-9), rem=T-n*c.km;
