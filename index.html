@@ -1851,6 +1851,35 @@ body.has-ad #course.view.on{bottom:calc(100px + env(safe-area-inset-bottom))}
 .crs-card.sel{border-color:var(--accent)}
 .plnote summary::-webkit-details-marker{display:none}
 .crs-th{display:none}
+.crs-listm .crs-top{left:16px;right:16px;gap:10px;top:calc(18px + env(safe-area-inset-top))}
+.crs-listm .crs-hd h1{background:none;box-shadow:none;padding:0;border-radius:0;font-size:28px;letter-spacing:-.6px}
+.crs-listm .crs-mine{box-shadow:none;border:1px solid var(--line);background:transparent}
+.crs-listm .crs-srch,.crs-listm .crs-gps{box-shadow:none;border:1px solid var(--line)}
+.crs-listm .crs-srch input{padding:11px 0}
+.crs-listm .crs-hits{box-shadow:none;border:1px solid var(--line)}
+.crs-listm .crs-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.crs-listm .crs-chips::-webkit-scrollbar{display:none}
+.crs-listm .crs-chip,.crs-listm .crs-chip.on{flex:none;box-shadow:none;background:var(--panel);color:var(--ink-2);border:1px solid var(--line);font-size:12px;padding:6px 12px}
+.crs-listm .crs-chip.on{border-color:var(--ink);color:var(--ink)}
+.crs-listm #crsModeChip{margin-left:auto}
+#crsBody.crs-listm .crs-rail{padding:0 16px 20px;gap:8px}
+.crs-cnt{font-size:12px;color:var(--ink-3);padding:0 2px}
+.crs-list{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;flex:none}
+.crs-row{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;border-top:1px solid var(--line)}
+.crs-row:first-child{border-top:0}
+.crs-row:active{background:var(--panel-2)}
+.crs-rth{flex:none;width:72px;height:72px;position:relative;border-radius:12px;overflow:hidden}
+.crs-rth svg{display:block;width:72px;height:72px}
+.crs-rb{flex:1;min-width:0}
+.crs-rn{font-size:16px;font-weight:800;letter-spacing:-.2px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crs-rm b{color:var(--ink-2);font-weight:700}
+.crs-rm{font-size:13px;color:var(--ink-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crs-rt{font-size:13px;color:var(--ink-2);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crs-rt b{color:var(--ink);font-weight:800}
+.crs-rlike{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:44px;min-height:44px;justify-content:center;border:0;background:transparent;color:var(--ink-3);font:inherit;font-size:12px;font-weight:700;cursor:pointer;border-radius:10px}
+.crs-rlike svg{width:20px;height:20px}
+.crs-rlike.on{color:var(--accent)}
+.crs-listm .crs-card.one{box-shadow:none;border:1px solid var(--line);border-radius:16px}
 .crs-hitson .crs-rail{visibility:hidden}
 .crs-listm{background:var(--bg)}
 .crs-listm .crs-map{visibility:hidden}
@@ -2872,7 +2901,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.23';
+const APPVER='22.24';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12461,8 +12490,20 @@ function crsStart(c,pt){ if(c.kind==='loop'){ const n=crsNearest(c,pt); return {
   const a=haversine(pt,c.pts[0]), b=haversine(pt,c.pts[c.pts.length-1]); const P=a<=b?c.pts:c.pts.slice().reverse(); return {p:P[0],pts:P}; }
 /* ── 코스 추천 화면 (지도 중심) ── */
 const LIKE_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 21h3.5V9.5H2zM22 10.5a2 2 0 00-2-2h-6.3l1-4.6v-.3a1.5 1.5 0 00-.45-1.06L13.2 1.5 7.6 7.1A2 2 0 007 8.5v10.5a2 2 0 002 2h9a2 2 0 001.84-1.22l3-7.05c.1-.23.16-.48.16-.73z"/></svg>';
+/* 두 코스가 같은 길인지 — 한쪽 선의 점 80% 이상이 다른 쪽 선 40m 안 */
+function crsSameLine(a,b){ const st=Math.max(1,Math.floor(a.pts.length/40)); let n=0,h=0; for(let i=0;i<a.pts.length;i+=st){ n++; if(crsNearest(b,a.pts[i]).d<=40)h++; } return n>0&&h/n>=0.8; }
+async function crsMini(el){ if(!el||el._mm)return; el._mm=1; const c=(CRS.L||[]).find(x=>x.id===el.dataset.crsid); if(!c||!c.pts||c.pts.length<2)return;
+  const k=await loadKakao(); if(!k||!el.isConnected)return; const svg=el.innerHTML;
+  try{ const box=document.createElement('div'); box.className='kmini'; el.innerHTML=''; el.appendChild(box);
+    const map=new k.maps.Map(box,{center:new k.maps.LatLng(c.pts[0].lat,c.pts[0].lon),level:5,draggable:false,scrollwheel:false,disableDoubleClick:true,disableDoubleClickZoom:true,keyboardShortcuts:false}); map.setZoomable(false);
+    const b=new k.maps.LatLngBounds(), path=c.pts.map(p=>{ const ll=new k.maps.LatLng(p.lat,p.lon); b.extend(ll); return ll; });
+    new k.maps.Polyline({map,path,strokeWeight:3,strokeColor:'#7A45C9',strokeOpacity:.95}); map.setBounds(b,6,6,6,6); }
+  catch(e){ el.innerHTML=svg; } }
+function crsMinis(){ const els=[...document.querySelectorAll('#crsRail .crs-rth[data-crsid]')]; if(!els.length)return;
+  if(window.IntersectionObserver){ CRS.io=CRS.io||new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ CRS.io.unobserve(e.target); crsMini(e.target); } }),{rootMargin:'200px'}); els.forEach(e=>CRS.io.observe(e)); }
+  else els.slice(0,10).forEach(crsMini); }
 function crsNear(){ const pt=CRS.pt; if(!pt||!CRS.L)return [];
-  return CRS.L.map(c=>Object.assign(c,{nd:crsNearest(c,pt).d})).filter(c=>c.nd<=CRS.rad*1000).sort((a,b)=>CRS.sort==='near'?a.nd-b.nd:((b.likes||0)-(a.likes||0)||a.nd-b.nd)); }
+  return CRS.L.map(c=>Object.assign(c,{nd:crsNearest(c,pt).d})).filter(c=>c.nd<=CRS.rad*1000).filter((c,i,A)=>!A.some((o,j)=>j!==i&&o.kind===c.kind&&Math.abs(o.km-c.km)<=Math.max(o.km,c.km)*0.08&&crsSameLine(c,o)&&((o.likes||0)>(c.likes||0)||((o.likes||0)===(c.likes||0)&&j<i)))).sort((a,b)=>CRS.sort==='near'?a.nd-b.nd:((b.likes||0)-(a.likes||0)||a.nd-b.nd)); }
 /* 크게 보여 줄 숫자 — 한 바퀴는 바퀴 수, 이어진 길은 되돌아올 거리 */
 function crsBig(c,T){ if(!(T>0))return {b:'',s:''};
   if(c.kind==='loop'){ const n=Math.floor(T/c.km+1e-9), rem=T-n*c.km;
@@ -12482,6 +12523,14 @@ function crsCards(){
   if(!near.length)return `<div class="crs-card one"><div class="crs-cn" style="white-space:normal">반경 ${CRS.rad}km 안에 아직 코스가 없어요</div><p class="crs-txt">${CRS.rad<10?'위의 \'반경\'을 눌러 넓혀 보세요. ':''}여기서 뛰고 결과 화면에서 코스를 추천하면, 관리자가 확인한 뒤 올라가요.</p></div>`;
   if(!near.some(c=>c.id===CRS.sel))CRS.sel=near[0].id;
   const mine=crsMine();
+  if(CRS.mode!=='map')return `<div class="crs-cnt">${CRS.pt&&CRS.pt.name?ESC(CRS.pt.name)+' · ':''}반경 ${CRS.rad}km 안 ${near.length}곳</div><div class="crs-list">${near.map(c=>{ const bg=crsBig(c,T), on=mine.has(c.id), src=crsSrcTxt(c.users);
+      const td=!bg.b?'':bg.turn!=null?`<b>${ESC(bg.b)}</b> 지점 왕복`:/길어요/.test(bg.s)?'한 바퀴가 오늘 거리보다 길어요':`<b>${ESC(bg.b)}</b> ${ESC(bg.s.replace(/\s*=\s*[\d.]+km$/,''))}`;
+      return `<article class="crs-row" data-crs-card="${ESC(c.id)}">
+        <div class="crs-rth" aria-hidden="true" data-crsid="${ESC(c.id)}">${crsSvg(c.pts,{w:72,h:72})}</div>
+        <div class="crs-rb"><div class="crs-rn">${ESC(c.name)}</div>
+          <div class="crs-rm"><b>${c.kind==='loop'?'한 바퀴':'이어진 길'} ${crsKmTxt(c.km)}km</b> · ${crsDistTxt(c.nd)} 거리</div>
+          ${td?`<div class="crs-rt">${fmtKm1(T)}km 뛰려면 ${td}</div>`:''}</div>
+        <button type="button" class="crs-rlike${on?' on':''}" data-crs-like="${ESC(c.id)}" aria-pressed="${on}" aria-label="좋아요 ${c.likes||0}">${LIKE_SVG}<span>${(c.likes||0).toLocaleString('ko-KR')}</span></button></article>`; }).join('')}</div>`;
   return near.map(c=>{ const st=crsStart(c,pt), bg=crsBig(c,T), go=`https://map.kakao.com/link/to/${encodeURIComponent(c.name)},${st.p.lat.toFixed(6)},${st.p.lon.toFixed(6)}`, on=mine.has(c.id);
     return `<article class="crs-card${c.id===CRS.sel?' sel':''}" data-crs-card="${ESC(c.id)}">
       <div class="crs-th" aria-hidden="true">${crsSvg(c.pts,{w:72,h:72})}</div>
@@ -12513,9 +12562,10 @@ function renderCourse(){ const b=$('crsBody'); if(!b)return;
 function crsPaint(){ if(!$('crsMap'))return;
   const h=$('crsHits'); h.innerHTML=crsHitsHTML(); h.hidden=!(CRS.msg||(CRS.hits&&CRS.hits.length));
   $('crsKmChip').textContent=crsChipKm(); $('crsRadChip').textContent=`반경 ${CRS.rad}km`;
-  const lm=CRS.mode!=='map', cb=$('crsBody'); cb.classList.toggle('crs-listm',lm); cb.classList.toggle('crs-hitson',!h.hidden); $('crsModeChip').textContent=lm?'지도로 보기':'목록으로 보기'; $('crsSortChip').textContent=CRS.sort==='near'?'거리순':'추천순'; $('crsSortChip').setAttribute('aria-label','정렬: '+(CRS.sort==='near'?'거리순':'추천순')+' — 눌러서 바꾸기');
+  const lm=CRS.mode!=='map', cb=$('crsBody'); cb.classList.toggle('crs-listm',lm); cb.classList.toggle('crs-hitson',!h.hidden); $('crsModeChip').textContent=lm?'지도':'목록으로 보기'; if(lm)$('crsKmChip').textContent=`목표 ${fmtKm1(CRS.km)}km`; $('crsSortChip').textContent=CRS.sort==='near'?'거리순':'추천순'; $('crsSortChip').setAttribute('aria-label','정렬: '+(CRS.sort==='near'?'거리순':'추천순')+' — 눌러서 바꾸기');
   const n=crsReqs().length, mb=$('crsMineBtn'); mb.hidden=!n; mb.textContent=`내 추천 ${n}`;
   $('crsRail').innerHTML=crsCards(); try{ const tp=cb.querySelector('.crs-top'); cb.style.setProperty('--crsTop',(tp.offsetTop+tp.offsetHeight+10)+'px'); }catch(e){}
+  if(lm)crsMinis();
   if(!lm){ const el=document.querySelector('#crsRail .crs-card.sel'); if(el)try{ el.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} }
   crsDraw(); }
 function crsSelect(id,scroll){ CRS.sel=id; document.querySelectorAll('#crsRail [data-crs-card]').forEach(x=>x.classList.toggle('sel',x.dataset.crsCard===id));
