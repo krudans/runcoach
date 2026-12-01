@@ -1849,6 +1849,15 @@ body.has-ad #course.view.on{bottom:calc(100px + env(safe-area-inset-bottom))}
 .crs-rail::-webkit-scrollbar{display:none}
 .crs-card{flex:none;width:calc(100% - 48px);max-width:360px;scroll-snap-align:center;background:var(--panel);border-radius:18px;padding:14px 16px;box-shadow:0 6px 22px rgba(42,22,56,.22);border:2px solid transparent;box-sizing:border-box;cursor:pointer}
 .crs-card.sel{border-color:var(--accent)}
+.crs-th{display:none}
+.crs-listm{background:var(--bg)}
+.crs-listm .crs-map{visibility:hidden}
+.crs-listm .crs-rail{top:var(--crsTop,180px);bottom:0;flex-direction:column;overflow-x:hidden;overflow-y:auto;scroll-snap-type:none;padding:2px 12px 16px}
+.crs-listm .crs-card,.crs-listm .crs-card.one{width:100%;max-width:none;box-shadow:0 1px 6px rgba(42,22,56,.14)}
+.crs-listm .crs-card.sel{border-color:transparent}
+.crs-listm .crs-th{display:block;float:right;width:72px;height:72px;border-radius:12px;overflow:hidden;margin-left:10px}
+.crs-listm .crs-th svg{display:block;width:72px;height:72px}
+.crs-listm .crs-cr{clear:both}
 .crs-card.one{width:calc(100% - 32px);max-width:none;cursor:default}
 .crs-ck{font-size:12px;font-weight:700;color:var(--accent)}
 .crs-cn{font-size:19px;font-weight:800;margin:3px 0 1px;letter-spacing:-.3px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2850,9 +2859,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div class="nav" id="nav">
   <button data-t="plan"><i style="mask:url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'><path d=\'M7 2v2H5a2 2 0 00-2 2v13a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2V2h-2v2H9V2zm12 7v10H5V9zM7.5 11v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2zm-8 4v2h2v-2zm4 0v2h2v-2z\'/></svg>') center/contain no-repeat;-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'><path d=\'M7 2v2H5a2 2 0 00-2 2v13a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2V2h-2v2H9V2zm12 7v10H5V9zM7.5 11v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2zm-8 4v2h2v-2zm4 0v2h2v-2z\'/></svg>') center/contain no-repeat"></i>플랜</button>
   <button data-t="home" class="on"><i style="mask:url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'><path d=\'M12 3 3 10.5V21h6v-6h6v6h6V10.5z\'/></svg>') center/contain no-repeat;-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'><path d=\'M12 3 3 10.5V21h6v-6h6v6h6V10.5z\'/></svg>') center/contain no-repeat"></i>홈</button>
-  <button data-t="course"><i style="mask:url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'><path d=\'M12 2a6.5 6.5 0 00-6.5 6.5c0 4.6 6.5 11.5 6.5 11.5s6.5-6.9 6.5-11.5A6.5 6.5 0 0012 2zm0 9a2.5 2.5 0 110-5 2.5 2.5 0 010 5zM5 21h14v1.6H5z\'/></svg>') center/contain no-repeat;-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'><path d=\'M12 2a6.5 6.5 0 00-6.5 6.5c0 4.6 6.5 11.5 6.5 11.5s6.5-6.9 6.5-11.5A6.5 6.5 0 0012 2zm0 9a2.5 2.5 0 110-5 2.5 2.5 0 010 5zM5 21h14v1.6H5z\'/></svg>') center/contain no-repeat"></i>코스</button>
   <button data-t="log"><i style="mask:url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'><path d=\'M5 3h11l4 4v14a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1zm2 7v2h10v-2zm0 4v2h10v-2zm0 4v2h6v-2z\'/></svg>') center/contain no-repeat;-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'><path d=\'M5 3h11l4 4v14a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1zm2 7v2h10v-2zm0 4v2h10v-2zm0 4v2h6v-2z\'/></svg>') center/contain no-repeat"></i>러닝일지</button>
   <button data-t="guide"><i style="mask:url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'><path d=\'M4 4h7a2 2 0 012 2v14a1 1 0 00-1-1H4zM20 4h-7a2 2 0 00-2 2v14a1 1 0 011-1h8z\'/></svg>') center/contain no-repeat;-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'><path d=\'M4 4h7a2 2 0 012 2v14a1 1 0 00-1-1H4zM20 4h-7a2 2 0 00-2 2v14a1 1 0 011-1h8z\'/></svg>') center/contain no-repeat"></i>훈련 원리</button>
+  <button data-t="course"><i style="mask:url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'><path d=\'M12 2a6.5 6.5 0 00-6.5 6.5c0 4.6 6.5 11.5 6.5 11.5s6.5-6.9 6.5-11.5A6.5 6.5 0 0012 2zm0 9a2.5 2.5 0 110-5 2.5 2.5 0 010 5zM5 21h14v1.6H5z\'/></svg>') center/contain no-repeat;-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'><path d=\'M12 2a6.5 6.5 0 00-6.5 6.5c0 4.6 6.5 11.5 6.5 11.5s6.5-6.9 6.5-11.5A6.5 6.5 0 0012 2zm0 9a2.5 2.5 0 110-5 2.5 2.5 0 010 5zM5 21h14v1.6H5z\'/></svg>') center/contain no-repeat"></i>코스</button>
 </div>
 
 <script>
@@ -2861,7 +2870,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.18';
+const APPVER='22.19';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12204,7 +12213,7 @@ try{ if(localStorage.getItem('rc_vopt')==null)localStorage.setItem('rc_vopt',JSO
 /* ══════════ 코스 (v22.16) ══════════
    관리자가 승인한 코스(courses)만 보여 준다. 코스에는 선·거리·종류·이름만 있다 — 누가·언제 뛰었는지는 없다.
    지점(지금 위치·검색)은 이 화면 메모리에만 두고 저장하지 않는다. */
-const CRS={L:null,at:0,pt:null,rad:5,km:null,hits:null,msg:'',err:null,busy:{}};
+const CRS={L:null,at:0,pt:null,rad:5,km:null,hits:null,msg:'',err:null,busy:{},mode:'list'};
 /* 좋아요 — 유튜브 '좋아요'처럼 누른 수만 보인다. 누가 눌렀는지는 본인과 관리자만(courses/{id}/likes/{uid}).
    내가 누른 코스는 이 폰에도 적어 둔다(목록마다 서버에 묻지 않으려고). 다른 폰에서 누른 건 다시 누를 때 서버가 알려 준다 */
 /* 코스 추천 동의(선택) — 개인정보 동의 기록(consent)에 같이 둔다. consent는 클라우드로 동기화돼 폰이 여러 대여도 같은 값 */
@@ -12465,6 +12474,7 @@ function crsCards(){
   const mine=crsMine();
   return near.map(c=>{ const st=crsStart(c,pt), bg=crsBig(c,T), go=`https://map.kakao.com/link/to/${encodeURIComponent(c.name)},${st.p.lat.toFixed(6)},${st.p.lon.toFixed(6)}`, on=mine.has(c.id);
     return `<article class="crs-card${c.id===CRS.sel?' sel':''}" data-crs-card="${ESC(c.id)}">
+      <div class="crs-th" aria-hidden="true">${crsSvg(c.pts,{w:72,h:72})}</div>
       <div class="crs-ck">${c.kind==='loop'?'한 바퀴':'이어진 길'} · ${crsKmTxt(c.km)}km · ${crsDistTxt(c.nd)} 거리</div>
       <div class="crs-cn">${ESC(c.name)}</div><div class="crs-cm">${ESC(crsSrcTxt(c.users))||'&nbsp;'}</div>
       ${bg.b?`<div class="crs-bigv"><b>${ESC(bg.b)}</b><span>${ESC(bg.s)}</span></div>`:''}
@@ -12480,10 +12490,10 @@ function renderCourse(){ const b=$('crsBody'); if(!b)return;
       <div class="crs-bar"><form class="crs-srch" id="crsF" role="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="crsQ" type="search" placeholder="장소·주소 검색" autocomplete="off" enterkeyhint="search" aria-label="장소·주소 검색"></form>
         <button type="button" class="crs-gps" id="crsGps" aria-label="지금 위치로 찾기"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm9 3h-2.07A7 7 0 0013 5.07V3h-2v2.07A7 7 0 005.07 11H3v2h2.07A7 7 0 0011 18.93V21h2v-2.07A7 7 0 0018.93 13H21zm-9 6a5 5 0 110-10 5 5 0 010 10z"/></svg></button></div>
       <div class="crs-hits" id="crsHits" hidden></div>
-      <div class="crs-chips"><button type="button" class="crs-chip on" id="crsKmChip"></button><button type="button" class="crs-chip" id="crsRadChip"></button></div></div>
+      <div class="crs-chips"><button type="button" class="crs-chip on" id="crsKmChip"></button><button type="button" class="crs-chip" id="crsRadChip"></button><button type="button" class="crs-chip" id="crsModeChip"></button></div></div>
     <div class="crs-rail" id="crsRail"></div>`;
     let tm=null; $('crsRail').addEventListener('scroll',()=>{ clearTimeout(tm); tm=setTimeout(()=>{ const r=$('crsRail'); if(!r)return; const cs=[...r.querySelectorAll('[data-crs-card]')]; if(!cs.length)return;
-      const mid=r.scrollLeft+r.clientWidth/2; let bi=0,bd=Infinity; cs.forEach((c,i)=>{ const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid); if(d<bd){ bd=d; bi=i; } });
+      if(CRS.mode!=='map')return; const mid=r.scrollLeft+r.clientWidth/2; let bi=0,bd=Infinity; cs.forEach((c,i)=>{ const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid); if(d<bd){ bd=d; bi=i; } });
       const id=cs[bi].dataset.crsCard; if(id!==CRS.sel)crsSelect(id,false); },140); },{passive:true});
   }
   crsPaint();
@@ -12493,8 +12503,11 @@ function renderCourse(){ const b=$('crsBody'); if(!b)return;
 function crsPaint(){ if(!$('crsMap'))return;
   const h=$('crsHits'); h.innerHTML=crsHitsHTML(); h.hidden=!(CRS.msg||(CRS.hits&&CRS.hits.length));
   $('crsKmChip').textContent=crsChipKm(); $('crsRadChip').textContent=`반경 ${CRS.rad}km`;
+  const lm=CRS.mode!=='map', cb=$('crsBody'); cb.classList.toggle('crs-listm',lm); $('crsModeChip').textContent=lm?'지도로 보기':'목록으로 보기';
   const n=crsReqs().length, mb=$('crsMineBtn'); mb.hidden=!n; mb.textContent=`내 추천 ${n}`;
-  $('crsRail').innerHTML=crsCards(); crsDraw(); }
+  $('crsRail').innerHTML=crsCards(); try{ const tp=cb.querySelector('.crs-top'); cb.style.setProperty('--crsTop',(tp.offsetTop+tp.offsetHeight+10)+'px'); }catch(e){}
+  if(!lm){ const el=document.querySelector('#crsRail .crs-card.sel'); if(el)try{ el.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} }
+  crsDraw(); }
 function crsSelect(id,scroll){ CRS.sel=id; document.querySelectorAll('#crsRail [data-crs-card]').forEach(x=>x.classList.toggle('sel',x.dataset.crsCard===id));
   if(scroll){ const el=document.querySelector(`#crsRail [data-crs-card="${CSS.escape(id)}"]`); if(el)el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}); }
   crsDraw(); }
@@ -12576,7 +12589,8 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('[data-crs-retry]')){ CRS.err=null; crsPaint(); await crsLoad(true); crsPaint(); return; }
   const h=e.target.closest('[data-crs-hit]'); if(h){ const x=(CRS.hits||[])[+h.dataset.crsHit]; if(x)crsSetPt({lat:x.lat,lon:x.lon,name:x.name}); return; }
   const lk=e.target.closest('[data-crs-like]'); if(lk){ crsLike(lk.dataset.crsLike); return; }
-  const cd=e.target.closest('[data-crs-card]'); if(cd&&!e.target.closest('a,button')){ crsSelect(cd.dataset.crsCard,true); return; }
+  if(e.target.closest('#crsModeChip')){ CRS.mode=CRS.mode==='map'?'list':'map'; const m=$('crsMap'); if(m)m._fit=null; crsPaint(); return; }
+  const cd=e.target.closest('[data-crs-card]'); if(cd&&!e.target.closest('a,button')){ if(CRS.mode!=='map'){ CRS.mode='map'; CRS.sel=cd.dataset.crsCard; const m=$('crsMap'); if(m)m._fit=null; crsPaint(); } else crsSelect(cd.dataset.crsCard,true); return; }
 });
 document.addEventListener('submit',async e=>{ if(e.target.id!=='crsF')return; e.preventDefault();
   const q=($('crsQ').value||'').trim(); if(!q)return;
@@ -13693,7 +13707,7 @@ function openTimeDec(){
 /* ══════════ 러닝 일지 — 한눈에 · 몸 상태 · 실력 · 제안 · 목록 ══════════
    모든 비교는 '평소 범위'로. 그래프마다 몇 번의 기록으로 본 것인지 붙인다.
    기록이 모자라면 결론 대신 "N번 더 뛰면 보여요". */
-let LOGN=20, LOGTAB='list', LOGPER='month', LOGFLT='all', CALOFF=0, LOGY='', LOGM='';   /* 목록: 연도·월 선택 ('' = 전체) */
+let LOGN=20, LOGTAB='list', LOGPER='r10', LOGFLT='all', CALOFF=0, LOGY='', LOGM='';   /* 목록: 연도·월 선택 ('' = 전체) */
 var MILE_OPEN=false;   /* 마일리지 카드 펼침 — 기본은 한 줄 */
 const LTABS=[['list','목록'],['sum','한눈에'],['body','몸 상태'],['skill','실력']];   /* '제안' 탭(호흡 실험·시간대·케이던스)은 실력 탭 아래로 */
 const TCOL=new Proxy({},{get:(o,k)=>typeof k==='string'&&(TYPES[k]||LOOK[k])?typeCol(k):undefined});   /* 종류 색 = typeCol 하나 */
@@ -13730,6 +13744,8 @@ function wireLog(host){
 function perRange(){ const t=todayStr();
   if(LOGPER==='week')return [weekMonday(t),t,'이번 주'];
   if(LOGPER==='month')return [t.slice(0,8)+'01',t,`${+t.slice(5,7)}월`];
+  if(LOGPER==='r10')return [addDays(t,-9),t,'최근 10일'];
+  if(LOGPER==='year')return [t.slice(0,4)+'-01-01',t,`${+t.slice(0,4)}년`];
   if(LOGPER==='3m')return [addDays(t,-90),t,'최근 3달'];
   return ['2000-01-01',t,'전체']; }
 function bodyLight(){
@@ -14017,7 +14033,7 @@ function logPage(){
   const km=R.reduce((s,r)=>s+r.km,0), sec=R.reduce((s,r)=>s+r.sec,0), easyKm=R.filter(r=>!isHardT(r.type)).reduce((s,r)=>s+r.km,0);
   /* 지킴 = 플랜의 ✓와 같은 기준: 계획한 날 뛰었거나, 쉬는 날 쉬었거나, 못 뛴 날을 정리했거나 */
   let kept=0,tot=0; for(let d=a<'2020'?logAllFrom(b):a; d<=b; d=addDays(d,1)){ const st=dayStatus(d); if(['none','future','free','today','todayRest'].includes(st))continue; tot++; if(['kept','over','under','restKept','missedOk'].includes(st))kept++; if(tot>400)break; }
-  const per=`<div class="per">${[['week','이번 주'],['month','이번 달'],['3m','3달'],['all','전체']].map(p=>`<button class="${LOGPER===p[0]?'on':''}" data-per="${p[0]}">${p[1]}</button>`).join('')}</div>`;
+  const per=`<div class="per">${[['r10','최근 10일'],['week','주간'],['month','월간'],['year','연간'],['all','전체']].map(p=>`<button class="${LOGPER===p[0]?'on':''}" data-per="${p[0]}">${p[1]}</button>`).join('')}</div>`;
   let outK=0; try{ outK=km-R.filter(isAppRun).reduce((s2,r)=>s2+appKmOf(r),0); }catch(e){}
   const nums=`<div class="nums3"><div><i>달린 거리</i><b class="num">${fmtKm1(km)}<small>km</small></b>${outK>=0.05?`<em style="color:var(--ink-3)">직접 넣은 ${fmtKm1(outK)}km 포함</em>`:''}</div>
       <div><i>계획한 날 실행</i><b class="num">${kept}<small>/${tot}</small></b><em>쉬는 날 포함</em></div>
@@ -14040,7 +14056,7 @@ function logSum(){
   const pkm=RUNS.filter(r=>isRun(r)&&ldate(r.date).slice(0,10)>=pa&&ldate(r.date).slice(0,10)<=pb).reduce((s,r)=>s+r.km,0);
   const easyKm=R.filter(r=>!isHardT(r.type)).reduce((s,r)=>s+r.km,0);
   return `${SEC('rec','러닝 마일리지','가지런 기록',mileCard())}
-    <div class="per">${[['week','이번 주'],['month','이번 달'],['3m','3달'],['all','전체']].map(p=>`<button class="${LOGPER===p[0]?'on':''}" data-per="${p[0]}">${p[1]}</button>`).join('')}</div>
+    <div class="per">${[['r10','최근 10일'],['week','주간'],['month','월간'],['year','연간'],['all','전체']].map(p=>`<button class="${LOGPER===p[0]?'on':''}" data-per="${p[0]}">${p[1]}</button>`).join('')}</div>
     ${SEC('body','몸 상태','',bodyLight())}
     ${SEC('train','달린 양',(perRange()[2]||''),`<div class="nums3"><div><i>달린 거리</i><b class="num">${km.toFixed(0)}<small>km</small></b><em>${LOGPER!=='all'&&pkm>0?`${pLab} ${km>=pkm?'+':''}${Math.round((km-pkm)/pkm*100)}%`:''}</em></div>
       <div><i>약속 지킴</i><b class="num">${kept}<small>/${tot}</small></b><em>쉬는 날 포함</em></div>
