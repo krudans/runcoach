@@ -2957,7 +2957,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.40';
+const APPVER='22.41';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -3176,7 +3176,7 @@ function raceFlat(r){
 function profVdot(p){
   const r=(p&&p.race)||(p&&p.ov&&p.ov.race);   /* 기준 기록은 PROF.race 하나 — TT·대회 기록·설정·내 숫자가 모두 여기에 쓴다 (예전 ov.race는 기록이 없을 때만) */
   if(!r||!r.m||!r.sec)return 38;
-  /* 혼자 뛴 기록(혼자 측정·TT)은 레이스보다 보통 2~5% 느리다. 3%로 보정한다 — 경험칙(C) */
+  /* 혼자 뛴 기록(혼자 측정·TT)은 3%로 보정한다(C). 달리기 연구 세 편: 3km 함께 4.1% 빠름(Tomazini 2015, 9명) · 10km 맞대결 2.3% 빠름(do Carmo 2020 IJSPP, 11명) · 5km 차이 없음(Bath 2012 IJSPP, 11명). 3%는 그 범위 안 */
   const f=raceFlat(r).sec;
   const sec = (r.kind==='solo'||r.kind==='tt') ? f*0.97 : f;
   return vdotOf(r.m, sec/60);
@@ -4130,9 +4130,9 @@ function makePlan(opts){
       if(mid>=raceT-14*864e5 && ws.getTime()<=raceT){
         const prev=wkKm.slice(0,w).filter((_,i)=>wkRole[i]!=='대회 전 줄이기');
         const peak=prev.length?Math.max(...prev):base;
-        const daysTo=(raceT-mid)/864e5; wkKm[w]=Math.max(6,peak*(daysTo>7?0.72:0.5)); wkRole[w]='대회 전 줄이기'; tapered=true; }   /* 점진 테이퍼: 2주 전 ~72%, 대회 주 ~50% (Bosquet 2007: 점진이 계단식보다 효과) */
+        const daysTo=(raceT-mid)/864e5; wkKm[w]=Math.max(6,peak*(daysTo>7?0.65:0.5)); wkRole[w]='대회 전 줄이기'; tapered=true; }   /* 점진 테이퍼: 2주 전 65%, 대회 주 50% = 평균 42.5% 감소 — Bosquet 2007 · Wang 2023 메타분석의 41~60% 감소 범위 안(v22.41, 전엔 72%라 평균 39%로 범위 아래) */
     }
-    if(tapered) why.push(`대회 전 2주 거리↓(70% → 50%) · 속도 유지. 8~14일·41~60% 감소 최적(Bosquet 2007 · A).`)
+    if(tapered) why.push(`대회 전 2주 거리↓(65% → 50%) · 속도 유지. 8~14일·41~60% 감소 최적(Bosquet 2007 · Wang 2023 메타분석 · A).`)
   }
   /* ═══ 대회 시즌 — 대회일까지 주마다 다르게 (거리별) ═══
      4주 덩어리를 똑같이 되풀이하지 않는다. 대회까지 남은 주(wtr)로 시기를 정한다:
@@ -4166,7 +4166,7 @@ function makePlan(opts){
     /* 주간 거리 — 줄이는 주는 대회 기준 자리에. 그 외엔 앞 주보다 grow만큼. 테이퍼는 정점 대비 */
     let last=opts.prevPeak||null, peak=0; tapered=false;
     for(let w=0;w<4;w++){ const wtr=SEA.wtrOf(w), ph=SEA.phaseOf(wtr);
-      if(ph==='taper'){ const pk=Math.max(peak,base), f=SEA.D==='M'?[0.45,0.6,0.8][wtr]:[0.5,0.72][wtr];
+      if(ph==='taper'){ const pk=Math.max(peak,base), f=SEA.D==='M'?[0.45,0.55,0.75][wtr]:[0.5,0.65][wtr];   /* 평균 감소 풀 41.7% · 그 외 42.5% — 메타분석 41~60% 범위 안(v22.41) */
         wkKm[w]=Math.max(6,pk*(f||0.5)); wkRole[w]='대회 전 줄이기'; tapered=true; continue; }
       /* v22.14 — 예외는 처음 짜는 일정만. 전엔 '이어서 확정'이 그 주 안(월요일 새벽)에 돌아 이번 주 회복 주·TT가 빠졌고(예상 화면엔 12/1 TT), 11/2·11/30 두 덩어리 모두 회복 주 없이 8주가 됐다(실제 백업 2026-11-30) */
       if(SEA.cutOf(wtr)&&!(w===0&&!opts.fromReview&&(!opts.start||(()=>{ const ws=new Date(start); return Date.now()-ws.getTime()<7*864e5&&Date.now()>=ws.getTime(); })()))){ wkKm[w]=Math.max(6,(last||base)*0.72); wkRole[w]='줄이는 주'; continue; }
@@ -4182,7 +4182,7 @@ function makePlan(opts){
     why.push(`${SEA.nm} 대회 ${w0}주 전 · '${{base:'기초',build:'강화',peak:'실전',taper:'대회 전 줄이기'}[SEA.phaseOf(w0)]}' 시기 · 기초 → 강화 → 실전 → 줄이기 (Daniels·Pfitzinger 관행, C).`);
     why.push(`긴 날 +10% · 최장 ${SEA.Lmax}km${SEA.D==='M'?' — 최종 장거리: 3주 전':''} · 4주↓ (Frandsen 2025 · B / 최장 거리는 관행 · C).${SEA.D==='M'?' 긴 날 ≤ 주간 절반 (Higdon 계획 등 관행 · C).':''}`);
     why.push(`감량 주 첫 빠른 날 = TT ${SEA.D==='T5'?3:5}km → 목표 재설정 (Daniels·Pfitzinger 관행, C).`);
-    if(tapered) why.push(SEA.D==='M'?'거리 80% → 60% → 45% (Bosquet 2007 메타분석 · A, 풀코스 3주는 관행 · C).':'2주 거리만 72% → 50% (Bosquet 2007 메타분석 · A).');
+    if(tapered) why.push(SEA.D==='M'?'거리 75% → 55% → 45% · 속도 유지 (41~60% 감소 · 21일 이하 — Bosquet 2007 · Wang 2023 메타분석 · A).':'2주 거리만 65% → 50% · 속도 유지 (Bosquet 2007 · Wang 2023 메타분석 · A).');
     const lc=Math.floor(Math.min(SEA.longT,twe)*60/midPace(PACE.long)*2)/2;
     if(lc<SEA.Lmax*0.9) why.push(`⚠ 주말 ${fmtHM(twe*60)} · 1km ${fmtPace(midPace(PACE.long))}면 긴 날 ${lc}km 한계 · ${SEA.nm} 최장 ${SEA.Lmax}km(${fmtHM(SEA.Lmax*midPace(PACE.long))}) → 플랜 → 전체 고치기에서 시간↑`);
     if(SEA.lvl) why.push(`목표 기록 기준 정점 주간 ${SEA.wkRec}km · 최장 ${SEA.Lmax}km — 빠른 목표일수록 훈련량↑ (준엘리트·엘리트 관행 · C / Tanda 2011 · B). 주마다 8%↓로만 늘림.`);
