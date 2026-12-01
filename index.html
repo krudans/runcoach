@@ -2957,7 +2957,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.35';
+const APPVER='22.36';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -5464,7 +5464,7 @@ function openConfirm(i){
   { const oc=i>=0&&s.dist?overCap(s.dist,s.d):null, el=$('cCapWarn')||(()=>{ const d=document.createElement('div'); d.id='cCapWarn'; d.className='note'; d.style.cssText='margin:8px 0 0;color:var(--alarm);font-weight:700;line-height:1.6'; $('cMeta').after(d); return d; })();
     el.hidden=!oc; if(oc)el.textContent=`⚠ 오늘 ${s.dist}km > 30일 최장 +10%(안전선 ${oc}km) · 부상 위험↑ — Frandsen 2025.`; }
   { const el=$('cZone')||(()=>{ const d=document.createElement('div'); d.id='cZone'; $('cMeta').after(d); return d; })(); const h=i>=0?zoneKeepHTML(s.type):''; el.hidden=!h; el.innerHTML=h; }
-  { const ce=$('cEdit'), bx=i>=0?BLOCK[i]:null, ok=bx&&!bx.rw&&PE_TYPES.some(t=>t[0]===bx.type)&&bx.d.slice(0,10)>=todayStr()&&!RUNS.some(r=>r.planId===bx.d);
+  { const ce=$('cEdit'), bx=i>=0?BLOCK[i]:null, ok=bx&&!bx.rw&&PE_TYPES.some(t=>t[0]===bx.type)&&bx.d.slice(0,10)>=todayStr()&&(!RUNS.some(r=>r.planId===bx.d)||sessShort(bx.d));
     if(ce){ ce.hidden=!ok; ce.onclick=ok?()=>openPlanEdit(bx.d):null; } }
   $('cMeta').textContent=(i<0?'기록만':`${s.d.slice(5,10).replace('-','.')} ${dowOf(s.d)} · ${s.dist>0?s.dist+'km':(()=>{ const it=planItems(s,0); return it.length?Math.round(it[it.length-1].t1/60)+'분':'시간 자유'; })()}`)+
     (s.ftgt&&s.ftgt.sec?` · 목표 ${fmtClock(s.ftgt.sec)}`:'')+(s.extra?` · +${s.extra}`:'')+(adj?` · 목표 ${adj>0?'+':''}${adj}초 조정됨`:'');
@@ -11538,6 +11538,9 @@ function unconvertFree(r){ const c=r&&r.conv; if(!c)return false; CONVK.forEach(
    거리·속도로 판정하는 쉬운 훈련(이지·LSD·리커버리)만 — 템포·인터벌은 이어서 해야 효과가 있어 나누지 않는다 */
 let CONT=null;   /* {rid, ix, left} — 이어 뛸 앞 기록 */
 const CONT_T=['easy','long','recovery'];
+/* 이 일정을 '덜 뛴' 상태인가 — 이어진 기록은 있지만 뛴 거리(이어 뛴 것 포함)가 약속 거리의 판정 기준(judgeTh().dist, 기본 90%)에 못 미친다. 이런 날은 끝난 날이 아니라 아직 고칠 수 있는 날이다 */
+function sessShort(d){ try{ const r=RUNS.find(x=>x&&x.planId===d&&!x.contOf); if(!r||r.manual||r.rw)return false; const b=BLOCK.find(x=>x.d===d), pk=+(DIST[d]||(b&&b.dist)||r.planKm)||0; if(!(pk>0))return false;
+  const km=RUNS.filter(x=>x&&x.planId===d).reduce((a,x)=>a+(+x.km||0),0); return km<pk*((r.th||judgeTh()).dist||0.9); }catch(e){ return false; } }
 function contParts(rid){ return RUNS.filter(x=>x&&x.contOf===rid); }
 function contTotal(r){ return +((((r.own?r.own.km:r.km)||0)+contParts(r.rid).reduce((a,x)=>a+(+x.km||0),0))).toFixed(3); }
 function contLeft(r){ if(!r||!r.planKm||r.contOf)return 0; return Math.max(0,+(r.planKm-contTotal(r)).toFixed(1)); }
@@ -15910,13 +15913,13 @@ function planListHTML0(src,monsIn){
         /* 놓침 = 홈·알림과 같은 기준 — 일정을 만들기 전 날은 놓침이 아니고(전엔 만든 날이 목요일이면 그 주 화요일도 '놓침'), 건너뛰기로 정한 날은 '건너뜀'으로만 센다 */
         const did=RUNS.some(r=>r.planId===sx.d), pre=!did&&ds<t&&!!planFrom()&&ds<planFrom(), miss=!did&&ds<t&&!pre&&!skippedDay(ds), word=(T.nm||'').replace(/\s*\([^)]*\)/g,'');
         /* 뛴 날 표시는 주간 막대와 같은 등급(80↑ 초록 ✓ · 50↑ 호박 · 그 아래 빨강) — 전엔 뛰기만 하면 점수와 상관없이 초록 '✓ 25점' */
-        const dsc=did?((dayScore(ds)||{}).score??null):null, st=did?`<em class="pd-st ${dsc==null||dsc>=80?'ok':dsc>=50?'mid':'miss'}">${dsc==null||dsc>=80?'✓':''}${dsc!=null?` ${dsc}점`:''}</em>`:(!did&&skippedDay(ds))?'<em class="pd-st miss">건너뜀</em>':miss?'<em class="pd-st miss">놓침</em>':pre?'<em class="pd-st">일정 전</em>':ds===t?'<em class="pd-st now">오늘</em>':'';
+        const dsc=did?((dayScore(ds)||{}).score??null):null, short=did&&sessShort(sx.d), st=did?(dsc==null&&short?`<em class="pd-st mid">덜 뜀</em>`:`<em class="pd-st ${dsc==null||dsc>=80?'ok':dsc>=50?'mid':'miss'}">${dsc==null||dsc>=80?'✓':''}${dsc!=null?` ${dsc}점`:''}</em>`):(!did&&skippedDay(ds))?'<em class="pd-st miss">건너뜀</em>':miss?'<em class="pd-st miss">놓침</em>':pre?'<em class="pd-st">일정 전</em>':ds===t?'<em class="pd-st now">오늘</em>':'';
         return `<div class="pd-row${did?' did':''}${miss?' past':''}${ds===t?' today':''}" style="--tc:${col}">${dn}
           <button type="button" class="pd-main" ${i>=0?`data-pgo="${i}"`:(()=>{ const r=RUNS.find(r=>r.planId===sx.d); return r?`data-wkrun="${ESC(r.rid)}"`:'disabled'; })()}><span class="pd-bar"><i style="height:${Math.max(18,km/max*100)}%"></i></span>
             <span class="pd-tx"><b>${ESC(String(sv.t).replace(/\s*\([^)]*\)/g,''))}${sx.edited?'<small>바꿈</small>':''}${!sx.edited&&sx.capCut?`<small title="최근 30일 최장 +10% 한도">줄임 ${fmtKm1(sx.capCut.from)}→${fmtKm1(sx.capCut.to)}km</small>`:''}${CUSTOM&&CUSTOM[sx.d]&&!did?`<small class="pd-unp" data-unpaste="${sx.d}" role="button">받아 적음 · 되돌리기</small>`:''}${ds>=t&&km&&overCap(km,sx.d)?'<small style="background:var(--bad-bg);color:var(--bad-ink)">⚠ 최장+10% 넘음</small>':''}</b><i>${boldNums(summary(sv))}</i></span></button>
           ${st}${(()=>{ /* v21.88: 오른쪽 = 한 거리 / 해야 할 거리. 주 머리 '한 것 / 계획'과 같은 순서라 세로로 더하면 머리 숫자가 된다 */
             const pk=fmtKm1(+sKm(sx)||0); if(!(+sKm(sx)>0))return '';
-            return (did||miss)?`<span class="pd-km"><b>${fmtKm1(did?freeKm:0)}</b><small>/ ${pk}km</small></span>`:`<span class="pd-km pl"><b>${pk}</b><small>km</small></span>`; })()}${!did&&ds>=t?`<button type="button" class="pd-ed" data-ped0="${sx.d}" aria-label="고치기">✎</button>`:(miss||(!did&&ds<t&&!pre&&skippedDay(ds)))?`<button type="button" class="pd-add" data-pman="${sx.d}" aria-label="기록 직접 넣기">+</button>`:''}</div>`; }).join(''); }).join('');
+            return (did||miss)?`<span class="pd-km"><b>${fmtKm1(did?freeKm:0)}</b><small>/ ${pk}km</small></span>`:`<span class="pd-km pl"><b>${pk}</b><small>km</small></span>`; })()}${(!did||short)&&ds>=t?`<button type="button" class="pd-ed" data-ped0="${sx.d}" aria-label="고치기">✎</button>`:(miss||(!did&&ds<t&&!pre&&skippedDay(ds)))?`<button type="button" class="pd-add" data-pman="${sx.d}" aria-label="기록 직접 넣기">+</button>`:''}</div>`; }).join(''); }).join('');
     const pf=planFrom(), isPre=x=>!RUNS.some(r=>r.planId===x.d)&&!!pf&&x.d.slice(0,10)<pf&&x.d.slice(0,10)<t;
     const nPlan=items.filter(x=>x.type!=='off'&&!isPre(x)).length, nDid=items.filter(x=>x.type!=='off'&&RUNS.some(r=>r.planId===x.d)).length, nMiss=items.filter(x=>x.type!=='off'&&x.d.slice(0,10)<t&&!isPre(x)&&!RUNS.some(r=>r.planId===x.d)&&!skippedDay(x.d.slice(0,10))).length;
     /* 쉬는 날도 훈련 — 할 일이 있는 쉬는 날(근력·회복)을 마감했는지 같이 센다 */
