@@ -2957,7 +2957,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.38';
+const APPVER='22.39';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -5653,12 +5653,28 @@ setInterval(()=>{ const v=$('settings');
    '170~180 권장'은 근거가 아니다(#7). Heiderscheit 2011: 평소보다 5~10% 올리면
    무릎 부담이 줄었다. 그래서 숫자는 늘 '평소' 대비로 말한다. */
 function cadUsual(){ const o=(typeof ovGet==='function')&&ovGet().cad; return o||cadAuto(); }
-/* 평균 케이던스 = 최근 달리기 10번의 평균 (3번부터). 앱 어디서나 이름은 '평균 케이던스' 하나 */
-function cadAuto(){ const c=RUNS.filter(r=>r.cadAvg&&(r.act||'run')==='run').slice(-10).map(r=>+r.cadAvg);
+/* 쉬운 달리기 본 구간의 케이던스 — 쉬운 날(이지런·리커버리런·LSD·프리런)만 본다. 빠른 훈련·TT·대회 날은 통째로 뺀다. 한 기록에서: 구간 기록이 있으면 웜업·쿨다운·걷기·추가 구간을 뺀 본 구간, 없으면 1km 칸 중 달린 칸, 그것도 없으면 그날 평균(달리는 속도일 때만).
+   달리기 = 1분 140보 이상 — 걷기에서 달리기로 넘어가는 걸음 수는 어른 135~140보, 140보로 가르면 91.1%가 맞다(PubMed 37336086, 2023). 속도로는 가르지 않는다(느린 조깅도 달리기). 시간으로 무게를 둔다. 기록은 고치지 않고 읽을 때 계산 */
+const CAD_RUN_MIN=140, CAD_SKIP_SEG=/웜업|쿨다운|마무리|준비|도입|레스트|회복 조깅|걷|쉬기/;
+function easyCadOf(r){ try{
+  if(!r||(r.act||'run')!=='run')return null;
+  const hardDay=HARD_T.includes(r.type)||r.type==='race'||!!r.race, ok=(pace,cad)=>cad>=CAD_RUN_MIN&&cad<=230&&pace>0;
+  let st=0, sec=0, m=0; const add=(km,s,cad)=>{ st+=cad*s/60; sec+=s; m+=km*1000; };
+  const G=(r.segments||[]).filter(g=>g&&g.cad&&g.sec>0&&g.km>0);
+  if(hardDay)return null;   /* 빠른 날은 통째로 뺀다 — 웜업은 몸이 덜 풀린 채, 쿨다운은 지친 채 뛰는 구간이라 '평소 쉬운 달리기'가 아니다(걷기로 안내하는 날도 있다) */
+  if(G.length){ G.forEach(g=>{ if(g.hard||g.extra||isTTseg(g.nm)||CAD_SKIP_SEG.test(g.nm||''))return; const p=g.pace||g.sec/g.km; if(ok(p,+g.cad))add(+g.km,+g.sec,+g.cad); }); }
+  else { const P=(r.splits||[]).filter(x=>x&&x.cad&&x.sec>0);
+    if(P.length)P.forEach(x=>{ const km=x.part||1, p=x.pace||x.sec/km; if(ok(p,+x.cad))add(km,+x.sec,+x.cad); });
+    else if(r.cadAvg&&r.paceAvg&&ok(r.paceAvg,+r.cadAvg)&&r.sec>0&&r.km>0)add(+r.km,+r.sec,+r.cadAvg); }
+  if(sec<120||!(st>0))return null;
+  return {spm:st/(sec/60), sec, stride:m/st};
+}catch(e){ return null; } }
+function easyCadList(){ return RUNS.map(easyCadOf).filter(Boolean).slice(-10); }
+/* 평균 케이던스 = 최근 달리기 10번의 '쉬운 속도로 달린 구간' 평균 (3번부터). 앱 어디서나 이름은 '평균 케이던스' 하나 */
+function cadAuto(){ const c=easyCadList().map(x=>x.spm);
   return c.length>=3 ? Math.round(c.reduce((a,b)=>a+b,0)/c.length) : null; }
-/* 평균 보폭 — 케이던스와 같은 규칙: 직접 넣은 값, 없으면 최근 달리기 10번(걷기 속도 제외)의 실제 보폭 평균.
-   예전엔 '이지 계획 속도 ÷ 케이던스'로 만든 숫자라 실제 기록(최근 달리기)과 달랐다. 앱 어디서나 이 값 하나 */
-function strideAuto(){ const c=RUNS.filter(r=>r.cadAvg&&r.paceAvg&&r.paceAvg<720&&(r.act||'run')==='run').slice(-10).map(r=>1000/r.paceAvg*60/r.cadAvg);
+/* 평균 보폭 — 케이던스와 같은 구간(쉬운 속도로 달린 구간)의 실제 보폭(거리 ÷ 걸음 수) 평균. 앱 어디서나 이 값 하나 */
+function strideAuto(){ const c=easyCadList().map(x=>x.stride).filter(x=>x>0.3&&x<2.5);
   return c.length>=3 ? +(c.reduce((a,b)=>a+b,0)/c.length).toFixed(2) : null; }
 function strideUsual(){ const o=(typeof ovGet==='function')&&ovGet().stride; return o?+o:strideAuto(); }
 /* 걸음 세기 — 최근 6초 흔들림의 '되풀이 주기'(자기상관)로 1분 걸음 수를 낸다. 1초마다 다시 셈.
@@ -9597,7 +9613,7 @@ function aeroWeekNote(g,mon){ const a=g&&g.kind==='aero'&&g.aero; if(!aeroX(a))r
 /* 재는 값 — 케이던스: 쉬운 날 평균 케이던스, 호흡: 기준 페이스로 뛴 쉬운 날의 힘든 정도(RPE, 뛴 뒤 기록) */
 function aeroXHist(a){ const cd=a.mode==='cad', since=Date.now()-56*864e5, by={};
   (RUNS||[]).filter(r=>isRun(r)&&['easy','recovery','long'].includes(r.type)&&Date.parse(r.date)>since).forEach(r=>{ const wk=weekMonday(ldate(r.date).slice(0,10));
-    if(cd){ if(r.cadAvg)(by[wk]=by[wk]||[]).push(r.cadAvg); }
+    if(cd){ const ec=easyCadOf(r); if(ec)(by[wk]=by[wk]||[]).push(Math.round(ec.spm)); }
     else if(r.rpe&&r.paceAvg&&a.ref&&Math.abs(r.paceAvg-a.ref)<=20)(by[wk]=by[wk]||[]).push(r.rpe); });
   return Object.keys(by).sort().map(k=>{ const v=by[k].sort((x,y)=>x-y); return {d:k,v:v[Math.floor((v.length-1)/2)],n:v.length}; }); }
 function aeroView(a){ const cd=a.mode==='cad', H=aeroXHist(a), now=H.length?H[H.length-1].v:null;
@@ -14324,8 +14340,8 @@ function logBody(){
     if(ep.length>=4&&te.length){ const [m2]=msd(ep), v=pw(te); rows.push(bulletBar('쉬운 날 속도',`${fmtPace(v)} · 평균 ${fmtPace(m2)}`,v,Math.min(...ep),Math.max(...ep),m2,'lo')); }
     const sp=RUNS.filter(r=>r.spread!=null).slice(-12).map(r=>r.spread), ts=thisWk.filter(r=>r.spread!=null);
     if(sp.length>=4&&ts.length){ const [m3]=msd(sp), v=ts[ts.length-1].spread; rows.push(bulletBar('빠른 회차 편차',`${v}초 · 평균 ${m3.toFixed(0)}초`,v,Math.min(...sp),Math.max(...sp),m3,'lo')); }
-    const cd=RUNS.filter(r=>r.cadAvg&&(r.act||'run')==='run').slice(-10).map(r=>+r.cadAvg), tc=thisWk.filter(r=>r.cadAvg);   /* 평균 = 평균 케이던스(cadAuto)와 같은 10번 */
-    if(cd.length>=4&&tc.length){ const m4=cadAuto()||msd(cd)[0], v=tc.reduce((s,r)=>s+r.cadAvg,0)/tc.length; rows.push(bulletBar(tm('cad'),`${Math.round(v)} · 평균 ${Math.round(m4)}`,v,Math.min(...cd),Math.max(...cd),m4,'hi')); }
+    const cd=easyCadList().map(x=>x.spm), tc=thisWk.map(easyCadOf).filter(Boolean);   /* 평균 = 평균 케이던스(cadAuto)와 같은 10번·같은 구간 */
+    if(cd.length>=4&&tc.length){ const m4=cadAuto()||msd(cd)[0], v=tc.reduce((s,r)=>s+r.spm,0)/tc.length; rows.push(bulletBar(tm('cad'),`${Math.round(v)} · 평균 ${Math.round(m4)}`,v,Math.min(...cd),Math.max(...cd),m4,'hi')); }
     h+=`<div class="lcard"><div class="bt">평균 대비 이번 주<span>띠 = 8주 범위 · 선 = 평균</span></div>${rows.join('')}<div class="small">→ 좋음</div></div>`;
   } else h+=`<div class="lcard"><div class="bt">평균 대비 이번 주</div>${needBar(wk.length,4,'뛴 주가')}</div>`;
   h+=`<div class="lcard note2"><b>타인 비교 없음</b> 자료가 완주자 편향 · 기준 = 내 평균</div>`;
@@ -14396,7 +14412,7 @@ function logTips(){
       <div class="why">비율 근거 없음 ${GRB('B')} → <b>직접</b> 측정 ${GRB('D')} · 박자음 안내</div>
       <button class="btn sm" data-br="1" style="margin-top:9px">${BREATH.on?'다음 쉬운 날도 실험 ✓':'다음 쉬운 날 호흡 실험'}</button></div>
     <div class="lcard"><div class="bt">시간대 — 아침 vs 저녁<span>같은 심박</span></div>${timeStatsHTML()}</div>
-    <div class="lcard"><div class="bt">평균 ${tm('cad')}<span>최근 10번 달리기</span></div>
+    <div class="lcard"><div class="bt">평균 ${tm('cad')}<span>최근 10번 · 쉬운 달리기 구간</span></div>
       ${cu?`<div class="cadbar"><i style="left:30%;width:40%"></i><b style="left:42%"></b><span style="left:42%">평균 ${cu}</span></div>
       <div class="small">'180이 정답'은 근거 없음. <b>평균보다 5~10%</b>(${Math.round(cu*1.05)}~${Math.round(cu*1.1)}) → 무릎 부담↓ ${GRB('B')}</div>
       <button class="btn sm ghost" data-cad="1" style="margin-top:8px">쉬운 날 +5%?</button>`:needBar(RUNS.filter(r=>r.cadAvg).length,3,'발걸음 기록이')}</div>`;
@@ -15315,7 +15331,7 @@ function renderGuide(){
       note('궤적 대비 0.8~1.25배 밖 → 교체')+src('함수 onPos, curPace')),
     item('cad',ic('cad'),'케이던스 (발걸음)','폰 흔들림으로 걸음 측정','분당',
       fx(`a = |가속도| · 최근 6초를 1초에 50개로 고르게<br>r(L) = a와 L만큼 밀린 a의 닮음(자기상관) · L = 0.27~1.05초<br><b>spm = 60 ÷ (r이 가장 높은 짧은 주기 L)</b> · 1초마다 · 세 번 중 가운데 값`)+
-      kv([['표시 안 함','흔들림 거의 없음 · 되풀이 주기 없음 · 70↓/230↑ · 차량 속도'],['반으로 센 값','뛰는 속도(8\'00" 안)인데 한 걸음 1.5m 넘으면 반 주기 값'],['평균','최근 10번 달리기 평균']])+src('함수 onMotion, cadence')),
+      kv([['표시 안 함','흔들림 거의 없음 · 되풀이 주기 없음 · 70↓/230↑ · 차량 속도'],['반으로 센 값','뛰는 속도(8\'00" 안)인데 한 걸음 1.5m 넘으면 반 주기 값'],['평균','최근 10번 달리기에서 쉬운 속도로 달린 구간만 — 걷기(1분 140보 미만), 웜업·쿨다운, 빠른 날(템포·인터벌·TT·대회) 제외']])+src('함수 onMotion, cadence')),
     item('hr',ic('hrmax'),'심박','워치·가슴 스트랩 수신','BPM',
       kv([['연결','블루투스 표준 심박(0x180D)'],['상한 넘음','25초 이어지면 안내'],['위험',`최대의 95%(${pct(.95)}) 이상이 120초 누적 → "멈추세요"`],['심박 표류','10분+ 등속 · 후반 심박 +6↑']])+
       fx(`권장 = 1000 ÷ (v − (심박 − 상한 + 2) ÷ b)<br>(v = m/s · b = 기울기 · ≤90초)`)+src('onTick')),
@@ -15446,8 +15462,8 @@ function renderGuide(){
     pace:{man:!!(O.E||O.T||O.I||O.race||GW_MAN.pace), mine:`이지런 ${pr(PACE.easy)} · 템포 ${fp(PACE.T)}`,
       auto:autoNote(`자동 계산 — 이지런 ${pr(SUG.E||PACE.easy)} · 템포 ${fp(SUG.T)} · 인터벌 ${fp(SUG.I)}<br>${L0.applied?`최근 ${L0.n}번 심박 기준`:`기준 기록 ${rcA&&rcA.sec?dlab(rcA.m)+' '+fmtClock(rcA.sec):'없음'}으로 계산`}`),
       form:fld('race','기준 기록',rcM&&rcM.sec?`${dlab(rcM.m)} ${fmtClock(rcM.sec)}`:'','','10km 45:46')+fld('E0','이지런 · 빠른 끝',mmss(PACE.easy[0]),'/km')+fld('E1','이지런 · 느린 끝',mmss(PACE.easy[1]),'/km')+fld('T','템포',mmss(PACE.T),'/km')+fld('I','인터벌',mmss(PACE.I),'/km')},
-    cad:{man:!!(O.cad||GW_MAN.cad), mine:cu?`평균 ${cu}`:'평균 —', auto:autoNote(ca?`평균 케이던스 ${ca} — 최근 10번 달리기 평균`:'달리기 3번부터 자동'), form:fld('cad','평균 케이던스',O.cad||ca||'','spm','175')},
-    stride:{man:!!(O.stride||GW_MAN.stride), mine:myStride?`평균 ${myStride.toFixed(2)}m`:'—', auto:autoNote(strideAuto()?`평균 보폭 ${strideAuto().toFixed(2)}m — 최근 10번 달리기 평균 (속도 ÷ 케이던스)`:'케이던스 기록 3번부터 자동'), form:fld('stride','평균 보폭',O.stride||myStride||'','m','1.00')+autoNote('표시용 · 코칭 미사용')},
+    cad:{man:!!(O.cad||GW_MAN.cad), mine:cu?`평균 ${cu}`:'평균 —', auto:autoNote(ca?`평균 케이던스 ${ca} — 최근 10번 · 쉬운 달리기 본 구간(걷기·웜업·쿨다운·빠른 날 제외)`:'달리기 3번부터 자동'), form:fld('cad','평균 케이던스',O.cad||ca||'','spm','175')},
+    stride:{man:!!(O.stride||GW_MAN.stride), mine:myStride?`평균 ${myStride.toFixed(2)}m`:'—', auto:autoNote(strideAuto()?`평균 보폭 ${strideAuto().toFixed(2)}m — 최근 10번 · 쉬운 달리기 구간 (거리 ÷ 걸음 수)`:'케이던스 기록 3번부터 자동'), form:fld('stride','평균 보폭',O.stride||myStride||'','m','1.00')+autoNote('표시용 · 코칭 미사용')},
     hr:{man:!!(O.hrmax||GW_MAN.hr), mine:`최대 ${HRMAX}`, auto:autoNote(`자동 최대 ${SUG.hrmax} · ${HRSRC[hsrc==='manual'?(PROF.hrmaxSrc==='measured'&&PROF.hrmax?'measured':(PROF.hrmaxObs&&PROF.hrmaxObs>=estHrMax(PROF.age))?'observed':'estimated'):hsrc]}`), form:fld('hrmax','최대 심박',O.hrmax||HRMAX,'bpm','185')},
     thr:{man:!!(O.T||GW_MAN.thr), mine:`템포 ${fp(PACE.T)} · ♥${TYPES.threshold.hrZone[0]}~${TYPES.threshold.hrZone[1]}`,
       auto:autoNote(`템포 = 1시간 한계 속도 + 8초 = ${fp(SUG.T)}<br>심박 = Z4 ${ZONES[3][0]}~${ZONES[3][1]} (${ZONES.kind==='hrr'?'여유 심박 80~90%':'최대 심박 88~92%'} · Daniels, B)`), form:fld('T','템포 페이스',mmss(PACE.T),'/km')},
@@ -16725,8 +16741,8 @@ function mineSheetHTML(){ const D=mineData(), r=D.r, src=HRSRC_S[D.hs]||'추정'
       <div class="mc-zl"><span>${ZONES.kind==='hrr'?`안정 ${ZONES.rhr}`:''}</span><span class="cap" style="left:${X(D.cap)}%">쉬운 날 상한 ${D.cap}</span><span>최대 ${HRMAX} <small>${src}</small></span></div></div>
     <div class="mc-grid">
       <div><i>뛰는 날</i><b>주 ${D.days.length}회</b><em>${D.days.join('·')}<br>빠른 날 주 ${D.hard}회 · 4주 ${D.hardT}회</em></div>
-      <div><i>평균 케이던스</i><b>${D.cad||'—'}<small> spm</small></b><em>${D.O.cad?'직접':'최근 10번 달리기'}</em></div>
-      <div><i>평균 보폭</i><b>${D.stride?D.stride.toFixed(2):'—'}<small> m</small></b><em>${D.O.stride?'직접':'최근 10번 달리기'}</em></div></div>
+      <div><i>평균 케이던스</i><b>${D.cad||'—'}<small> spm</small></b><em>${D.O.cad?'직접':'최근 10번 · 쉬운 달리기'}</em></div>
+      <div><i>평균 보폭</i><b>${D.stride?D.stride.toFixed(2):'—'}<small> m</small></b><em>${D.O.stride?'직접':'최근 10번 · 쉬운 달리기'}</em></div></div>
     <div class="mc-foot">자동 · ✎ 수정</div></div>`; }
 /* 훈련 기준 시트 — 두 탭: '기준표'(일정의 기준) · '최근 달리기'(훈련 원리의 8가지 — 같은 화면을 그대로 옮겨 온다, 고치면 둘 다 바뀐다) */
 var MTAB='base';
