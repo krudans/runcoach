@@ -1872,7 +1872,7 @@ body.has-ad #course.view.on{bottom:calc(100px + env(safe-area-inset-bottom))}
 .crs-rth svg{display:block;width:72px;height:72px}
 .crs-rb{flex:1;min-width:0}
 .crs-rn{font-size:16px;font-weight:800;letter-spacing:-.2px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.crs-by{color:var(--accent);font-weight:700}
+.crs-by{display:inline-block;max-width:100%;margin-top:6px;padding:2px 8px;border-radius:6px;background:var(--warn-bg);color:var(--warn-ink);font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 .crs-rm b{color:var(--ink-2);font-weight:700}
 .crs-rm{font-size:13px;color:var(--ink-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crs-rt{font-size:13px;color:var(--ink-2);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2902,7 +2902,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.29';
+const APPVER='22.30';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12535,8 +12535,8 @@ function crsCards(){
       return `<article class="crs-row" data-crs-card="${ESC(c.id)}">
         <div class="crs-rth" aria-hidden="true" data-crsid="${ESC(c.id)}">${crsSvg(c.pts,{w:72,h:72})}</div>
         <div class="crs-rb"><div class="crs-rn">${ESC(crsNmBy(c.name).nm)}</div>
-          <div class="crs-rm"><b>${c.kind==='loop'?'한 바퀴':'이어진 길'} ${crsKmTxt(c.km)}km</b> · ${crsDistTxt(c.nd)} 거리${crsNmBy(c.name).by?` · <span class="crs-by">${ESC(crsNmBy(c.name).by)}코스</span>`:''}</div>
-          ${td?`<div class="crs-rt">${fmtKm1(T)}km 뛰려면 ${td}</div>`:''}</div>
+          <div class="crs-rm"><b>${c.kind==='loop'?'한 바퀴':'이어진 길'} ${crsKmTxt(c.km)}km</b> · ${crsDistTxt(c.nd)} 거리</div>
+          ${td?`<div class="crs-rt">${fmtKm1(T)}km 뛰려면 ${td}</div>`:''}${crsNmBy(c.name).by?`<div><span class="crs-by">${ESC(crsNmBy(c.name).by)}코스</span></div>`:''}</div>
         <button type="button" class="crs-rlike${on?' on':''}" data-crs-like="${ESC(c.id)}" aria-pressed="${on}" aria-label="좋아요 ${c.likes||0}">${LIKE_SVG}<span>${(c.likes||0).toLocaleString('ko-KR')}</span></button></article>`; }).join('')}</div>`;
   return near.map(c=>{ const st=crsStart(c,pt), bg=crsBig(c,T), go=`https://map.kakao.com/link/to/${encodeURIComponent(c.name)},${st.p.lat.toFixed(6)},${st.p.lon.toFixed(6)}`, on=mine.has(c.id);
     return `<article class="crs-card${c.id===CRS.sel?' sel':''}" data-crs-card="${ESC(c.id)}">
