@@ -1916,6 +1916,8 @@ body.has-ad #course.view.on{bottom:calc(100px + env(safe-area-inset-bottom))}
 .crs-listm .crs-list{background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7);box-shadow:0 2px 10px rgba(30,20,48,.14);border-radius:14px}
 .crs-listm .crs-row{border-top-color:rgba(91,45,134,.12)}
 .crs-wrap.crs-listm .crs-row.sel{background:rgba(91,45,134,.12)}
+.crs-more{display:block;width:100%;border:0;border-top:1px solid rgba(91,45,134,.12);background:transparent;padding:13px;font:inherit;font-size:13px;font-weight:700;color:#5B2D86;cursor:pointer}
+.crs-more:active{background:rgba(91,45,134,.08)}
 .crs-listm .crs-row:active{background:rgba(91,45,134,.08)}
 .crs-listm .crs-cnt{display:inline-block;align-self:flex-start;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px;padding:3px 10px;margin:0 0 6px;color:#3B3348;box-shadow:0 1px 6px rgba(30,20,48,.12)}
 .crs-wrap.crs-listm .crs-top{left:12px;right:12px;gap:8px;top:calc(10px + env(safe-area-inset-top))}
@@ -2955,7 +2957,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.34';
+const APPVER='22.35';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12583,13 +12585,17 @@ function crsCards(){
   if(!near.length)return `<div class="crs-card one"><div class="crs-cn" style="white-space:normal">반경 ${CRS.rad}km 안에 아직 코스가 없어요</div><p class="crs-txt">${CRS.rad<10?'위의 \'반경\'을 눌러 넓혀 보세요. ':''}여기서 뛰고 결과 화면에서 코스를 추천하면, 관리자가 확인한 뒤 올라가요.</p></div>`;
   if(!near.some(c=>c.id===CRS.sel))CRS.sel=near[0].id;
   const mine=crsMine();
-  if(CRS.mode!=='map')return `<div class="crs-cnt">${CRS.pt&&CRS.pt.name?ESC(CRS.pt.name)+' · ':''}반경 ${CRS.rad}km 안 ${near.length}곳</div><div class="crs-list">${near.map(c=>{ const bg=crsBig(c,T), on=mine.has(c.id), src=crsSrcTxt(c.users);
+  /* 처음엔 8곳만 — 지점·반경·정렬이 바뀌면 다시 8곳부터. 고른 코스가 그 뒤에 있으면 거기까지는 펼친다 */
+  const lk=(pt?pt.lat+','+pt.lon:'')+'|'+CRS.rad+'|'+CRS.sort; if(CRS._lk!==lk){ CRS._lk=lk; CRS.lim=8; }
+  const si=near.findIndex(c=>c.id===CRS.sel); if(si>=(CRS.lim||8))CRS.lim=Math.ceil((si+1)/8)*8;
+  const show=near.slice(0,CRS.lim||8), rest=near.length-show.length;
+  if(CRS.mode!=='map')return `<div class="crs-cnt">${CRS.pt&&CRS.pt.name?ESC(CRS.pt.name)+' · ':''}반경 ${CRS.rad}km 안 ${near.length}곳</div><div class="crs-list">${show.map(c=>{ const bg=crsBig(c,T), on=mine.has(c.id), src=crsSrcTxt(c.users);
       const td=!bg.b?'':bg.turn!=null?`<b>${ESC(bg.b)}</b> 지점 왕복`:/길어요/.test(bg.s)?'한 바퀴가 오늘 거리보다 길어요':`<b>${ESC(bg.b)}</b> ${ESC(bg.s.replace(/\s*=\s*[\d.]+km$/,''))}`;
       return `<article class="crs-row${c.id===CRS.sel?' sel':''}" data-crs-card="${ESC(c.id)}">
         <div class="crs-rb"><div class="crs-rn">${ESC(crsNmBy(c.name).nm)}</div>
           <div class="crs-rm"><b>${c.kind==='loop'?'한 바퀴':'이어진 길'} ${crsKmTxt(c.km)}km</b> · ${crsDistTxt(c.nd)} 거리${crsNmBy(c.name).by?`<span class="crs-by">${ESC(crsNmBy(c.name).by)}코스</span>`:''}</div>
 </div>
-        <button type="button" class="crs-rlike${on?' on':''}" data-crs-like="${ESC(c.id)}" aria-pressed="${on}" aria-label="좋아요 ${c.likes||0}">${LIKE_SVG}<span>${(c.likes||0).toLocaleString('ko-KR')}</span></button></article>`; }).join('')}</div>`;
+        <button type="button" class="crs-rlike${on?' on':''}" data-crs-like="${ESC(c.id)}" aria-pressed="${on}" aria-label="좋아요 ${c.likes||0}">${LIKE_SVG}<span>${(c.likes||0).toLocaleString('ko-KR')}</span></button></article>`; }).join('')}${rest>0?`<button type="button" class="crs-more" data-crs-more="1">${Math.min(8,rest)}곳 더 보기</button>`:''}</div>`;
   return near.map(c=>{ const st=crsStart(c,pt), bg=crsBig(c,T), go=`https://map.kakao.com/link/to/${encodeURIComponent(crsNmBy(c.name).nm)},${st.p.lat.toFixed(6)},${st.p.lon.toFixed(6)}`, on=mine.has(c.id);
     const nb=crsNmBy(c.name);
     return `<article class="crs-card${c.id===CRS.sel?' sel':''}" data-crs-card="${ESC(c.id)}">
@@ -12626,7 +12632,8 @@ function crsPaint(){ if(!$('crsMap'))return;
   if(lm)crsMinis();
   if(!lm){ const el=document.querySelector('#crsRail .crs-card.sel'); if(el)try{ el.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} }
   crsDraw(); }
-function crsSelect(id,scroll){ CRS.sel=id; document.querySelectorAll('#crsRail [data-crs-card]').forEach(x=>x.classList.toggle('sel',x.dataset.crsCard===id));
+function crsSelect(id,scroll){ CRS.sel=id; if(CRS.mode!=='map'&&!document.querySelector(`#crsRail [data-crs-card="${CSS.escape(id)}"]`)){ const r=$('crsRail'); if(r)r.innerHTML=crsCards(); scroll=true; }
+  document.querySelectorAll('#crsRail [data-crs-card]').forEach(x=>x.classList.toggle('sel',x.dataset.crsCard===id));
   if(scroll){ const el=document.querySelector(`#crsRail [data-crs-card="${CSS.escape(id)}"]`); if(el)el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}); }
   crsDraw(); }
 /* 지도 — 카카오(인터넷·우리 주소에서만), 안 되면 선 그림 */
@@ -12711,6 +12718,7 @@ document.addEventListener('click',async e=>{
   const h=e.target.closest('[data-crs-hit]'); if(h){ const x=(CRS.hits||[])[+h.dataset.crsHit]; if(x)crsSetPt({lat:x.lat,lon:x.lon,name:x.name}); return; }
   const lk=e.target.closest('[data-crs-like]'); if(lk){ crsLike(lk.dataset.crsLike); return; }
   if(e.target.closest('#crsSortChip')){ CRS.sort=CRS.sort==='near'?'like':'near'; CRS.sel=null; const m=$('crsMap'); if(m)m._fit=null; crsPaint(); try{ $('crsRail').scrollTo(0,0); }catch(x){} toast(CRS.sort==='near'?'가까운 순으로 보여요':'추천 많은 순으로 보여요'); return; }
+  if(e.target.closest('[data-crs-more]')){ CRS.lim=(CRS.lim||8)+8; const r=$('crsRail'), y=r.scrollTop; r.innerHTML=crsCards(); r.scrollTop=y; return; }
   if(e.target.closest('#crsModeChip')){ CRS.mode=CRS.mode==='map'?'list':'map'; const m=$('crsMap'); if(m)m._fit=null; crsPaint(); return; }
   const cd=e.target.closest('[data-crs-card]'); if(cd&&!e.target.closest('a,button')){ crsSelect(cd.dataset.crsCard,CRS.mode==='map'); return; }
 });
