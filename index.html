@@ -1904,6 +1904,13 @@ body.has-ad #course.view.on{bottom:calc(100px + env(safe-area-inset-bottom))}
 #crsBody .crs-chip{flex:none;font-size:12px;padding:6px 11px;color:#3B3348}
 #crsBody .crs-chip.on{background:#5B2D86;border-color:#5B2D86;color:#fff}
 #crsBody #crsModeChip{margin-left:auto}
+
+/* 코스추천 탭 — 지도가 늘 밝으므로 이 탭은 블랙 화면에서도 화이트 색으로 */
+#crsBody,body:has(#course.view.on) .nav{color-scheme:light;
+  --bg:#F4EFF8; --panel:#FFFFFF; --panel-2:#EEE6F4; --line:#E5DCEE; --ink:#2A1638; --ink-2:#5E4A6E; --ink-3:#72637F;
+  --accent:#5B2D86; --on:#FFFFFF; --accent-bg:#5B2D86; --inv:#2A1638; --nav-bg:rgba(255,255,255,.93); --accent-soft:#F1ECF7;
+  --warn-ink:#8A5A00; --warn-bg:#FFF1DA; --ok-ink:#0E7A5A; --ok-bg:#E4F3EC; --bad-ink:#A3302A; --bad-bg:#FBE3E1}
+#crsBody{color:var(--ink)}
 /* 목록 화면(C안): 위에 지도, 아래 목록 */
 .crs-listm{--crsMapH:clamp(240px,36vh,320px)}
 .crs-listm .crs-map{bottom:auto;height:var(--crsMapH)}
@@ -2944,7 +2951,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.32';
+const APPVER='22.33';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
