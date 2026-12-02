@@ -2498,7 +2498,7 @@ body.has-ad #course.view.on{bottom:calc(100px + env(safe-area-inset-bottom))}
 .tr-chip{display:inline-flex;align-items:center;gap:5px;background:var(--ok);color:#fff;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px}
 .tr-type{font-size:13px;font-weight:700;color:var(--tct,var(--tc))}
 .tr-main{display:flex;align-items:center;justify-content:space-between;margin:6px 0}
-.tr-main b{font-size:58px;font-weight:700;line-height:1;letter-spacing:-1px}.tr-main span{font-size:16px;font-weight:700;color:var(--ink-3);margin-left:4px}
+.tr-main b{font-size:58px;font-weight:700;line-height:1;letter-spacing:-1px}.tr-main span{font-size:16px;font-weight:700;color:var(--ink-3);margin-left:4px;word-break:keep-all}
 .tr-map{flex:none;width:96px;height:96px;border-radius:14px;background:var(--panel-2);overflow:hidden}.tr-map svg{width:96px;height:96px;display:block}
 .tr-vb{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--ok-bg);color:var(--ok-ink)}.tr-vb.mid{background:var(--warn-bg);color:var(--warn-ink)}.tr-vb.bad{background:var(--bad-bg);color:var(--bad-ink)}
 .tr-stats{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 10px;color:var(--ink-3);font-size:12px}
@@ -3048,7 +3048,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.53';
+const APPVER='22.54';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -11737,7 +11737,12 @@ function contCan(r,sess){ return !!(r&&sess&&r.planId===sess.d&&ldate(r.date).sl
 /* 이어서 뛸 일정 — 원래 일정에서 이미 뛴 거리 뒤의 구간을 그대로 이어 붙인다(쿨다운·LSD 후반 목표 속도 등).
    전엔 남은 거리를 이지런 한 구간으로만 만들어 쿨다운이 사라졌다(2026-11-16 실제 기기).
    멈춘 지 20분 넘었으면 웜업을 다시 넣는다 — 웜업 효과(근육 온도)는 쉬고 15~20분이면 대부분 사라진다(Bishop 2003, Sports Med). 웜업 거리는 남은 본 구간에서 뺀다(총 거리 그대로) */
-function contSess(b){ const ms=mainSeg(b)||{}, left=CONT.left, r=RUNS.find(x=>x.rid===CONT.rid);
+function contSess(b0){ const left=CONT.left, r=RUNS.find(x=>x.rid===CONT.rid);
+  /* 12-02 실제 기록: 아침 '리커버리런 8km'를 1.26km 뛴 뒤 그날 일정을 '프리런 22km · 목표 2:00:00'으로 고쳤는데, 이어서 뛰기가 남은 거리(6.7km)는 리커버리 약속에서,
+     종류·목표는 새 일정에서 가져와 6.7km를 22km 대회 페이스로 안내하고(출발 음성 '22킬로미터입니다'), 조각은 상한 없는 프리런으로 저장돼 리커버리 판정에서 빠졌다 */
+  let b=b0; if(r&&r.type&&b0&&b0.type!==r.type){ b=(b0.orig&&b0.orig.type===r.type)?Object.assign({},b0.orig,{d:b0.d,wk:b0.wk}):Object.assign(peBuild(String(b0.d).slice(0,10),b0.wk,r.type,+r.planKm||+b0.dist||left,4,1,null),{d:b0.d}); }
+  b=Object.assign({},b); delete b.ftgt; if(b.race&&b.race.self)delete b.race;
+  const ms=mainSeg(b)||{};
   const tot=(+b.dist||0)||(r&&r.planKm)||left, done=Math.max(0,tot-left), G=(b.segs||[]).filter(g=>g&&isFinite(g.to));
   let segs=[]; let prev=0;
   G.forEach(g=>{ const a=prev, z=+g.to; prev=z; if(z<=done+0.05)return; const len=z-Math.max(a,done); if(len<0.05)return;
@@ -11760,13 +11765,19 @@ function contMerge(rid){ const r=RUNS.find(x=>x.rid===rid); if(!r)return;
   r.cont={rids:P.map(x=>x.rid),km:+(km-o.km).toFixed(3),sec:sec-o.sec};
   if(r.planKm)r.distRatio=+(km/r.planKm).toFixed(3);
   /* 속도 — 같은 상한으로 잰 조각만(프리런을 붙였으면 상한이 없어 빼고 센다). 심박 — 심박이 잡힌 조각만 */
-  if(o.ceilRatio!=null){ const C=P.filter(x=>x.ceiling&&x.ceilRatio!=null), w=o.sec+C.reduce((a,x)=>a+(+x.sec||0),0); r.ceilRatio=+((o.ceilRatio*o.sec+C.reduce((a,x)=>a+x.ceilRatio*(+x.sec||0),0))/Math.max(1,w)).toFixed(3); }
+  if(o.ceilRatio!=null){ const cl=+r.ceiling||0;
+    const pr=x=>{ if(x.ceiling&&x.ceilRatio!=null&&(!cl||+x.ceiling===cl))return {r:+x.ceilRatio,w:+x.sec||0};
+      const S2=(x.splits||[]).filter(g=>g&&isFinite(g.pace)&&isFinite(g.time)&&g.time>0); if(!cl||!S2.length)return null;   /* 1km 구간 평균이 상한-5초보다 빠른 구간의 시간 — 달리는 중 판정과 같은 선 */
+      const T=S2.reduce((a,g)=>a+g.time,0); return {r:S2.filter(g=>g.pace<cl-5).reduce((a,g)=>a+g.time,0)/Math.max(1,T),w:+x.sec||T}; };
+    const C=P.map(pr).filter(Boolean), w=o.sec+C.reduce((a,c)=>a+c.w,0); r.ceilRatio=+((o.ceilRatio*o.sec+C.reduce((a,c)=>a+c.r*c.w,0))/Math.max(1,w)).toFixed(3); }
   /* 심박 — 걸음을 읽은 시간을 앞 기록·조각 모두 합쳐 절반이 넘으면 합친 기록도 심박으로 판정하지 않는다. 걸음을 읽은 조각은 상한 비율에서 뺀다 */
   { const lk=x=>x.hrLockSec!=null?+x.hrLockSec:(x.hrSuspect?+x.sec||0:0); const L=lk(o)+P.reduce((a,x)=>a+lk(x),0); r.hrSuspect=L>=sec*0.5; }
   if(o.hrOverRatio!=null){ const H2=P.filter(x=>x.hrAvg&&x.hrOverRatio!=null&&!x.hrSuspect), w=o.sec+H2.reduce((a,x)=>a+(+x.sec||0),0); r.hrOverRatio=+((o.hrOverRatio*o.sec+H2.reduce((a,x)=>a+x.hrOverRatio*(+x.sec||0),0))/Math.max(1,w)).toFixed(3); }
 }
 /* ───────── 오늘 결과 — 뛰고 나면 '다시 시작' 대신 오늘 한 것을 먼저 보여준다 ───────── */
 function todayRuns(){ const t=todayStr(); return RUNS.filter(r=>isRun(r)&&ldate(r.date).slice(0,10)===t).sort((a,b)=>a.date<b.date?1:-1); }
+function contAvg(r,f){ const L=[{v:f(r),w:r.own?+r.own.sec:+r.sec}].concat(r.own?contParts(r.rid).map(x=>({v:f(x),w:+x.sec||0})):[]).filter(x=>x.v&&x.w>0);
+  const W=L.reduce((a,x)=>a+x.w,0); return W?Math.round(L.reduce((a,x)=>a+x.v*x.w,0)/W):null; }
 function todayResultCard(r,sess){
   const T=TYPES[r.type]||{}, col=T.col||'#5B2D86', linked=!!(sess&&r.planId===sess.d);
   const b0=linked?sess:BLOCK.find(x=>x.d===r.planId);
@@ -11778,7 +11789,7 @@ function todayResultCard(r,sess){
   return `<section class="tres" style="--tc:${col}" aria-label="오늘 결과">
     <div class="tr-top"><span class="tr-chip">${ic('check',14)}</span><span class="tr-type">${r.race?'대회':(T.nm||'달리기').replace(/\s*\([^)]*\)/g,'')}</span></div>
     <div class="tr-main"><div><b class="num">${(r.own?contTotal(r):+r.km).toFixed(2)}</b><span>km${r.cont?` · ${r.cont.rids.length+1}번에 나눠`:''}</span></div>${map?`<div class="tr-map" data-maprid="${ESC(r.rid||'')}">${map}</div>`:''}</div>
-    <div class="tr-stats"><span>${ic('clock')}<b class="num">${fmtClock(r.own?r.own.sec+r.cont.sec:r.sec)}</b></span><span>${ic('pace')}<b class="num">${fmtPace(r.own?Math.round((r.own.sec+r.cont.sec)/Math.max(0.01,contTotal(r))):r.paceAvg)}</b>/km</span>${hrAvgOf(r)?`<span>${ic('heart')}<b class="num">${hrAvgOf(r)}</b> <small>${zLab(hrAvgOf(r))}</small></span>`:''}${r.cadAvg?`<span>👣<b class="num">${r.cadAvg}</b></span>`:''}${vd?`<span class="tr-vb ${tone}">${({partial:'판정 없음',short0:'판정 없음'})[pr.kind]||vd[0]}</span>`:''}</div>
+    <div class="tr-stats"><span>${ic('clock')}<b class="num">${fmtClock(r.own?r.own.sec+r.cont.sec:r.sec)}</b></span><span>${ic('pace')}<b class="num">${fmtPace(r.own?Math.round((r.own.sec+r.cont.sec)/Math.max(0.01,contTotal(r))):r.paceAvg)}</b>/km</span>${(()=>{ const h=r.own?contAvg(r,x=>hrAvgOf(x)):hrAvgOf(r); return h?`<span>${ic('heart')}<b class="num">${h}</b> <small>${zLab(h)}</small></span>`:''; })()}${(()=>{ const c=r.own?contAvg(r,x=>+x.cadAvg||0):r.cadAvg; return c?`<span>👣<b class="num">${c}</b></span>`:''; })()}${vd?`<span class="tr-vb ${tone}">${({partial:'판정 없음',short0:'판정 없음'})[pr.kind]||vd[0]}</span>`:''}</div>
     ${hidNote(r)}${apNote(r)}
     
     ${contCan(r,sess)?`<button type="button" class="btn" data-tcont="${r.rid}" style="margin:10px 0 0">이어서 뛰기 · 남은 ${fmtKm1(contLeft(r))}km</button>
@@ -12600,7 +12611,7 @@ const CR={
       const P=CR.pieces(tr), best=P.reduce((a,p)=>Math.max(a,CR.len(p)),0), need=400+CR.PATH_MIN;
       if(best<100)return '경로가 거의 없는 기록이에요 — GPS 없이 남겼거나 가져온 기록은 추천할 수 없어요.';
       if(best<need)return `쉬지 않고 이어 달린 길이 ${(best/1000).toFixed(2)}km예요. 출발·도착 쪽 200m씩은 잘라내서(사는 곳이 드러나지 않게) ${(need/1000).toFixed(1)}km 넘게 이어 달려야 코스로 추천할 수 있어요.${P.length>1?' GPS가 끊기거나 멈춘 뒤 60m 넘게 떨어진 곳에서 다시 시작하면 길이 나뉘어요.':''}`;
-      return '같은 곳을 여러 번 오가거나 바퀴 길이가 고르지 않아 코스 선을 하나로 만들지 못했어요.'; }catch(e){ return ''; } },
+      return '코스 선을 찾지 못했어요 — 같은 바퀴를 2번 넘게 돌았거나, 겹치지 않고 이어 달린 길이 0.9km 넘는 기록만 코스가 돼요.'; }catch(e){ return ''; } },
   hv(a,b){ const R=6371000,k=Math.PI/180,dA=(b.lat-a.lat)*k,dO=(b.lon-a.lon)*k,s=Math.sin(dA/2)**2+Math.cos(a.lat*k)*Math.cos(b.lat*k)*Math.sin(dO/2)**2; return 2*R*Math.asin(Math.min(1,Math.sqrt(s))); },
   cum(tr){ const c=[0]; for(let i=1;i<tr.length;i++)c.push(c[i-1]+CR.hv(tr[i-1],tr[i])); return c; },
   len(tr){ const c=CR.cum(tr); return c[c.length-1]||0; },
@@ -12693,7 +12704,8 @@ const CR={
   usersLab(n){ return n>=50?'50명 이상':n>=10?'10명 이상':n>=3?'3~9명':'3명 미만'; },
   /* 이미 승인한 코스와 같은지 */
   sameAs(c,L){ return (L||[]).find(x=>{ const P=CR.dec(x.pts); if(P.length<2||x.kind!==c.kind)return false; const A=CR.resample(c.pts,20), B=CR.resample(P,20);
-      return c.kind==='loop'?(CR.near(A,B,40)>=0.7&&CR.near(B,A,40)>=0.7):CR.nearMask(A,B,40).filter(Boolean).length*20>=500; })||null; },
+      if(c.kind==='loop')return CR.near(A,B,40)>=0.7&&CR.near(B,A,40)>=0.7;
+      const la=CR.len(A), lb=CR.len(B); return Math.abs(la-lb)<=Math.max(la,lb)*0.15&&CR.near(A,B,80)>=0.8&&CR.near(B,A,80)>=0.8; })||null; },
   /* 코스 이름 자동 — 카카오 지도(주소·장소 검색)로 '구 + 근처 공원·하천 + 한 바퀴/길'. 찾는 게 없으면 '구 동'으로.
      예: 부평구 부평공원 한 바퀴 · 부평구~계양구 굴포천 길 · 부평구 부평1동 한 바퀴. k = 불러온 kakao(없으면 '') */
   autoName(k,pts,kind){ return new Promise(res=>{ try{
@@ -17375,7 +17387,7 @@ function snapInline(src,dst){
   for(let i=0;i<sc.length&&i<dc.length;i++)snapInline(sc[i],dc[i]);
 }
 /* 내용을 담은 버튼(일정 한 줄·오늘 그림·결정 기록 줄)은 지우지 않고 div로 바꿔 둔다 — 버튼을 통째로 지우던 탓에 주차 이미지에 훈련이 하나도 안 찍혔다 */
-var SNAP_M={l:46,r:46,head:68,foot:30,band:54};   /* band = 머리 띠 높이, head = 띠 + 내용 위 여백 */
+var SNAP_M={l:46,r:46,head:110,foot:30,band:96};   /* v22.54 라안 — 큰 레벨 동전이 들어가는 높은 머리 띠 */   /* band = 머리 띠 높이, head = 띠 + 내용 위 여백 */
 const SLOGAN='내 기록 × 검증된 훈련 이론 → 실시간 코칭 프로그램';   /* 슬로건 — 시작 화면·저장 이미지 바닥줄·공유 설명이 같은 말 */
 const HADA_C='#5B2D86', HADA_L='#C9B3EA', BAND_C='#2A1638';   /* 띠 위 '하다'·보조 글자 = 밝은 보라 */   /* 앱 머리 '하다'(.hada = --plum, 굵기 500)와 같게 */   /* 쪽 여백 — 내용 폭 고르기와 그리기가 같은 값을 쓴다. 왼쪽=오른쪽(쪽 번호 탭 폭만큼) → 내용·글·칸은 가운데, 탭만 오른쪽 끝(책 라벨) */
 function snapCH(w){ return Math.round((w+SNAP_M.l+SNAP_M.r)*16/9)-SNAP_M.head-SNAP_M.foot; }
@@ -17573,16 +17585,24 @@ async function snapCard(el,name,title){
     cv.width=PW*k; cv.height=PHi*k; const x=cv.getContext('2d'); x.scale(k,k);
     x.fillStyle=bg; x.fillRect(0,0,PW,PHi);
     /* 머리 띠 — 모든 쪽 같게: 진보라 띠 + 앱 아이콘 칸 + 큰 '가지런하다' + 버전 · 오른쪽 화면 이름·날짜 (B안) */
+    /* 머리 띠 — 라안(2026-12-02 사용자 선택): 왼쪽 큰 레벨 동전 + 레벨 이름(한글·영문) + 이 레벨 안 진행 막대 + 'km / 다음 레벨 km · ○까지 ○km', 오른쪽 로고·버전·제목·날짜.
+       전엔 동전 그림만 있고 레벨 이름·마일리지가 없었다(11-22 '저장 이미지 오른쪽 위 마일리지' 결정을 빠뜨림). 마일리지 = 가지런으로 기록한 거리만(mileage().total, 머리 숫자판과 같은 버림 값) */
     const BH=SNAP_M.band; x.fillStyle=BAND_C; x.fillRect(0,0,PW,BH);
-    if(medal){ const bs=38; x.drawImage(medal,ML-1,(BH-bs)/2,bs,bs); }
-    else { const bs=36, bx=ML, by=(BH-bs)/2, r=10; x.fillStyle='#4A2470'; x.beginPath(); x.moveTo(bx+r,by); x.arcTo(bx+bs,by,bx+bs,by+bs,r); x.arcTo(bx+bs,by+bs,bx,by+bs,r); x.arcTo(bx,by+bs,bx,by,r); x.arcTo(bx,by,bx+bs,by,r); x.closePath(); x.fill();
-      x.strokeStyle='rgba(255,255,255,.18)'; x.lineWidth=1.5; x.stroke(); try{ drawBrand(x,bx+4,by+3,28,'#F4F0EA','#4A2470'); }catch(e){} }
+    const bs=64, bx=ML-6, by=(BH-bs)/2;
+    if(medal){ x.drawImage(medal,bx,by,bs,bs); }
+    else { const r=16; x.fillStyle='#4A2470'; x.beginPath(); x.moveTo(bx+r,by); x.arcTo(bx+bs,by,bx+bs,by+bs,r); x.arcTo(bx+bs,by+bs,bx,by+bs,r); x.arcTo(bx,by+bs,bx,by,r); x.arcTo(bx,by,bx+bs,by,r); x.closePath(); x.fill();
+      try{ drawBrand(x,bx+8,by+6,48,'#F4F0EA','#4A2470'); }catch(e){} }
     x.textBaseline='alphabetic'; x.textAlign='left';
-    { const nx=ML+48; x.font='900 21px '+FK; x.fillStyle='#FDFBF6'; x.fillText('가지런',nx,BH/2+3); const w1=x.measureText('가지런').width;
-      x.fillStyle=HADA_L; x.font='500 21px '+FK; x.fillText('하다',nx+w1+1,BH/2+3);
-      x.fillStyle='#A99BB8'; x.font='700 9.5px '+FO; x.fillText('v'+APPVER,nx+1,BH/2+16); }
-    x.textAlign='right'; x.fillStyle='#FDFBF6'; x.font='800 13px '+FK; x.fillText(title||'',PW-MR,BH/2-1);
-    x.fillStyle=HADA_L; x.font='700 10px '+FO; x.fillText(stamp,PW-MR,BH/2+13);
+    try{ const km=kmF(mileage().total), li=lvIx(km), L=LV[li], N=LV[li+1], tx=bx+bs+12, tc=LV_TC[L.m]||'#E7A774';
+      x.fillStyle=tc; x.font='900 20px '+FK; x.fillText(L.ko,tx,by+20);
+      x.globalAlpha=.8; x.font='500 10px '+FO; x.fillText(L.en,tx,by+34); x.globalAlpha=1;
+      const bw=130, bh=6, yb=by+41, pr=N?Math.max(0,Math.min(1,(km-L.km)/(N.km-L.km))):1, rr=(X,Y,w,h)=>{ const q=h/2; x.beginPath(); x.moveTo(X+q,Y); x.arcTo(X+w,Y,X+w,Y+h,q); x.arcTo(X+w,Y+h,X,Y+h,q); x.arcTo(X,Y+h,X,Y,q); x.arcTo(X,Y,X+w,Y,q); x.closePath(); x.fill(); };
+      x.fillStyle='#3B2A4A'; rr(tx,yb,bw,bh); if(pr>0){ x.save(); x.beginPath(); x.rect(tx,yb,bw*pr,bh); x.clip(); x.fillStyle=tc; rr(tx,yb,bw,bh); x.restore(); }
+      x.fillStyle=HADA_L; x.font='500 10px '+FK; x.fillText(N?`${kmc(km)} / ${kmc(N.km)} km · ${N.ko}까지 ${kmc(N.km-km)}km`:`${kmc(km)} km`,tx,yb+bh+13); }catch(e){}
+    { x.textAlign='right'; const rx=PW-MR, y1=by+22; x.font='500 16px '+FK; x.fillStyle=HADA_L; x.fillText('하다',rx,y1); const w2=x.measureText('하다').width;
+      x.font='900 16px '+FK; x.fillStyle='#FDFBF6'; x.fillText('가지런',rx-w2-1,y1);
+      x.fillStyle='#A99BB8'; x.font='700 9.5px '+FO; x.fillText('v'+APPVER,rx,y1+14);
+      x.fillStyle='#FDFBF6'; x.font='700 10px '+FK; x.fillText(`${title||''}${title?' · ':''}${stamp.slice(5)}`,rx,y1+30); }
     /* 내용 — 폭을 골라 쪽에 꽉 차게 맞췄다. 조금 남으면 위아래 가운데 */
     const top=HEAD;   /* 위에서부터 — 가운데 정렬은 쪽 위쪽이 텅 비어 깨진 그림처럼 보였다 */
     x.save(); x.beginPath(); x.rect(ML,top,W,hh); x.clip(); x.drawImage(img,0,sy,W,hh,ML,top,W,hh); x.restore();
