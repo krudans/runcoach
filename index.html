@@ -653,6 +653,22 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:var(--ink);bac
 .psseg .n{font-family:var(--num);font-size:11px;color:var(--ink-3)}
 .psseg .t{font-family:var(--num);font-weight:700;font-size:12px}
 .psseg.hard .t{color:var(--fast)}
+/* ───── 플랜 탭 3개: 이번 주 · 전체 일정 · 목표 (v22.50, 사용자 선택 C안) ───── */
+.ptabs.p3{gap:0;padding:4px;margin:10px 0;background:var(--panel-2);border-radius:14px}
+.ptabs.p3 button{border:0;background:none;padding:10px 4px;border-radius:10px;font-size:13px;font-weight:400;color:var(--ink-3)}
+.ptabs.p3 button.on{background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 0 0 1px var(--line)}
+.ptabs.p3 button i{font-style:normal;color:var(--bad-ink);font-weight:700;margin-left:3px}
+.ptabs.p3 button:disabled{opacity:.4}
+#plWkCap{display:none;font-size:11px;color:var(--ink-3);margin:8px 6px 0}
+.pt-week #plGoalSec,.pt-all #plGoalSec,.pt-goal #plSchedSec{display:none}
+.pt-week #planTools,.pt-week #planGrid,.pt-week #planFoot,.pt-week #plBtmRow,.pt-week #plUndo{display:none!important}
+.pt-week #dayList{display:block!important}
+.pt-week #dayList>*:not(.pw.cur){display:none}
+.pt-week #plSchedSec{background:none;border:0;padding:0;margin-top:0}.pt-week #plSchedSec>.sec-hd{display:none}
+.pt-week .pw.cur .pd-rest i,.pt-week .pw.cur .pd-tx i,.pt-week .pw.cur .pw-tools,.pt-week .pw.cur .pw-note,.pt-week .pw.cur .pd-ed,.pt-week .pw.cur .pd-add,.pt-week .pw.cur .pw-cv{display:none}
+.pt-week .pw.cur.fold .pw-rows{display:block}
+.pt-week #plWkCap{display:block}
+.pt-all #plRemake{display:none}.pt-goal #plPaste,.pt-goal #plUndo{display:none!important}
 /* ───── 플랜 탭 안의 작은 탭 ───── */
 .ptabs{display:flex;gap:6px;padding:12px 0 4px}
 .ptabs button{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--line);
@@ -1603,12 +1619,12 @@ html[data-theme="dark"] [stroke="#5B6A64" i]:not(.tc>svg *):not(.st-mv>svg *):no
   <div style="padding:0 16px">
     <div class="ptabs" id="planTabs" hidden></div>
     <div id="planSched">
-      <section class="sec" style="--sc:#5B2D86"><div class="sec-hd"><b>목표</b><button type="button" class="btn sm ghost" id="plGoalEdit" style="margin:0 0 0 auto;padding:6px 12px;width:auto;flex:none">목표 고치기</button></div><div id="planHead"></div><div id="plGoalList"></div></section>
-      <section class="sec" style="--sc:#1E9B5C"><div class="sec-hd"><b>일정</b></div><div id="planTools"></div>
+      <section class="sec" id="plGoalSec" style="--sc:#5B2D86"><div class="sec-hd"><b>목표</b><button type="button" class="btn sm ghost" id="plGoalEdit" style="margin:0 0 0 auto;padding:6px 12px;width:auto;flex:none">목표 고치기</button></div><div id="planHead"></div><div id="plGoalList"></div></section>
+      <section class="sec" id="plSchedSec" style="--sc:#1E9B5C"><div class="sec-hd"><b>일정</b></div><div id="planTools"></div>
       <div id="planGrid" hidden></div>
       <div id="dayList"></div>
-      <div id="planFoot"></div></section>
-      <div class="row" style="margin:14px 0 4px">
+      <div id="planFoot"></div><p id="plWkCap"></p></section>
+      <div class="row" id="plBtmRow" style="margin:14px 0 4px">
         <button class="btn sm ghost" id="plRemake" style="margin:0">목표 · 일정 재설정</button>
         <button class="btn sm ghost" id="plPaste" style="margin:0">훈련 받아적기</button>
       </div>
@@ -2709,6 +2725,15 @@ body.has-dock .view.on{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
 .lv-note{font-size:12px;color:var(--ink-2);line-height:1.6;margin:10px 4px}.lv-note b{color:var(--ink)}
 .lv-grid{background:var(--panel);border-radius:22px;padding:12px 10px}.lv-g1{display:flex;align-items:center;gap:12px;padding:0 12px 8px;border-bottom:1px solid var(--line);margin-bottom:6px}.lv-g1 i{font-style:normal;font-size:12px;color:var(--ink-3)}
 .lv-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.lv-c{background:none;border:0;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink-2);font-family:Outfit,sans-serif;font-weight:700;font-size:12px}
+.lv-gt{display:flex;align-items:baseline;gap:8px;margin:14px 6px 6px;font-size:13px;font-weight:700;color:var(--accent)}.lv-grid>.lv-gt:first-child{margin-top:2px}.lv-gt{white-space:nowrap}.lv-gt i{font-style:normal;font-weight:400;font-size:11px;color:var(--ink-3);white-space:normal;min-width:0}
+.lv-c2.now .lv3d{box-shadow:none}
+.lv-c2{background:var(--panel-2);border-radius:14px;padding:10px 2px 9px;gap:2px;min-width:0}
+.lv-c2 b{font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);margin-top:4px;white-space:nowrap}
+.lv-c2 u{text-decoration:none;font-family:inherit;font-size:9px;font-weight:400;letter-spacing:.5px;color:var(--ink-3);white-space:nowrap}
+.lv-c2 s{text-decoration:none;font-family:Outfit,sans-serif;font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap}
+.lv-c2.dim b,.lv-c2.dim s{color:var(--ink-3)}
+.lv-c2.now{background:color-mix(in srgb,var(--accent) 16%,var(--panel-2));box-shadow:0 0 0 2px var(--accent) inset}
+.lv-crys3{border-top:0;margin-top:0;padding-top:6px}.lv-crys3 u{text-decoration:none;font-size:9px;letter-spacing:.5px;color:var(--ink-3)}
 .lv-c.now .lv3d{border-radius:50%;box-shadow:0 0 0 3px var(--accent)}.lv-c.now span{color:var(--ink)}
 .lv-crys{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:none;border:0;border-top:1px solid var(--line);margin-top:6px;padding:12px 0 4px;color:var(--ink-2);font-size:14px}.lv-crys b{font-weight:900}.lv-crys em{font-style:normal;font-size:12px;font-weight:700;color:var(--accent)}.lv-crys.now b{color:var(--ink)}
 .lv-crys2{display:flex;flex-direction:column;align-items:center;gap:4px;border-top:1px solid var(--line);margin-top:6px;padding:16px 0 6px;color:var(--ink-2);font-size:14px;text-align:center}
@@ -2990,7 +3015,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.49';
+const APPVER='22.50';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -5254,7 +5279,7 @@ function renderPlan(){
   paintGoalList();
   const host=$('dayList');
   /* 일정이 없으면 예시 일정을 주별 목록에 그리지 않는다 — 전엔 계획 없는 사람(그냥 뛰기·설정 도중)에게 지난 10월부터의 예시 주가 '뛴 날 0/7 · 놓침 7'로 보였다(모의 2026-11-19) */
-  if(!hasPlan()){ host.innerHTML=`<div class="card tight" style="margin:10px 0"><div class="meta" style="line-height:1.7">아직 일정이 없어요 · 위 <b>일정 생성</b>에서 목표에 맞춰 만들어요<br>그냥 뛴 기록은 러닝 일지에 쌓여요</div></div>`; $('plSub').textContent='일정 없음'; $('plTot').textContent=''; }
+  if(!hasPlan()){ host.innerHTML=`<div class="card tight" style="margin:10px 0"><div class="meta" style="line-height:1.7">아직 일정이 없어요 · 위 <b>일정 생성</b>에서 목표에 맞춰 만들어요<br>그냥 뛴 기록은 러닝 일지에 쌓여요</div></div>`; $('plSub').textContent='일정 없음'; try{ planTabPaint(); }catch(e){} $('plTot').textContent=''; }
   else { host.innerHTML=planListHTML(); try{ host.insertAdjacentHTML('beforeend',futureListHTML()); }catch(e){} try{ paintPlanView(); }catch(e){} }
   if(!renderPlan._did){ renderPlan._did=1; setTimeout(()=>{ const c=host.querySelector('.pw.cur'); if(c)c.scrollIntoView({block:'start'}); },60); }
   // 페이스 존
@@ -5280,7 +5305,7 @@ function renderPlan(){
 }
 /* 플랜 = 한 화면(목표 상자 + 일정). '목표 고치기'만 같은 자리에서 열고 ← 로 돌아온다. 속도·대회 찾기는 홈 칸에 */
 function planView(v){ const g=v==='goals'; ['planZone','planRaces'].forEach(id=>{ const el=$(id); if(el)el.hidden=true; });
-  if($('planSched'))$('planSched').hidden=g; const el=$('planGoals'); if(!el)return; el.hidden=!g;
+  if($('planSched'))$('planSched').hidden=g; { const pt=$('planTabs'); if(pt)pt.hidden=g||!hasPlan(); } const el=$('planGoals'); if(!el)return; el.hidden=!g;
   const bk=$('plGoalBack'); if(bk){ bk.hidden=!g; bk.onclick=()=>{ planView('sched'); window.scrollTo(0,0); }; }
   if(g)renderGoalsTab(); }
 if($('plGoalEdit'))$('plGoalEdit').onclick=()=>{ planView('goals'); window.scrollTo(0,0); };
@@ -12115,7 +12140,7 @@ function weekStrip0(o){ /* 계획이 없어도(끝났거나 그냥 뛰는 사람
     const band=x.sc!=null?(x.sc>=80?'ok':x.sc>=50?'mid':'bad'):'';
     if(x.sc!=null) right=`<b class="wl-sc sc-${band}">${x.sc}<small>점</small></b>`;
     else if(skip) right='<em class="wl-soon">건너뜀</em>';
-    else if(x.s&&!ran&&x.d<t) right=`<button type="button" class="wl-miss" data-pman="${x.s.d}">놓침 <u>+ 기록</u></button>`;
+    else if(x.s&&!ran&&x.d<t) right=`<button type="button" class="wl-miss" data-pman="${x.s.d}">안 뛴 날 <u>+ 기록</u></button>`;
     else if(now) right='<em class="wl-now">오늘</em>';
     else if(x.d===addDays(t,1)) right='<em class="wl-soon">내일</em>';
     return `<div class="wl-row${now?' now':''}${x.d>t?' fut':''}${act?' tap':''}"${act}><span class="wl-d"><b>${dowOf(x.d)}</b><i>${md}</i></span>${ic}<span class="wl-tx"><b>${ESC(nm)}</b><i>${sub}</i></span>${right}</div>`; }).join('');
@@ -14333,14 +14358,17 @@ function lvGoalRibbon(){ try{ const g=typeof GOAL!=='undefined'&&GOAL; if(!g||!g
   return `<span class="lv-rb">🎯 ${rlLab(g.m)}${g.sec?' '+fmtClock(g.sec):''} · ${dd?'D-'+dd:'D-DAY'}</span>`; }catch(e){ return ''; } }
 function lvBlock(){ const M=mileage(), km=M.total, i=lvIx(km), L=LV[i], N=LV[i+1];
   const pct=N?Math.max(0,Math.min(100,(km-L.km)/(N.km-L.km)*100)):100;
-  const cell=j=>{ const X=LV[j], got=j<=i; return `<button type="button" class="lv-c${j===i?' now':''}" data-lvc="${j}" aria-label="${X.ko} ${kmc(X.km)}km${got?'':' · 아직'}">${j===i?coin3D(j,58):coinSVG(j,58,{dim:!got})}<span>${j===0?'0':kmc(X.km)}</span></button>`; };
+  /* 동전 아래 한글 이름·영문 이름·거리(km) — 승인 시안에는 있었는데 v21.95부터 숫자만 나왔다(이름은 눌러야 잠깐 뜸). 사용자 지적 2026-12-02 → 3안 중 A안 */
+  const cell=j=>{ const X=LV[j], got=j<=i; return `<button type="button" class="lv-c lv-c2${j===i?' now':''}${got?'':' dim'}" data-lvc="${j}" aria-label="${X.ko} ${X.en} ${kmc(X.km)}km${got?'':' · 아직'}">${j===i?coin3D(j,58):coinSVG(j,58,{dim:!got})}<b>${X.ko}</b><u>${X.en}</u><s>${j===0?'0 → 30km':kmc(X.km)+'km'}</s></button>`; };
+  const gt=(t,d)=>`<div class="lv-gt">${t}<i>${d}</i></div>`;
   return `<div class="lv-wrap"><div class="lv-card"><button type="button" class="lv-big" data-lvc="${i}" aria-label="${L.ko}">${coin3D(i,124)}</button>
     <div class="lv-en" style="color:${LV_TC[L.m]}">${L.en}</div><div class="lv-ko">${L.ko}</div><div class="lv-km"><b class="num">${kmc(kmF(km))}</b> km</div>${lvGoalRibbon()}
     <div class="lv-bar"><i style="width:${pct.toFixed(1)}%"></i></div>
     ${N?`<div class="lv-ends"><span>${L.ko} ${kmc(L.km)}km</span><span>${N.ko} ${kmc(N.km)}km</span></div><div class="lv-left">${N.ko}까지 <b class="num">${kmc(Math.max(0,N.km-kmF(km)))}km</b></div>`:'<div class="lv-left">맨 위 단계 — 크리스탈 가지</div>'}</div>
     <p class="lv-note">가지런으로 기록한 달리기만 셉니다 · 직접 입력·이전 거리·걷기·자전거·등산은 빠짐 · 레벨은 내려가지 않아요${i===0?' · <b>그라운드</b>: 처음 30km를 뛰며 편한 속도·심박·한 번에 뛸 수 있는 거리를 재는 단계':''}</p>
-    <div class="lv-grid"><div class="lv-g1">${cell(0)}<i>그라운드 · 기초 평가</i></div><div class="lv-g3">${[1,2,3,4,5,6,7,8,9].map(cell).join('')}</div>
-    <div class="lv-crys2${i===10?' now':''}"><div class="lv-cvid"><video src="${CRYS_MP4}" autoplay loop muted playsinline aria-label="크리스탈 가지 — 6초에 한 바퀴"></video></div><b>크리스탈 가지</b><span class="num">10,000km</span></div></div></div>`; }   /* '▶ 영상'을 눌러 보던 것 → 맨 아래 가운데에서 바로 돈다(사용자 2026-11-23) */
+    <div class="lv-grid">${gt('그라운드','처음 30km — 편한 속도·심박·한 번에 뛸 거리를 재는 단계')}<div class="lv-g3">${cell(0)}</div>
+    ${gt('씨','30km부터')}<div class="lv-g3">${[1,2,3].map(cell).join('')}</div>${gt('잎','150km부터')}<div class="lv-g3">${[4,5,6].map(cell).join('')}</div>${gt('가지','1,000km부터')}<div class="lv-g3">${[7,8,9].map(cell).join('')}</div>
+    ${gt('크리스탈','10,000km')}<div class="lv-crys2 lv-crys3${i===10?' now':''}"><div class="lv-cvid"><video src="${CRYS_MP4}" autoplay loop muted playsinline aria-label="크리스탈 가지 — 6초에 한 바퀴"></video></div><b>크리스탈 가지</b><u>CRYSTAL GAJI</u><span class="num">10,000km</span></div></div></div>`; }   /* '▶ 영상'을 눌러 보던 것 → 맨 아래 가운데에서 바로 돈다(사용자 2026-11-23) */
 /* 아래 크리스탈 영상 — 시트가 열리는 중에 넣으면 저절로 재생되지 않아(시험 2026-11-23) 직접 튼다. 소리 없음 */
 function lvVidPlay(){ setTimeout(()=>{ document.querySelectorAll('.lv-cvid video').forEach(v=>{ try{ v.muted=true; const p=v.play(); if(p&&p.catch)p.catch(()=>{}); }catch(e){} }); },60); }
 /* 크리스탈 가지 — 영상으로 본다(승인된 3D 크리스탈, 6초에 한 바퀴) */
@@ -14459,8 +14487,8 @@ function logPage(){
   const [a,b]=perRange();
   const R=RUNS.filter(r=>isRun(r)&&ldate(r.date).slice(0,10)>=a&&ldate(r.date).slice(0,10)<=b);
   const RA=R.filter(isAppRun), km=RA.reduce((s,r)=>s+appKmOf(r),0), sec=RA.reduce((s,r)=>s+r.sec,0), easyKm=RA.filter(r=>!isHardT(r.type)).reduce((s,r)=>s+appKmOf(r),0);
-  /* 지킴 = 플랜의 ✓와 같은 기준: 계획한 날 뛰었거나, 쉬는 날 쉬었거나, 못 뛴 날을 정리했거나 */
-  let kept=0,tot=0; for(let d=a<'2020'?logAllFrom(b):a; d<=b; d=addDays(d,1)){ const st=dayStatus(d); if(['none','future','free','today','todayRest'].includes(st))continue; tot++; if(['kept','over','under','restKept','missedOk'].includes(st))kept++; if(tot>400)break; }
+  /* 실행 = 계획한 날 뛰었거나, 쉬는 날 쉬었거나. 안 뛴 날에 '건너뛰기·옮기기'를 고르기만 한 날(missedOk)은 실행이 아니다 — 전엔 그것도 실행으로 셌다(사용자 결정 2026-12-02) */
+  let kept=0,tot=0; for(let d=a<'2020'?logAllFrom(b):a; d<=b; d=addDays(d,1)){ const st=dayStatus(d); if(['none','future','free','today','todayRest'].includes(st))continue; tot++; if(['kept','over','under','restKept'].includes(st))kept++; if(tot>400)break; }
   const per=`<div class="per">${[['r10','최근 10일'],['week','주간'],['month','월간'],['year','연간'],['all','전체']].map(p=>`<button class="${LOGPER===p[0]?'on':''}" data-per="${p[0]}">${p[1]}</button>`).join('')}</div>`;
   const nums=`<div class="nums3"><div><i>달린 거리</i><b class="num">${fmtKm1(Math.floor(km*10+1e-6)/10)}<small>km</small></b></div>
       <div><i>계획한 날 실행</i><b class="num">${kept}<small>/${tot}</small></b><em>쉬는 날 포함</em></div>
@@ -14473,7 +14501,7 @@ function logSum(){
   const [a,b,lab]=perRange();
   const R=RUNS.filter(r=>isRun(r)&&ldate(r.date).slice(0,10)>=a&&ldate(r.date).slice(0,10)<=b);
   const RA=R.filter(isAppRun), km=RA.reduce((s,r)=>s+appKmOf(r),0), sec=RA.reduce((s,r)=>s+r.sec,0);
-  let kept=0,tot=0; for(let d=a<'2020'?logAllFrom(b):a; d<=b; d=addDays(d,1)){ const s=dayStatus(d); if(['none','future','free','today','todayRest'].includes(s))continue; tot++; if(['kept','restKept','missedOk'].includes(s))kept++; if(tot>400)break; }
+  let kept=0,tot=0; for(let d=a<'2020'?logAllFrom(b):a; d<=b; d=addDays(d,1)){ const s=dayStatus(d); if(['none','future','free','today','todayRest'].includes(s))continue; tot++; if(['kept','restKept'].includes(s))kept++; if(tot>400)break; }
   /* 지난 기간 대비 */
   const days=(Date.parse(b)-Date.parse(a))/864e5+1;
   /* 비교 기간 = 지난주·지난달의 '같은 날까지' — 홈 화면 비교와 같은 기준. 월요일에 '이번 주 vs 일요일'로 비교하지 않는다 */
@@ -14515,7 +14543,7 @@ function calCard(){
   for(let i=1;i<=tail;i++)h+=cell(new Date(y,m+1,i),true);
   return `<div class="lcard"><div class="bt calnav"><button data-calm="-1" ${canP?'':'disabled'} aria-label="지난달">‹</button><b>${y!==+t.slice(0,4)?y+'년 ':''}${m+1}월</b><button data-calm="1" ${canN?'':'disabled'} aria-label="다음 달">›</button>${CALOFF?'<button class="now" data-calm="0">이번 달</button>':''}<span>색 = 훈련 종류 · 크기 = 거리</span></div>
     <div class="cal"><div class="h">월</div><div class="h">화</div><div class="h">수</div><div class="h">목</div><div class="h">금</div><div class="h">토</div><div class="h">일</div>${h}</div>
-    <div class="leg">${lcatLeg()}<span><i class="rr"></i>지킨 쉬는 날</span><span><i class="xx"></i>놓침</span><span><i style="background:#8C6D46;border-radius:50%"></i>걷기·등산·자전거</span></div></div>`;
+    <div class="leg">${lcatLeg()}<span><i class="rr"></i>쉰 날</span><span><i class="xx"></i>안 뛴 날</span><span><i style="background:#8C6D46;border-radius:50%"></i>걷기·등산·자전거</span></div></div>`;
 }
 function weekBars(){
   const mon=weekMonday(todayStr()), W=[];
@@ -16238,7 +16266,7 @@ function planListHTML0(src,monsIn){
         /* 놓침 = 홈·알림과 같은 기준 — 일정을 만들기 전 날은 놓침이 아니고(전엔 만든 날이 목요일이면 그 주 화요일도 '놓침'), 건너뛰기로 정한 날은 '건너뜀'으로만 센다 */
         const did=RUNS.some(r=>r.planId===sx.d), pre=!did&&ds<t&&!!planFrom()&&ds<planFrom(), miss=!did&&ds<t&&!pre&&!skippedDay(ds), word=(T.nm||'').replace(/\s*\([^)]*\)/g,'');
         /* 뛴 날 표시는 주간 막대와 같은 등급(80↑ 초록 ✓ · 50↑ 호박 · 그 아래 빨강) — 전엔 뛰기만 하면 점수와 상관없이 초록 '✓ 25점' */
-        const dsc=did?((dayScore(ds)||{}).score??null):null, short=did&&sessShort(sx.d), st=did?(dsc==null&&short?`<em class="pd-st mid">덜 뜀</em>`:`<em class="pd-st ${dsc==null||dsc>=80?'ok':dsc>=50?'mid':'miss'}">${dsc==null||dsc>=80?'✓':''}${dsc!=null?` ${dsc}점`:''}</em>`):(!did&&skippedDay(ds))?'<em class="pd-st miss">건너뜀</em>':miss?'<em class="pd-st miss">놓침</em>':pre?'<em class="pd-st">일정 전</em>':ds===t?'<em class="pd-st now">오늘</em>':'';
+        const dsc=did?((dayScore(ds)||{}).score??null):null, short=did&&sessShort(sx.d), st=did?(dsc==null&&short?`<em class="pd-st mid">덜 뜀</em>`:`<em class="pd-st ${dsc==null||dsc>=80?'ok':dsc>=50?'mid':'miss'}">${dsc==null||dsc>=80?'✓':''}${dsc!=null?` ${dsc}점`:''}</em>`):(!did&&skippedDay(ds))?'<em class="pd-st miss">건너뜀</em>':miss?'<em class="pd-st miss">안 뛴 날</em>':pre?'<em class="pd-st">일정 전</em>':ds===t?'<em class="pd-st now">오늘</em>':'';
         return `<div class="pd-row${did?' did':''}${miss?' past':''}${ds===t?' today':''}" style="--tc:${col}">${dn}
           <button type="button" class="pd-main" ${i>=0?`data-pgo="${i}"`:(()=>{ const r=sessRun(sx.d); return r?`data-wkrun="${ESC(r.rid)}"`:'disabled'; })()}><span class="pd-bar"><i style="height:${Math.max(18,km/max*100)}%"></i></span>
             <span class="pd-tx"><b>${ESC(String(sv.t).replace(/\s*\([^)]*\)/g,''))}${sx.edited?'<small>바꿈</small>':''}${!sx.edited&&sx.capCut?`<small title="최근 30일 최장 +10% 한도">줄임 ${fmtKm1(sx.capCut.from)}→${fmtKm1(sx.capCut.to)}km</small>`:''}${CUSTOM&&CUSTOM[sx.d]&&!did?`<small class="pd-unp" data-unpaste="${sx.d}" role="button">받아 적음 · 되돌리기</small>`:''}${ds>=t&&km&&overCap(km,sx.d)?'<small style="background:var(--bad-bg);color:var(--bad-ink)">⚠ 최장+10% 넘음</small>':''}</b><i>${boldNums(summary(sv))}</i></span></button>
@@ -16251,7 +16279,7 @@ function planListHTML0(src,monsIn){
     const rD=[0,1,2,3,4,5,6].map(k=>addDays(mon,k)).filter(ds=>ds<t&&!(pf&&ds<pf)&&!items.some(x=>x.d.slice(0,10)===ds&&x.type!=='off')&&(()=>{ try{ return restKind(ds).k!=='plain'; }catch(e){ return false; } })());
     /* 지킨 쉬는 날 = 달력 ☾·홈과 같은 기준(dayStatus 'restKept' — 그날 뛰지 않음) 또는 마감. 전엔 '마감'을 누른 날만 세어, 지나간 쉬는 날은 달력에 ☾인데 여기는 0/3이었다(2026-11-16 시험) */
     const rK=rD.filter(ds=>(RESTLOG[ds]&&RESTLOG[ds].closed)||dayStatus(ds)==='restKept').length;
-    const sum=past?`<i class="pw-sum">뛴 날 <b>${nDid}</b> / ${nPlan}${rD.length?` · 쉬는 날 <b>${rK}</b> / ${rD.length}`:''}${nMiss?` · 놓침 <em>${nMiss}</em>`:''}</i>`:'';
+    const sum=past?`<i class="pw-sum">뛴 날 <b>${nDid}</b> / ${nPlan}${rD.length?` · 쉬는 날 <b>${rK}</b> / ${rD.length}`:''}${nMiss?` · 안 뛴 날 <em>${nMiss}</em>`:''}</i>`:'';
     return `<section class="pw pw-f${cur?' cur':''}${past?' past':''}${pwFold(mon,cur)?' fold':''}" id="pw${wk}" data-pwm="${mon}">
       <header><div class="pw-hr"><span class="pw-cv"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span><div><b>${wkLab(mon)}</b>${cur?'<span class="pw-now">이번 주</span>':''}${wkNo(mon)<1?'<span class="pw-role">이전 목표</span>':''}${role?`<span class="pw-role">${role==='대회 전 줄이기'?'대회 전':'회복 주'}</span>`:''}
         <i>${mon.slice(5).replace('-','.')} – ${sun.slice(5).replace('-','.')}</i>${sum}</div></div>
@@ -16455,7 +16483,7 @@ function planGridHTML(){
   const f=BLOCK[0], l=F.length?F[F.length-1]:BLOCK[BLOCK.length-1], md=x=>x.slice(5,10).replace('-','.');
   return `<div class="pg-card"><div class="pg-hd"><b>${G?G.ico+' ':''}${g&&g.m&&g.sec?`${gdLabel(g.m)} ${fmtClock(g.sec)}`:G?G.nm:'일정'}</b><span>${f&&l?`${md(f.d)} – ${md(l.d)}`:''} · 총 ${Math.round(tot)}km${g&&g.date?` · 목표일 ${md(g.date)}`:''}</span></div>
     <div class="pg-wrap"><table class="pg"><thead><tr><th></th>${H.map((x,k)=>`<th${mons.includes(tw)&&addDays(tw,k)===t?' class="td"':''}>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
-    <div class="pg-leg">${[...new Set(BLOCK.concat(F).map(x=>x.type))].filter(k=>k!=='off'&&TYPES[k]&&PSHORT[k]).map(k=>`<span><i style="background:${(TYPES[k]||{}).col}"></i>${PSHORT[k]}</span>`).join('')}<hr><span><i class="lg-did"></i>뛴 날 ✓</span><span><i class="lg-miss"></i>놓친 날 ✕</span><span><i class="lg-now"></i>오늘</span>${F.length?'<span><i class="lg-fu"></i>미리 보기</span>':''}</div></div>`;
+    <div class="pg-leg">${[...new Set(BLOCK.concat(F).map(x=>x.type))].filter(k=>k!=='off'&&TYPES[k]&&PSHORT[k]).map(k=>`<span><i style="background:${(TYPES[k]||{}).col}"></i>${PSHORT[k]}</span>`).join('')}<hr><span><i class="lg-did"></i>뛴 날 ✓</span><span><i class="lg-miss"></i>안 뛴 날 ✕</span><span><i class="lg-now"></i>오늘</span>${F.length?'<span><i class="lg-fu"></i>미리 보기</span>':''}</div></div>`;
 }
 function planToolsHTML(){
   return `<div class="pt-bar"><div class="pt-seg"><button type="button" data-plv="list" class="${PLVIEW==='list'?'on':''}">주별 목록</button><button type="button" data-plv="grid" class="${PLVIEW==='grid'?'on':''}">전체 한눈에</button></div></div>`;
@@ -16466,7 +16494,7 @@ function planFootHTML(){   /* 이미지 · 전체 고치기 — 일정 아래쪽
 }
 function paintPlanView(){ const gr=$('planGrid'), dl=$('dayList'); if(!gr||!dl)return;
   const tb=$('planTools'); if(tb)tb.innerHTML=planToolsHTML(); const ft=$('planFoot'); if(ft)ft.innerHTML=planFootHTML();
-  if(PLVIEW==='grid'){ gr.innerHTML=planGridHTML(); gr.hidden=false; dl.hidden=true; } else { gr.hidden=true; dl.hidden=false; } }
+  if(PLVIEW==='grid'){ gr.innerHTML=planGridHTML(); gr.hidden=false; dl.hidden=true; } else { gr.hidden=true; dl.hidden=false; } try{ planTabPaint(); }catch(e){} }
 /* ═══ 전체 이미지 — 다른 사람과 일정을 나누는 한 장 ═══
    기본(늘 나옴): ① 대회·날짜·남은 날 ② 이 플랜의 기준(내 숫자) ③ 세부 일정(주 × 요일, 그날 전체 거리 먼저)
    추가(골라서): 주별 거리 · 이번 4주 구간 상세 · 한 줄 메모 · 이름
@@ -17639,6 +17667,20 @@ function glogResume(x){ /* 멈춘 자리의 남은 일정을 다가오는 월요
 }
 /* 목표 목록 — 플랜 '목표' 칸 아래에 늘 (진행 중 · 잠시 멈춤 · 끝난 목표). 지우지 않는 한 계속 남는다 (결정 2026-11-09) */
 document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.classList&&d.classList.contains('gl-dd')){ window.GLV=window.GLV||{}; GLV.open=d.open; } },true);
+/* 플랜 = 탭 3개. 이번 주: 이번 주 카드만(하루 한 줄 — 이름·점수·거리, 눌러서 자세히) · 전체 일정: 지난·이번·다음·예상 주와 일정 관리 · 목표: 목표·참고·목표 목록·재설정.
+   전엔 한 화면에 모두 이어져 이번 주가 화면 아래로 밀렸다(사용자 '플랜 화면도 너무 복잡해' → 3안 중 C안 선택, 2026-12-02).
+   일정이 없으면 탭 없이 예전처럼(일정 생성 단추) · 이번 주가 일정 밖이면 '전체 일정' · '설정 한계' 경고가 있으면 목표 탭에 ! */
+var PLTAB='week';
+function planTabPaint(){ const pt=$('planTabs'), sc=$('planSched'); if(!pt||!sc)return;
+  const off=()=>['week','all','goal'].forEach(k=>sc.classList.remove('pt-'+k));
+  if(!hasPlan()){ pt.hidden=true; off(); return; }
+  const cur=!!document.querySelector('#dayList .pw.cur'), warn=!!document.querySelector('#planHead .plwarn');
+  let t=PLTAB; if(t==='week'&&!cur)t='all';
+  pt.className='ptabs p3'; pt.hidden=!!sc.hidden;
+  pt.innerHTML=[['week','이번 주'],['all','전체 일정'],['goal','목표'+(warn?'<i>!</i>':'')]].map(([k,l])=>`<button type="button" data-pltab="${k}" class="${t===k?'on':''}"${k==='week'&&!cur?' disabled':''}>${l}</button>`).join('');
+  off(); sc.classList.add('pt-'+t);
+  const cp=$('plWkCap'); if(cp){ const p=document.querySelector('#planHead .plh>summary'), b=p&&p.querySelector('b'), g=(PLAN&&PLAN.goal)||{}; cp.textContent=b?`${b.textContent}${g.date?' · '+g.date.slice(5,10).replace('-','.')+'까지':''}`:''; } }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-pltab]'); if(!b||b.disabled)return; PLTAB=b.dataset.pltab; try{ planTabPaint(); }catch(err){} window.scrollTo(0,0); });
 function paintGoalList(){ const el=$('plGoalList'); if(!el)return; try{ el.innerHTML=goalListHTML(); }catch(e){ console.warn('goal list',e); } }
 function goalListHTML(){ glogTick();
   const ico=g=>g.kind==='aero'?'❤️':g.kind==='race'?'🏅':g.kind==='finish'?'🏁':g.kind==='weight'?'🔥':g.kind==='health'?'🌱':'🎯';
