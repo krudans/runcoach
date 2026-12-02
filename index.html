@@ -2985,7 +2985,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.45';
+const APPVER='22.46';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12507,6 +12507,12 @@ function crsSet(v){ try{ const c=Object.assign({},DEV.store.get('consent',null)|
 /* ═══ 코스 찾기 (v22.16) — 동의한 회원 기록에서 한 바퀴·이어진 길을 찾아 묶는다. 결과(후보)는 이 화면 메모리에만 — 승인한 코스만 저장 ═══
    개인 위치 보호: 이어진 길은 출발·도착 쪽 200m를 잘라 내고, 저장하는 코스에는 선·거리·종류·이름만 넣는다(누가·언제는 넣지 않음) */
 const CR={
+  PATH_MIN:500,
+  /* 코스 후보가 안 나온 까닭 — 기록 화면에 그대로 적는다(조용히 빠지지 않게) */
+  why(trIn){ try{ const tr=(trIn||[]).filter(p=>p&&isFinite(p.lat)&&isFinite(p.lon)&&Math.abs(p.lat)>0.1); if(tr.length<10)return '경로가 저장되지 않은 기록이에요.';
+      const P=CR.pieces(tr), best=P.reduce((a,p)=>Math.max(a,CR.len(p)),0), need=400+CR.PATH_MIN;
+      if(best<need)return `쉬지 않고 이어 달린 길이 ${(best/1000).toFixed(2)}km예요. 출발·도착 쪽 200m씩은 잘라내서(사는 곳이 드러나지 않게) ${(need/1000).toFixed(1)}km 넘게 이어 달려야 코스로 추천할 수 있어요.${P.length>1?' GPS가 끊기거나 멈춘 뒤 60m 넘게 떨어진 곳에서 다시 시작하면 길이 나뉘어요.':''}`;
+      return '같은 곳을 여러 번 오가거나 바퀴 길이가 고르지 않아 코스 선을 하나로 만들지 못했어요.'; }catch(e){ return ''; } },
   hv(a,b){ const R=6371000,k=Math.PI/180,dA=(b.lat-a.lat)*k,dO=(b.lon-a.lon)*k,s=Math.sin(dA/2)**2+Math.cos(a.lat*k)*Math.cos(b.lat*k)*Math.sin(dO/2)**2; return 2*R*Math.asin(Math.min(1,Math.sqrt(s))); },
   cum(tr){ const c=[0]; for(let i=1;i<tr.length;i++)c.push(c[i-1]+CR.hv(tr[i-1],tr[i])); return c; },
   len(tr){ const c=CR.cum(tr); return c[c.length-1]||0; },
@@ -12535,7 +12541,7 @@ const CR={
   /* GPS 끊김·일시정지·순간이동에서 자른 조각들 */
   pieces(tr){ const out=[]; let cur=[];
     for(let i=0;i<tr.length;i++){ const p=tr[i], q=tr[i-1];
-      const cut=q&&(p.pz||CR.hv(q,p)>150||(isFinite(p.t)&&isFinite(q.t)&&p.t-q.t>60));
+      const dq=q?CR.hv(q,p):0, cut=q&&(dq>150||((p.pz||(isFinite(p.t)&&isFinite(q.t)&&p.t-q.t>60))&&dq>60));   /* 멈췄다가 60m 안에서 다시 이어 가면 같은 길 */
       if(cut){ if(cur.length>1)out.push(cur); cur=[]; } cur.push(p); }
     if(cur.length>1)out.push(cur); return out; },
   trim(tr,m){ const c=CR.cum(tr), tot=c[c.length-1]; if(tot<m*2+300)return null; return tr.filter((p,i)=>c[i]>=m&&c[i]<=tot-m); },
@@ -12552,7 +12558,7 @@ const CR={
       for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){ const L=g.get((cx+dx)+':'+(cy+dy)); if(L)for(const q of L)if(CR.hv(p,q)<=tol)return true; }
       return false; }); },
   near(A,B,tol){ if(!A.length||!B.length)return 0; const m=CR.nearMask(A,B,tol); return m.filter(Boolean).length/A.length; },
-  /* 기록 하나 → 코스 후보 (한 바퀴가 있으면 한 바퀴, 없으면 이어진 길 1km 이상) */
+  /* 기록 하나 → 코스 후보 (한 바퀴가 있으면 한 바퀴, 없으면 이어진 길 — 출발·도착 200m씩 잘라내고 500m 이상. 전엔 1km라 1.26km를 뛰어도(남는 길 0.86km) 추천이 안 떴다 · v22.46) */
   ofRun(trIn){ const tr=(trIn||[]).filter(p=>p&&isFinite(p.lat)&&isFinite(p.lon)&&Math.abs(p.lat)>0.1);
     if(tr.length<10)return [];
     /* 클라우드 기록은 300점으로 줄어 있다(긴 기록은 100m 간격) — 10m 간격으로 다시 찍어야 바퀴의 같은 점을 찾는다 */
@@ -12560,7 +12566,7 @@ const CR={
     if(LP){ let bi=0; LP.len.forEach((x,i)=>{ if(Math.abs(x-LP.med)<Math.abs(LP.len[bi]-LP.med))bi=i; });
       const [a,b]=LP.laps[bi]; return [{kind:'loop',pts:rs.slice(a,b+1),m:LP.med,ms:LP.len}]; }
     const out=[];
-    CR.pieces(tr).forEach(pc=>{ const t=CR.trim(pc,200); if(!t||t.length<5)return; const f=CR.fold(t), m=CR.len(f); if(m<1000)return;
+    CR.pieces(tr).forEach(pc=>{ const t=CR.trim(pc,200); if(!t||t.length<5)return; const f=CR.fold(t), m=CR.len(f); if(m<CR.PATH_MIN)return;
       /* 같은 곳을 맴돈 기록(바퀴 길이가 들쭉날쭉한 공원 등)은 길이 아니다 — 지나간 칸이 길이의 절반도 안 되면 뺀다 */
       const r=CR.resample(f,20), cells=new Set(r.map(p=>Math.round(p.lat*110574/25)+':'+Math.round(p.lon*88000/25)));
       if(cells.size*20<m*0.5)return; out.push({kind:'path',pts:f,m}); });
@@ -12893,7 +12899,8 @@ function crsSvgMap(near,pt,sel,st,turn){ const host=$('crsMap'), lm=CRS.mode!=='
 async function crsRunCard(r){ const host=$('rvCrs'); if(!host)return; host.hidden=true; host.innerHTML='';
   try{ if(!r||!isRun(r))return; const tok=host._tok=(host._tok||0)+1;
     try{ await TRK.load(r); }catch(e){} const tr=Array.isArray(r.track)?r.track:null; if(!tr||tr.length<10)return;
-    const C=CR.ofRun(tr); if(!C.length)return; await crsLoad(); if(host._tok!==tok||!host.isConnected)return;
+    const C=CR.ofRun(tr); if(!C.length){ const w=CR.why(tr); if(w){ host.innerHTML=`<div class="hh"><b>코스</b></div><p class="meta" style="margin:4px 2px 2px;line-height:1.6">이 기록은 코스로 추천할 수 없어요 — ${ESC(w)}</p>`; host.hidden=false; } return; }
+    await crsLoad(); if(host._tok!==tok||!host.isConnected)return;
     let hit=null; for(const cc of C){ hit=(CRS.L||[]).find(x=>CR.sameAs({kind:cc.kind,pts:cc.pts},[{kind:x.kind,pts:CR.enc(x.pts)}])); if(hit)break; }
     const c=C[0], pts=CR.resample(c.pts,Math.max(10,c.m/400)), km=+(c.m/1000).toFixed(c.kind==='loop'?2:1), kl=c.kind==='loop'?'한 바퀴':'이어진 길';
     const rec=hit?null:crsReqs().slice().reverse().find(x=>CR.sameAs({kind:c.kind,pts},[{kind:x.kind,pts:x.pts}]));
