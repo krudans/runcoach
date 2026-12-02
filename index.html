@@ -3048,7 +3048,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.54';
+const APPVER='22.55';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -5579,7 +5579,7 @@ function openConfirm(i){ try{ cqOpen(null); setTimeout(cqPaint,0); }catch(e){}
   { const oc=i>=0&&s.dist?overCap(s.dist,s.d):null, el=$('cCapWarn')||(()=>{ const d=document.createElement('div'); d.id='cCapWarn'; d.className='note'; d.style.cssText='margin:8px 0 0;color:var(--alarm);font-weight:700;line-height:1.6'; $('cMeta').after(d); return d; })();
     el.hidden=!oc; if(oc)el.textContent=`⚠ 오늘 ${s.dist}km > 30일 최장 +10%(안전선 ${oc}km) · 부상 위험↑ — Frandsen 2025.`; }
   { const el=$('cZone')||(()=>{ const d=document.createElement('div'); d.id='cZone'; $('cMeta').after(d); return d; })(); const h=i>=0?zoneKeepHTML(s.type):''; el.hidden=!h; el.innerHTML=h; }
-  { const ce=$('cEdit'), bx=i>=0?BLOCK[i]:null, ok=bx&&!bx.rw&&PE_TYPES.some(t=>t[0]===bx.type)&&bx.d.slice(0,10)>=todayStr()&&(!RUNS.some(r=>r.planId===bx.d)||sessShort(bx.d));
+  { const ce=$('cEdit'), bx=i>=0?BLOCK[i]:null, ok=bx&&!bx.rw&&PE_TYPES.some(t=>t[0]===bx.type)&&bx.d.slice(0,10)>=todayStr();   /* 시작한 훈련은 눌러도 바꾸지 않고 안내만(openPlanEdit) */
     if(ce){ ce.hidden=!ok; ce.onclick=ok?()=>openPlanEdit(bx.d):null; } }
   $('cMeta').textContent=(i<0?'기록만':`${s.d.slice(5,10).replace('-','.')} ${dowOf(s.d)} · ${s.dist>0?s.dist+'km':(()=>{ const it=planItems(s,0); return it.length?Math.round(it[it.length-1].t1/60)+'분':'시간 자유'; })()}`)+
     (s.ftgt&&s.ftgt.sec?` · 목표 ${fmtClock(s.ftgt.sec)}`:'')+(s.extra?` · +${s.extra}`:'')+(adj?` · 목표 ${adj>0?'+':''}${adj}초 조정됨`:'');
@@ -10900,6 +10900,7 @@ function missedDay(){
   return null;
 }
 function moveSession(fromD,toD){
+  if(planStarted(fromD)||((PLAN&&PLAN.sessions)||[]).some(y=>y.d!==fromD&&String(y.d).slice(0,10)===String(toD).slice(0,10)&&planStarted(y.d))){ toast('이미 시작한 훈련은 옮길 수 없어요'); return; }
   /* 대회 날에는 다른 훈련을 옮겨 놓지 못하고, 대회 칸도 옮기지 못한다 — 대회 날짜는 '신청한 대회'에서 바꾼다 */
   try{ const L=(PLAN&&PLAN.sessions)||[]; if(L.some(y=>y.race&&(y.d===fromD||String(y.d).slice(0,10)===String(toD).slice(0,10)))){ toast('대회 날은 그대로 둬요 — 다른 날을 골라요'); return; } }catch(e){}
   const mv=x=>{ const i=x.findIndex(y=>y.d===fromD); if(i<0)return;
@@ -11595,7 +11596,7 @@ function wireHome(sess,idx){
   const tdt=$('todayDet'); if(tdt)tdt.onclick=()=>openTodayPlan(idx);
   m.querySelectorAll('.tcard .tshape,[data-plan]').forEach(x=>{ x.style.cursor='pointer'; x.onclick=()=>openTodayPlan(idx); });
   const un=$('undoToday'); if(un)un.onclick=()=>undoPlanDay(sess.d);
-  const de=$('distEdit'); if(de)de.onclick=()=>{ const b=$('distBox'); b.hidden=!b.hidden; const mb=$('mpBox'); if(mb)mb.hidden=b.hidden; };   /* 긴 날은 목표 속도 구간 칸도 같이 */
+  const de=$('distEdit'); if(de)de.onclick=()=>{ if(sess&&planStarted(sess.d)){ planLockedSay(sess.d); return; } const b=$('distBox'); b.hidden=!b.hidden; const mb=$('mpBox'); if(mb)mb.hidden=b.hidden; };   /* 긴 날은 목표 속도 구간 칸도 같이 */
   m.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{ const el=$('dVal'); el.value=Math.max(0.5,Math.round(((+el.value||0)+ +b.dataset.dd)*10)/10); });
   const dg=$('dGo'); if(dg)dg.onclick=()=>openDistDec(idx,+$('dVal').value);
   const mg=$('mpGo'); if(mg)mg.onclick=()=>openMpDec(idx,+$('mpKm').value,parsePaceIn($('mpPace').value));
@@ -16187,7 +16188,14 @@ function peSave(fn){ const L=peStore();
   if(L){ fn(L); L.sort((a,b)=>a.d<b.d?-1:1); DEV.store.set('plan',PLAN); }
   BLOCK=loadPlan(); try{ if(typeof FB!=='undefined'&&FB.user)FB.sync().catch(()=>{}); }catch(e){}
   renderPlan(); try{ renderHome(); }catch(e){} }
+/* 시작한 훈련은 바꾸지 못한다(사용자 결정 2026-12-02) — 뛴 기록이 그 훈련의 약속으로 판정되기 때문.
+   전엔 덜 뛴 날을 고칠 수 있어, 아침 '리커버리런 8km'를 1.26km 뛴 뒤 '프리런 22km'로 바꾸자 홈·이어서 뛰기·플랜 칸·판정이 서로 다른 일정을 썼다(실제 기록 2026-12-02) */
+function planStarted(d){ return !!d&&RUNS.some(r=>r&&r.planId===d); }
+async function planLockedSay(d){ const r=sessRun(d), ix=BLOCK.findIndex(b=>b.d===d), can=r&&ix>=0&&contCan(r,BLOCK[ix]);
+  const ok=await askSheet({title:'이미 시작한 훈련이에요',html:`<p style="margin:0;line-height:1.7">시작한 훈련은 바꿀 수 없어요 — 뛴 기록이 이 훈련의 약속으로 판정되기 때문이에요.<br>${can?`남은 ${fmtKm1(contLeft(r))}km는 <b>이어서 뛰기</b>로 채워요.`:'다른 운동은 홈 맨 위 <b>계획 없이 시작</b>으로 뛰어요(판정 없이 기록만).'}</p>`,yes:can?'이어서 뛰기':'확인',no:'닫기'});
+  if(ok&&can){ CONT={rid:r.rid,ix,left:contLeft(r)}; openConfirm(ix); } }
 function openPlanEdit(d,newDate,wk){
+  if(d&&planStarted(d)){ planLockedSay(d); return; }
   if(d){ const s=BLOCK.find(x=>x.d===d); if(!s)return;
     Object.assign(PE,{d,wk:s.wk,type:PE_TYPES.some(t=>t[0]===s.type)?s.type:'easy',km:DIST[d]||s.dist||6,n:s.reps||4,len:s.type==='tt'?(s.ttKm||5):(s.repLen||1),date:d.slice(0,10),isNew:false,tsec:(s.ftgt&&s.ftgt.sec)||null,kmNote:''}); }
   else Object.assign(PE,{d:null,wk:wk||1,type:'easy',km:6,n:4,len:1,date:newDate,isNew:true,tsec:null,kmNote:''});
@@ -16249,7 +16257,7 @@ function peRender(){
   peTgtLine();
   if(PE.type==='off'){ document.querySelectorAll('#peBody .pe-days, #peBody .pe-other').forEach(e=>e.hidden=true); const l=[...document.querySelectorAll('#peBody .pe-lab')].find(e=>e.textContent.trim()==='날짜'); if(l)l.hidden=true; }   /* 쉬는 날은 날짜를 옮길 일이 없다 */
 }
-async function peApply(){ if(PE.type==='off')return peDelete();   /* 종류에서 '쉬는 날'을 고르고 저장 — 전엔 맨 아래 작은 글씨 '쉬는 날로 바꾸기'뿐이라 종류 목록에서 찾을 수 없었다(사용자 2026-11-23) */
+async function peApply(){ if(PE.d&&planStarted(PE.d)){ peClose(); planLockedSay(PE.d); return; } if(PE.type==='off')return peDelete();   /* 종류에서 '쉬는 날'을 고르고 저장 — 전엔 맨 아래 작은 글씨 '쉬는 날로 바꾸기'뿐이라 종류 목록에서 찾을 수 없었다(사용자 2026-11-23) */
   peReadInputs();
   { const x=PE.d&&BLOCK.find(y=>y.d===PE.d); if(x&&x.role==='줄이는 주'&&PE.km>sKm(x)+0.01&&!(await ask(`줄이는 주예요\n${x.dist}km → ${PE.km}km로 늘리면 회복 효과가 줄어요(관행 C)`,'늘리기')))return; }
   peReadTgt(); const L=peStore(); const ns=peBuild(PE.date,PE.wk,PE.type,PE.km,PE.n,PE.len,PE.type==='free'?PE.tsec:null);
