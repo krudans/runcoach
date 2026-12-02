@@ -2935,8 +2935,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .cq .startbar{position:static;background:none;margin:9vh 0 0;padding:0}
 .cq .startbar #btnStart{height:150px;font-size:26px;border-radius:24px}
 .cq .startbar small{margin-top:12px;font-size:12px}
-/* 실제 구간 카드는 시안보다 길어(보기 전환·범례·고지 문구) 시작 단추가 화면 아래로 밀린다 — 계획 훈련에서는 v22.50까지처럼 시작 단추를 화면 아래에 붙여 둔다 */
-.cq.cq-plan .startbar{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:5;margin:14px -4px 0;padding:10px 4px 8px;background:linear-gradient(to bottom,transparent,var(--bg) 22%)}.cq.cq-plan .startbar #btnStart{height:96px;font-size:22px}
+/* 계획 훈련: 구간 카드는 3줄 + 고지 문구만(보기 전환·범례·심박 안내 줄은 뺌 — 심박 상한은 이름 아래에 이미 있고, '1km씩' 보기는 훈련 상세 화면에 그대로).
+   v22.52에서는 카드를 그대로 두고 시작 단추를 화면 아래에 붙였는데, 사용자가 고른 시안(구간 3줄 · 시작 단추 · 단추 4개가 한 화면)과 달랐다 */
+.cq.cq-plan .startbar{position:static;margin:12px 0 0;padding:0;background:none}
+.cq.cq-plan .startbar small{margin-top:8px}
+.cq.cq-plan #cSegs .pdtabs,.cq.cq-plan #cSegs .pdleg,.cq.cq-plan #cSegs .pdnote{display:none}
+.cq.cq-plan #cSegs .pdr{padding:5px 0}.cq.cq-plan #cSegs .pdx:first-of-type .pdr{padding-top:2px}
+.cq.cq-plan>.card:has(#cSegs){padding:8px 14px 10px;margin-top:10px}.cq.cq-plan #cSegs .disc.sm{margin-top:8px;padding:7px 10px}
+.cq.cq-plan .cq-row{margin-top:10px}.cq.cq-plan .cq-b span{width:52px;height:52px;margin-bottom:3px}.cq.cq-plan .startbar #btnStart{height:80px;font-size:22px}
 .cq-b[hidden]{display:none}.cq>.card:has(#cSegs){margin-top:12px}
 .cq-row{display:flex;justify-content:space-between;gap:4px;margin:26px 0 0}
 .cq-b{flex:1;min-width:0;border:0;background:none;padding:0;font:inherit;color:var(--ink-2);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
@@ -3042,7 +3048,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.52';
+const APPVER='22.53';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -5608,7 +5614,7 @@ function openConfirm(i){ try{ cqOpen(null); setTimeout(cqPaint,0); }catch(e){}
       { let oc=null; try{ oc=m?overCap(m/1000,todayStr()):null; }catch(e){}
         $('ftPlan').innerHTML=(oc?`<div class="rp-n" style="padding:6px 0 0;color:var(--alarm);font-weight:700">⚠ ${kmLab(m/1000)} > 30일 최장 +10%(안전선 ${oc}km) · 부상 위험↑</div>`:'')+(FREE_TGT&&FREE_TGT.sec?rpTableHTML(racePlanOf(m,FREE_TGT.sec)):(m&&sec?'<div class="rp-n" style="padding:6px 0 0">목표 시간을 다시 확인해요</div>':'')); } };
     ['ftM','ftKm','ftH','ftMi','ftS'].forEach(id=>{ const el=$(id); if(el){ el.oninput=upd; el.onchange=upd; } }); }
-  else { const paintSegs=()=>{ host.innerHTML=s.ftgt&&s.ftgt.sec?'':planDetailHTML(s,adj,TDMODE,true);   /* 목표 프리런은 구간 계획표만 — 전엔 위에 '편하게 · 누적 2:43:18'(이지 속도 예상)이 같이 나와 목표와 어긋났다 */
+  else { const paintSegs=()=>{ host.innerHTML=s.ftgt&&s.ftgt.sec?'':planDetailHTML(s,adj,'item',true);   /* 시작 전 화면은 늘 구간별(보기 전환을 뺐다) */   /* 목표 프리런은 구간 계획표만 — 전엔 위에 '편하게 · 누적 2:43:18'(이지 속도 예상)이 같이 나와 목표와 어긋났다 */
       host.querySelectorAll('[data-pdm]').forEach(b=>b.onclick=()=>{ TDMODE=b.dataset.pdm; paintSegs(); });
       try{ const RI=raceInfo(s); if(RI&&RI.pace)host.insertAdjacentHTML('beforeend',rpTableHTML(racePlanOf(RI.m,RI.sec))); }catch(e){} };
     paintSegs(); }
