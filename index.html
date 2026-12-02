@@ -1972,6 +1972,8 @@ body.has-ad #course.view.on{bottom:calc(100px + env(safe-area-inset-bottom))}
 .crs-wrap:not(.crs-listm) .crs-card[data-crs-card]{flex-wrap:wrap}
 .crs-fx{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(91,45,134,.14);font-size:11px;color:#6C647A;line-height:1.45}.crs-fx b{display:block;font-size:13px;color:#1E1430;font-weight:700}.crs-fx b.g{color:#0E7A5A}.crs-fx b.w{color:#8A5A00}
 #crsFChip.f{border:1.5px solid #0FA68C;color:#0E7A5A;background:#E4F3EC;box-shadow:none}
+.crs-recb{display:block;width:100%;margin:10px 0 4px;border:1px dashed rgba(91,45,134,.45);border-radius:14px;background:rgba(255,255,255,.7);padding:12px;font:inherit;font-size:14px;font-weight:700;color:#5B2D86;cursor:pointer}
+.ct-run{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:13px 4px;font:inherit;text-align:left;color:var(--ink);cursor:pointer}.ct-run b{flex:1;font-size:14px}.ct-run i{font-style:normal;font-size:13px;color:var(--ink-3)}
 .crs-fnote{font-size:12px;color:#5E4A6E;margin:8px 4px 0;line-height:1.6}.crs-fnote button{border:0;background:none;font:inherit;font-weight:700;color:#5B2D86;padding:0 0 0 4px;cursor:pointer}
 .crs-sgm{width:11px;height:11px;border-radius:3px;background:#F2A93B;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .crs-mk{width:12px;height:12px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
@@ -2985,7 +2987,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.46';
+const APPVER='22.47';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12511,6 +12513,7 @@ const CR={
   /* 코스 후보가 안 나온 까닭 — 기록 화면에 그대로 적는다(조용히 빠지지 않게) */
   why(trIn){ try{ const tr=(trIn||[]).filter(p=>p&&isFinite(p.lat)&&isFinite(p.lon)&&Math.abs(p.lat)>0.1); if(tr.length<10)return '경로가 저장되지 않은 기록이에요.';
       const P=CR.pieces(tr), best=P.reduce((a,p)=>Math.max(a,CR.len(p)),0), need=400+CR.PATH_MIN;
+      if(best<100)return '경로가 거의 없는 기록이에요 — GPS 없이 남겼거나 가져온 기록은 추천할 수 없어요.';
       if(best<need)return `쉬지 않고 이어 달린 길이 ${(best/1000).toFixed(2)}km예요. 출발·도착 쪽 200m씩은 잘라내서(사는 곳이 드러나지 않게) ${(need/1000).toFixed(1)}km 넘게 이어 달려야 코스로 추천할 수 있어요.${P.length>1?' GPS가 끊기거나 멈춘 뒤 60m 넘게 떨어진 곳에서 다시 시작하면 길이 나뉘어요.':''}`;
       return '같은 곳을 여러 번 오가거나 바퀴 길이가 고르지 않아 코스 선을 하나로 만들지 못했어요.'; }catch(e){ return ''; } },
   hv(a,b){ const R=6371000,k=Math.PI/180,dA=(b.lat-a.lat)*k,dO=(b.lon-a.lon)*k,s=Math.sin(dA/2)**2+Math.cos(a.lat*k)*Math.cos(b.lat*k)*Math.sin(dO/2)**2; return 2*R*Math.asin(Math.min(1,Math.sqrt(s))); },
@@ -12806,7 +12809,7 @@ function crsCards(){
         <div class="crs-rb"><div class="crs-rn">${ESC(crsNmBy(c.name).nm)}</div>
           <div class="crs-rm"><b>${c.kind==='loop'?'한 바퀴':'이어진 길'} ${crsKmTxt(c.km)}km</b> · ${crsDistTxt(c.nd)} 거리${crsNmBy(c.name).by?`<span class="crs-by">${ESC(crsNmBy(c.name).by)}코스</span>`:''}</div>${(tp=>tp.length?`<div class="crs-rt">${tp.map(x=>x[1]?`<span class="${x[1]}">${x[0]}</span>`:x[0]).join(' · ')}</div>`:'')(CT.parts(c.tg))}
 </div>
-        <button type="button" class="crs-rlike${on?' on':''}" data-crs-like="${ESC(c.id)}" aria-pressed="${on}" aria-label="좋아요 ${c.likes||0}">${LIKE_SVG}<span>${(c.likes||0).toLocaleString('ko-KR')}</span></button></article>`; }).join('')}${rest>0?`<button type="button" class="crs-more" data-crs-more="1">${Math.min(8,rest)}곳 더 보기</button>`:''}</div>${fn&&allN.length>near.length?crsFNote(allN):''}`;
+        <button type="button" class="crs-rlike${on?' on':''}" data-crs-like="${ESC(c.id)}" aria-pressed="${on}" aria-label="좋아요 ${c.likes||0}">${LIKE_SVG}<span>${(c.likes||0).toLocaleString('ko-KR')}</span></button></article>`; }).join('')}${rest>0?`<button type="button" class="crs-more" data-crs-more="1">${Math.min(8,rest)}곳 더 보기</button>`:''}</div>${fn&&allN.length>near.length?crsFNote(allN):''}<button type="button" class="crs-recb" data-crs-rec="1">＋ 내 코스 추천하기</button>`;
   return near.map(c=>{ const st=crsStart(c,pt), bg=crsBig(c,T), go=`https://map.kakao.com/link/to/${encodeURIComponent(crsNmBy(c.name).nm)},${st.p.lat.toFixed(6)},${st.p.lon.toFixed(6)}`, on=mine.has(c.id);
     const nb=crsNmBy(c.name);
     return `<article class="crs-card${c.id===CRS.sel?' sel':''}" data-crs-card="${ESC(c.id)}">
@@ -12896,9 +12899,39 @@ function crsSvgMap(near,pt,sel,st,turn){ const host=$('crsMap'), lm=CRS.mode!=='
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="코스 지도"><rect width="${W}" height="${H}" fill="#E9ECE4"/>${others}${s}${sel&&sel.tg&&sel.tg.p?sel.tg.p.map(p=>`<rect x="${(+X(p)-6).toFixed(1)}" y="${(+Y(p)-6).toFixed(1)}" width="12" height="12" rx="3" fill="#F2A93B" stroke="#fff" stroke-width="2"/>`).join(''):''}${st?dot(st.p,'#0E9B72',6):''}${turn?dot(turn,'#E35A32',6):''}${pt?`<circle cx="${X(pt)}" cy="${Y(pt)}" r="16" fill="#3E86D6" opacity=".2"/>`+dot(pt,'#3E86D6',7):''}</svg>`; }
 
 /* 지난 기록의 코스 카드 — 이 기록에서 찾은 코스가 승인된 코스면 좋아요, 이미 추천했으면 상태, 아니면 '회원에게 추천하기' */
+/* 내 코스 추천하기 — ① 로그인 ② 이 기록에서 코스 선을 찾고 ③ 누가 먼저 등록한 코스면 안내 창 ④ 내가 이미 추천했으면 상태 안내 ⑤ 아니면 등록 절차(체크사항 고르기) */
+async function crsRecommend(r){ try{
+  if(!(FB&&FB.user)){ toast('구글 로그인(설정 › 클라우드)하면 추천할 수 있어요'); return; }
+  try{ await TRK.load(r); }catch(e){} const tr=Array.isArray(r.track)?r.track:null;
+  const C=tr&&tr.length>=10?CR.ofRun(tr):[];
+  if(!C.length){ await askSheet({title:'이 기록은 추천할 수 없어요',yes:'확인',no:'닫기',html:`<p style="margin:0;line-height:1.7">${ESC((tr&&CR.why(tr))||'경로가 저장되지 않은 기록이에요.')}</p>`}); return; }
+  await crsLoad(true);
+  let hit=null; for(const cc of C){ hit=(CRS.L||[]).find(x=>CR.sameAs({kind:cc.kind,pts:cc.pts},[{kind:x.kind,pts:CR.enc(x.pts)}])); if(hit)break; }
+  const c=C[0], pts=CR.resample(c.pts,Math.max(10,c.m/400)), kl=c.kind==='loop'?'한 바퀴':'이어진 길';
+  if(hit){ const on=crsMine().has(hit.id), nb=crsNmBy(hit.name);
+    const ok=await askSheet({title:'이미 등록된 코스예요',yes:on?'확인':'좋아요 누르기',no:'닫기',
+      html:`<div style="display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center">${crsSvg(hit.pts,{w:96,h:96})}<div><b style="font-size:16px">${ESC(nb.nm)}</b>${nb.by?` <span class="crs-by">${ESC(nb.by)}코스</span>`:''}
+        <p class="meta" style="margin:6px 0 0;line-height:1.6">${hit.kind==='loop'?'한 바퀴':'이어진 길'} ${crsKmTxt(hit.km)}km · 좋아요 ${(hit.likes||0).toLocaleString('ko-KR')}개</p></div></div>
+        <p style="margin:12px 0 0;line-height:1.7">이 길은 먼저 등록된 코스가 있어서 새로 등록하지 않아요.${on?' 이미 좋아요를 누른 코스예요.':' 좋았다면 좋아요로 추천을 보태 주세요.'}</p>`});
+    if(ok&&!on){ await crsLike(hit.id,true); if(crsMine().has(hit.id))toast('좋아요를 눌렀어요'); }
+    return; }
+  const rec=crsReqs().slice().reverse().find(x=>CR.sameAs({kind:c.kind,pts},[{kind:x.kind,pts:x.pts}]));
+  if(rec){ const st={new:'관리자가 검토하고 있어요.',ok:'승인되어 코스 추천에 올라갔어요.',no:'반려된 추천이에요.'};
+    await askSheet({title:'이미 추천한 코스예요',yes:'확인',no:'닫기',html:`<p style="margin:0;line-height:1.7">이 코스(${kl} ${crsKmTxt(rec.km)}km)는 전에 추천했어요. ${st[rec.st]||''}</p>`}); return; }
+  await crsAskAfter(r,true);
+}catch(e){ toast('추천 화면을 열지 못했어요 · 연결 확인'); } }
+/* 기록 고르기 — 코스추천 화면의 '내 코스 추천하기' */
+async function crsPickRun(){ const L=RUNS.filter(r=>r&&isRun(r)&&(+r.km||0)>=0.9).slice(-8).reverse(); CRS._pick=L;
+  if(!L.length){ await askSheet({title:'내 코스 추천하기',yes:'확인',no:'닫기',html:'<p style="margin:0;line-height:1.7">추천할 기록이 아직 없어요. 0.9km 넘게 달린 기록이 있으면 여기에서 고를 수 있어요.</p>'}); return; }
+  CRS._pk=null;
+  await askSheet({title:'내 코스 추천하기',yes:'닫기',no:'취소',html:`<p class="meta" style="margin:0 0 8px;line-height:1.6">어느 기록의 길을 추천할까요? 먼저 등록된 코스가 있으면 알려 드려요.</p>`+L.map((r,i)=>{ const d=ldate(r.date);
+    return `<button type="button" class="ct-run" data-crs-pick="${i}"><b>${+d.slice(5,7)}.${+d.slice(8,10)} ${ESC((TYPES[r.type]||{}).nm||r.name||'달리기')}</b><i>${(+r.km).toFixed(2)}km</i></button>`; }).join('')});
+  const r=CRS._pk; CRS._pk=null; if(r)setTimeout(()=>crsRecommend(r),260); }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-crs-pick]'); if(!b)return; CRS._pk=(CRS._pick||[])[+b.dataset.crsPick]||null; const x=document.querySelector('#askSheet [data-ask="0"]'); if(x)x.click(); });
 async function crsRunCard(r){ const host=$('rvCrs'); if(!host)return; host.hidden=true; host.innerHTML='';
   try{ if(!r||!isRun(r))return; const tok=host._tok=(host._tok||0)+1;
     try{ await TRK.load(r); }catch(e){} const tr=Array.isArray(r.track)?r.track:null; if(!tr||tr.length<10)return;
+    const recBtn='<button type="button" class="btn ghost" id="rvCrsRec" style="margin-top:10px">내 코스 추천하기</button>', bindRec=()=>{ const b=$('rvCrsRec'); if(b)b.onclick=async()=>{ await crsRecommend(r); crsRunCard(r); }; };
     const C=CR.ofRun(tr); if(!C.length){ const w=CR.why(tr); if(w){ host.innerHTML=`<div class="hh"><b>코스</b></div><p class="meta" style="margin:4px 2px 2px;line-height:1.6">이 기록은 코스로 추천할 수 없어요 — ${ESC(w)}</p>`; host.hidden=false; } return; }
     await crsLoad(); if(host._tok!==tok||!host.isConnected)return;
     let hit=null; for(const cc of C){ hit=(CRS.L||[]).find(x=>CR.sameAs({kind:cc.kind,pts:cc.pts},[{kind:x.kind,pts:CR.enc(x.pts)}])); if(hit)break; }
@@ -12906,12 +12939,12 @@ async function crsRunCard(r){ const host=$('rvCrs'); if(!host)return; host.hidde
     const rec=hit?null:crsReqs().slice().reverse().find(x=>CR.sameAs({kind:c.kind,pts},[{kind:x.kind,pts:x.pts}]));
     const head=`<div class="hh"><b>코스</b></div>`;
     if(hit){ const on=crsMine().has(hit.id);
-      host.innerHTML=`${head}<p class="meta" style="margin:4px 2px 10px;line-height:1.6"><b style="color:var(--ink)">${ESC(hit.name)}</b>${crsJosa2(hit.name)} 뛴 기록이에요</p><button type="button" class="crs-like${on?' on':''}" id="rvCrsLike" aria-pressed="${on}">${LIKE_SVG}좋아요 ${(hit.likes||0).toLocaleString('ko-KR')}</button>`;
-      $('rvCrsLike').onclick=async()=>{ await crsLike(hit.id,true); crsRunCard(r); }; }
+      host.innerHTML=`${head}<p class="meta" style="margin:4px 2px 10px;line-height:1.6"><b style="color:var(--ink)">${ESC(hit.name)}</b>${crsJosa2(hit.name)} 뛴 기록이에요</p><button type="button" class="crs-like${on?' on':''}" id="rvCrsLike" aria-pressed="${on}">${LIKE_SVG}좋아요 ${(hit.likes||0).toLocaleString('ko-KR')}</button><div>${recBtn}</div>`;
+      $('rvCrsLike').onclick=async()=>{ await crsLike(hit.id,true); crsRunCard(r); }; bindRec(); }
     else if(rec){ const st={new:'검토 중',ok:'승인 — 코스 추천에 올라갔어요',no:'반려'};
-      host.innerHTML=`${head}<p class="meta" style="margin:4px 2px 2px;line-height:1.6">이 코스(${kl} ${crsKmTxt(rec.km)}km)를 회원에게 추천했어요 · <b style="color:var(--ink)">${st[rec.st]||rec.st}</b></p>`; }
-    else { host.innerHTML=`${head}<div style="display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;margin:6px 0 10px">${crsSvg(pts,{w:72,h:72})}<p class="meta" style="margin:0;line-height:1.6">이 기록에 <b style="color:var(--ink)">${kl} ${crsKmTxt(km)}km</b> 코스가 있어요. 다른 러너에게 추천해 보세요.</p></div><button type="button" class="btn" id="rvCrsGo">이 코스 회원에게 추천하기</button>`;
-      $('rvCrsGo').onclick=async()=>{ if(!(FB&&FB.user)){ toast('구글 로그인(설정 › 클라우드)하면 추천할 수 있어요'); return; } await crsAskAfter(r,true); crsRunCard(r); }; }
+      host.innerHTML=`${head}<p class="meta" style="margin:4px 2px 2px;line-height:1.6">이 코스(${kl} ${crsKmTxt(rec.km)}km)를 회원에게 추천했어요 · <b style="color:var(--ink)">${st[rec.st]||rec.st}</b></p>${recBtn}`; bindRec(); }
+    else { host.innerHTML=`${head}<div style="display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;margin:6px 0 10px">${crsSvg(pts,{w:72,h:72})}<p class="meta" style="margin:0;line-height:1.6">이 기록에 <b style="color:var(--ink)">${kl} ${crsKmTxt(km)}km</b> 코스가 있어요. 다른 러너에게 추천해 보세요.</p></div><button type="button" class="btn" id="rvCrsGo">내 코스 추천하기</button>`;
+      $('rvCrsGo').onclick=async()=>{ await crsRecommend(r); crsRunCard(r); }; }
     host.hidden=false;
   }catch(e){ console.warn('run card',e); } }
 const crsJosa2=w=>{ const t=String(w).trim(), c=t.charCodeAt(t.length-1); return c>=0xAC00&&c<=0xD7A3?((c-0xAC00)%28?'을':'를'):'을(를)'; };
@@ -12931,6 +12964,7 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('[data-crs-retry]')){ CRS.err=null; crsPaint(); await crsLoad(true); crsPaint(); return; }
   const h=e.target.closest('[data-crs-hit]'); if(h){ const x=(CRS.hits||[])[+h.dataset.crsHit]; if(x)crsSetPt({lat:x.lat,lon:x.lon,name:x.name}); return; }
   const lk=e.target.closest('[data-crs-like]'); if(lk){ crsLike(lk.dataset.crsLike); return; }
+  if(e.target.closest('[data-crs-rec]')){ crsPickRun(); return; }
   if(e.target.closest('[data-crs-fall]')){ CRS.f={}; DEV.store.set('crsF',CRS.f); CRS.sel=null; const m=$('crsMap'); if(m)m._fit=null; crsPaint(); toast('전체 코스를 보여요'); return; }
   if(e.target.closest('#crsFChip')){ const f=crsF(), has=(a,v)=>(a||[]).includes(v), ck=(k,v,t)=>`<label class="ct-ck"><input type="checkbox" data-ctf="${k}"${v?' checked':''}> ${t}</label>`;
     const ok=await askSheet({title:'어떤 코스를 볼까요?',yes:'이 조건으로 보기',no:'취소',html:`<p class="meta" style="margin:0">체크한 것만 나와요 · 체크가 없으면 전체</p>
