@@ -2990,7 +2990,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.48';
+const APPVER='22.49';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -6067,6 +6067,9 @@ function onPos(pos){
    GPS가 만든 숫자가 된다(차 안에서도 151이 나왔다). 이제 아래 셋 중 하나라도 걸리면 '—'.
    1) 간격이 들쭉날쭉 — 발걸음은 일정하다. 차 진동·손 흔들림은 아니다
    2) 사람 걸음 범위 밖 3) GPS 속도가 발로 낼 수 없는 속도 */
+/* 1km(구간) 케이던스 = 그 사이에 잰 값의 평균. 전엔 1km를 넘는 그 순간의 값 하나를 적어, 걷다가 1km를 넘으면 그 1km가 통째로 126이 됐다
+   (실제 기록 2026-12-02: 구간 평균 174·163인데 1km 줄은 126). 표본이 10개(약 5초) 안 되면 순간 값 */
+function lapCadAvg(c0){ try{ const a=(S.cad&&S.cad.corr||[]).slice(c0||0); return a.length>=10?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null; }catch(e){ return null; } }
 function cadence(){
   const c=S.cad; if(c)c.srcNow=null;
   { const X=EXTCAD.now(); if(X&&c&&!S.overSince){ const p=curPace(); if(!(isFinite(p)&&p<143)){ c.srcNow='w'; if(!c.lastAt||performance.now()-c.lastAt>3000){ c.spm=X; } return X; } } }
@@ -6486,7 +6489,7 @@ function onTick(){
   if(km>=1&&Math.floor(km)-S.lapKm>1){ const dtA=S.elapsed-S.lapStart.t, ddA=km-S.lapStart.d, per=ddA>0?dtA/ddA:NaN;
     while(Math.floor(km)-S.lapKm>1&&isFinite(per)){ S.lapKm++; const seg=S.lapKm-S.lapStart.d;
       S.splits.push({km:S.lapKm,time:per*seg,pace:per,hr:null,cad:null,est:true}); S.liveRows.push({kind:'lap',nm:`${S.lapKm}km`,actual:per,time:per*seg,note:'GPS 끊김 — 추정'});
-      S.lapStart={d:S.lapKm,t:S.lapStart.t+per*seg,h:S.hr.samples.length,seg:S.segIx}; } }
+      S.lapStart={d:S.lapKm,t:S.lapStart.t+per*seg,h:S.hr.samples.length,seg:S.segIx,c:(S.cad&&S.cad.corr?S.cad.corr.length:0)}; } }
   if(Math.floor(km)>S.lapKm&&km>=1){
     S.lapKm=Math.floor(km);
     const dt=S.elapsed-S.lapStart.t, dd=km-S.lapStart.d;
@@ -6496,10 +6499,10 @@ function onTick(){
     const lgPace=!S.extra&&lg&&lg.pace?[lg.pace[0]+(lg.hard?S.adj:0),lg.pace[1]+(lg.hard?S.adj:0)]:null;
     const lapHR=hs.length?Math.round(hs.reduce((a,b)=>a+b,0)/hs.length):null;
     const lapPace=dd>0.1?dt/dd:NaN;
-    const lapCad=cadence()||null;
+    const lapCad=lapCadAvg(S.lapStart.c)||cadence()||null;
     const lapEst=!!(S.gpsGap||(S.gapEndEl&&S.elapsed-S.gapEndEl<3));
     S.splits.push(Object.assign({km:S.lapKm,time:dt,pace:lapPace,hr:lapHR,cad:lapCad},lapEst?{est:true}:{},(S.lapLock||0)>=dt*0.5&&lapHR?{hrOff:true}:{})); S.lapLock=0;
-    S.lapStart={d:km,t:S.elapsed,h:S.hr.samples.length,seg:S.segIx};
+    S.lapStart={d:km,t:S.elapsed,h:S.hr.samples.length,seg:S.segIx,c:(S.cad&&S.cad.corr?S.cad.corr.length:0)};
 
     /* 1km마다 무조건 — 몇 킬로 · 이번 1km 페이스 · 총 거리 · 평균 페이스. 판정·지시는 그 뒤에 붙는다 */
     const avgP=km>0?S.elapsed/km:NaN, planKm=(s&&s.dist&&S.act==="run"&&(s.type!=="free"||s.race||s.ftgt))?+s.dist:null   /* 대회 날은 남은 거리를 말한다 */, leftK=planKm?Math.max(0,planKm-km):null;
@@ -6821,7 +6824,7 @@ function finish(completed){
   /* 마지막 1km(또는 남은 거리)도 스플릿에 — 정확히 10.00km에서 끝나면 10번째가 빠졌다 */
   { const fk=S.dist/1000, ls=S.lapStart||{d:0,t:0,h:0}, ld=fk-ls.d, lt=S.elapsed-ls.t;
     if(ld>=0.1&&lt>0){ const hh=S.hr.samples.slice(ls.h||0);
-      S.splits.push({km:ld>=0.97?S.lapKm+1:+fk.toFixed(2),time:lt,pace:lt/ld,hr:hh.length?Math.round(hh.reduce((a,b)=>a+b,0)/hh.length):null,cad:null,part:ld<0.97?+ld.toFixed(2):null}); } }
+      S.splits.push({km:ld>=0.97?S.lapKm+1:+fk.toFixed(2),time:lt,pace:lt/ld,hr:hh.length?Math.round(hh.reduce((a,b)=>a+b,0)/hh.length):null,cad:lapCadAvg(ls.c),part:ld<0.97?+ld.toFixed(2):null}); } }
   if(S.extra){ const dd=(S.dist/1000)-S.segStart.d,dt=S.elapsed-S.segStart.t, hs=S.hr.segSamples;
     if(dd>0.02)S.segRecords.push({nm:'추가',plan:null,actual:dt/dd,dist:dd,time:dt,hard:false,tol:null,extra:true,
       hr:hs.length?Math.round(hs.reduce((a,b)=>a+b,0)/hs.length):null,hrTop:hs.length?(heldMax(hs,5)||Math.max(...hs)):null,hrLow:hs.length?Math.min(...hs):null,hrEnd:hs.length?hs[hs.length-1]:null,drop:null,cad:null}); }
@@ -7048,7 +7051,7 @@ function renderSummary(completed){
     ap:S.apN?{n:S.apN,sec:Math.round(S.apSec||0)}:null,   /* 자동 일시정지 — 횟수·뺀 시간 */
     gq:S.gq?{n:S.gq.n,bad:S.gq.bad,acc:S.gq.n?Math.round(S.gq.sum/S.gq.n):null,max:S.gq.max,gapN:S.gapN||0,gapSec:Math.round(S.gq.gapSec||0),rearm:S.gq.rearm||0,err:S.gq.err||0}:null,   /* GPS 품질 */   /* 화면 꺼짐·다른 앱으로 위치를 못 받은 시간 */
     hrAvg,hrMax:Math.max(heldMax(S.hr.samples,5)||S.hr.max||0,hrAvg||0)||null,   /* 최고는 평균보다 낮을 수 없다 — 값이 1~2씩 흔들리면 '5초 유지' 값이 평균보다 낮게 나왔다(평균 138 · 최고 137, 2026-11-17 시험) */   /* 최고 심박 = 5초 넘게 유지된 값 — 광학 센서가 한 번 튄 값이 아니라 */
-    hrMaxHeld:heldMax(S.hr.samples,30),drift:S.drift||null,cadAvg,cadRun:(()=>{ const a=cc.filter(v=>v>=130); return a.length>20&&a.length<cc.length*0.97?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null; })(),cadWhy,cadSrc:(cadAvg&&S.cad&&(S.cad.wN||0)>cc.length/2)?'dev':undefined,cal,calW:(PROF.w||null),calWalkKm:useW?calSplit.walkKm:undefined,mv:(()=>{ try{ const m=moveSplit((S.pts||[]).filter(p=>isFinite(p.t)&&!p.veh).map(p=>({lat:p.lat,lon:p.lon,t:p.t/1000,c:p.cad||null}))); if(!m)return undefined;
+    hrMaxHeld:heldMax(S.hr.samples,30),drift:S.drift||null,cadAvg,cadRun:(()=>{ const a=cc.filter(v=>v>=140);   /* 달린 부분 = 1분 140보 이상 — 거리·열량에서 걷기와 달리기를 가르는 기준(mvKind)과 같게. 전엔 130이라 빠른 걸음(130~139)이 달린 부분에 섞였다 */ return a.length>20&&a.length<cc.length*0.97?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null; })(),cadWhy,cadSrc:(cadAvg&&S.cad&&(S.cad.wN||0)>cc.length/2)?'dev':undefined,cal,calW:(PROF.w||null),calWalkKm:useW?calSplit.walkKm:undefined,mv:(()=>{ try{ const m=moveSplit((S.pts||[]).filter(p=>isFinite(p.t)&&!p.veh).map(p=>({lat:p.lat,lon:p.lon,t:p.t/1000,c:p.cad||null}))); if(!m)return undefined;
       let lim=5, P; do{ P=[]; m.parts.forEach(x=>{ const L=P[P.length-1]; if(L&&(L.k===x.k||x.d<lim))L.d+=x.d; else P.push({k:x.k,d:x.d}); }); lim*=2; }while(P.length>300);
       return {run:Math.round(m.run),walk:Math.round(m.walk),stop:Math.round(m.stop),tot:Math.round(m.tot),parts:P.map(x=>({k:x.k,d:Math.round(x.d)}))}; }catch(e){ return undefined; } })(),asc:isFinite(S.asc)?Math.round(S.asc):null,desc:isFinite(S.desc)?Math.round(S.desc):null,
     ceilSec:Math.round(S.ceilSec),ceilRatio:+ceilRatio.toFixed(3),
@@ -13401,7 +13404,7 @@ function promiseRows(r,s){
     if(tgt){ const km=mp.reduce((a,g)=>a+(+g.km||0),0), sec=mp.reduce((a,g)=>a+(+g.sec||0),0), avg=km>0&&sec>0?sec/km:mp[0].pace;
       rows.push([`목표 속도 ${fmtPace(tgt)}${km?` · ${fmtKm1(km)}km`:''}`,`평균 ${fmtPace(avg)}`,Math.abs(avg-tgt)<=5?'ok':'bad']); } }
   if(T.judgeBy==='distance'&&r.distRatio<th.dist)kind='short';
-  /* 케이던스 목표는 달린 부분(130보/분↑)으로 본다 — 전엔 걸은 시간까지 평균해 20분 중 11분 걸은 날 '평균 114 ✗'(실제 화면 2026-11-26) */
+  /* 케이던스 목표는 달린 부분(140보/분↑)으로 본다 — 전엔 걸은 시간까지 평균해 20분 중 11분 걸은 날 '평균 114 ✗'(실제 화면 2026-11-26) */
   if(r.cadGoal){ const cv=r.cadRun||r.cadAvg; rows.push([`케이던스 목표 ${r.cadGoal}`,cv?`${r.cadRun?'달린 부분 ':''}평균 ${cv}`:'못 잼',cv&&cv>=r.cadGoal-2?'ok':'bad']); }
   if(r.talk) rows.push(['숨 확인 (말하기 테스트)',['','한 문장 편함 — 환기 역치 아래','끊어 말함 — 역치 근처','말하기 힘듦 — 역치 위'][r.talk],r.talk===1?'ok':r.talk===3?'bad':'']);
   /* 세트가 있는 날 — 사이 쉬기·준비·마무리도 약속의 일부다 */
@@ -13427,13 +13430,17 @@ function promiseRows(r,s){
     else rows.push(['보통(Z3) 시간',`${Math.round(z[2]/zt*100)}% (기준 30%)`,z[2]/zt>0.3?'bad':'ok']); }
   /* 속도는 지켰는데 거리가 모자란 쉬운 날 — '약속대로'라고만 하면 4km/8km에도 같은 말이 나갔다. 판정(지킴)은 그대로, 말만 사실대로 */
   if(kind==='kept'&&T.judgeBy!=='distance'&&r.distRatio!=null&&r.distRatio<th.dist)kind='keptShort';
+  /* 계획의 25%도 안 뛴 기록은 속도·심박으로 판정하지 않는다 — 목록(runPass)과 끝낸 직후 화면('판정 불가 — ○%만 기록')은 이미 그랬는데 기록 화면만 '심박 초과'를 냈다
+     (실제 기록 2026-12-02: 8km 중 1.26km·10분에 '심박 초과'). 거리 줄은 그대로 ✗, 나머지 줄은 참고(색 없음) */
+  if(r.distRatio!=null&&r.distRatio<0.25&&T.judgeBy!=='complete'){ rows.forEach((x,i)=>{ if(i>0&&(x[2]==='bad'||x[2]==='ok'))x[2]=''; });
+    rows.push(['판정',`계획의 ${Math.round(r.distRatio*100)}%만 뛰어 속도·심박은 판정하지 않음`,'']); kind='partial'; }
   return {rows,kind};
 }
 /* 판정을 소리로 말할 때의 문장 — 화면은 짧은 꼬리표, 음성은 문장(2026-11-18) */
-const VERD_SAY={rwkept:'끝까지 해냈습니다. 가지런했습니다',rwshort:'중간에 끝냈습니다. 다음 훈련에 반영합니다',rwpain:'통증이 있어 다음 단계를 낮춥니다',short0:'기록이 짧아 판정하지 않았습니다',kept:'약속대로 가지런하게 뛰었습니다',keptShort:'속도는 약속대로였지만 거리가 모자랐습니다',softfast:'회차는 고르게 뛰었지만 목표보다 빨랐습니다',fast:'약속한 속도보다 빨랐습니다',spread:'뒤 회차로 갈수록 느려졌습니다',slow:'회차 목표 속도에 못 미쳤습니다',off:'구간 속도가 목표에서 벗어났습니다',offFast:'구간 속도가 목표보다 빨랐습니다',offSlow:'구간 속도가 목표에 못 미쳤습니다',short:'약속한 거리에 못 미쳤습니다',hr:'심박이 상한을 넘은 시간이 길었습니다',easyreps:'고르고 가볍게 끝냈습니다'};
+const VERD_SAY={rwkept:'끝까지 해냈습니다. 가지런했습니다',rwshort:'중간에 끝냈습니다. 다음 훈련에 반영합니다',rwpain:'통증이 있어 다음 단계를 낮춥니다',short0:'기록이 짧아 판정하지 않았습니다',partial:'계획의 일부만 뛰어 판정하지 않았습니다',kept:'약속대로 가지런하게 뛰었습니다',keptShort:'속도는 약속대로였지만 거리가 모자랐습니다',softfast:'회차는 고르게 뛰었지만 목표보다 빨랐습니다',fast:'약속한 속도보다 빨랐습니다',spread:'뒤 회차로 갈수록 느려졌습니다',slow:'회차 목표 속도에 못 미쳤습니다',off:'구간 속도가 목표에서 벗어났습니다',offFast:'구간 속도가 목표보다 빨랐습니다',offSlow:'구간 속도가 목표에 못 미쳤습니다',short:'약속한 거리에 못 미쳤습니다',hr:'심박이 상한을 넘은 시간이 길었습니다',easyreps:'고르고 가볍게 끝냈습니다'};
 const dbLab=t=>String(t||'').replace(/<[^>]*>/g,'').replace(/\s+\d.*$/,'').trim();   /* 돌아보기 항목 이름만 — '거리 약속 9km' → '거리 약속' */
 const verdSay=txt=>{ const k=Object.keys(VERD).find(x=>VERD[x][0]===txt); return (k&&VERD_SAY[k])||txt; };
-const VERD={rwkept:['완주 — 가지런했습니다','ok'],rwshort:['중도 종료 — 다음 반영','mid'],rwpain:['통증 → 다음 단계↓','mid'],short0:['짧아 판정 없음','mid'],kept:['가지런했습니다 — 약속대로','ok'],keptShort:['속도는 약속대로 · 거리는 모자람','mid'],softfast:['회차 가지런 · 빠름','mid'],fast:['속도 초과','bad'],spread:['뒤 회차 늦어짐','bad'],
+const VERD={rwkept:['완주 — 가지런했습니다','ok'],rwshort:['중도 종료 — 다음 반영','mid'],rwpain:['통증 → 다음 단계↓','mid'],short0:['짧아 판정 없음','mid'],partial:['일부만 뛰어 판정 없음','mid'],kept:['가지런했습니다 — 약속대로','ok'],keptShort:['속도는 약속대로 · 거리는 모자람','mid'],softfast:['회차 가지런 · 빠름','mid'],fast:['속도 초과','bad'],spread:['뒤 회차 늦어짐','bad'],
   slow:['회차 목표 미달','mid'],off:['구간 속도 벗어남','mid'],offFast:['구간 속도 빠름','mid'],offSlow:['구간 속도 미달','mid'],short:['거리 미달','mid'],hr:['심박 초과','mid'],easyreps:['고르고 가볍게 끝남','ok']};
 
 /* ───────── 결과 화면 ─────────
@@ -13587,7 +13594,7 @@ function patternOf(r,kind){
 }
 function openAfterDec(r,s){
   const pr=promiseRows(r,s), kind=pr.kind;
-  if(!kind||kind==='kept'||kind==='keptShort'||kind==='hr'){ return false; }
+  if(!kind||kind==='kept'||kind==='keptShort'||kind==='hr'||kind==='partial'){ return false; }
   const T=TYPES[s.type]||{}, th=r.th||judgeTh();
   const nextHard=nextOf(['interval','threshold','goalpace','rep','tt'],todayStr(),3);
   const opts=[]; let say='', ev=[];
@@ -16748,6 +16755,8 @@ function afterOpts(r,s){
     opts.push({id:'tight3',t:`다음 ${T.nm} 목표 3초 조이기`,why:'힘듦 상승',rec:false,apply:()=>{ ADJ[s.type]=(ADJ[s.type]||0)-3; DEV.store.set('adj',ADJ); }});
   } else if(kind==='hr'){
     say='심박 초과(더위·피로) → 다음 이지 주의';
+  } else if(kind==='partial'){
+    say=`계획의 ${Math.round((r.distRatio||0)*100)}%만 뜀 · 판정 없음 → 오늘 안에 홈에서 '이어서 뛰기' 가능`;
   } else if(kind==='keptShort'){
     say='속도는 약속대로 · 거리 모자람 → 오늘 안에 홈에서 \'이어서 뛰기\' 가능';
   } else if(kind==='kept'||kind==='softfast'){
