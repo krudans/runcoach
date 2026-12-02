@@ -1994,6 +1994,7 @@ body.has-ad #course.view.on{bottom:calc(100px + env(safe-area-inset-bottom))}
 .crs-lab.on{background:#5B2D86;color:#fff}
 .sum-crsl{margin-top:10px}
 .sum-crsl .crs-like{margin-top:8px}
+.crs-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}.crs-sub span{font-size:12px;color:var(--ink-3)}.crs-sub b{color:var(--ink);font-weight:700}.crs-sub .crs-like{padding:5px 10px;font-size:12px;border-radius:10px}
 .msheet{position:fixed;inset:0;z-index:80;background:rgba(42,22,56,.38);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s}
 .msheet.up{opacity:1}
 .ms-card{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:6px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .2s}
@@ -3050,7 +3051,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.58';
+const APPVER='22.59';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -13067,7 +13068,7 @@ async function crsRunCard(r){ const host=$('rvCrs'); if(!host)return; host.hidde
     const recBtn='<button type="button" class="btn ghost" id="rvCrsRec" style="margin-top:10px">내 코스 추천하기</button>', bindRec=()=>{ const b=$('rvCrsRec'); if(b)b.onclick=async()=>{ await crsRecommend(r); crsRunCard(r); }; };
     const C=CR.ofRun(tr); if(!C.length){ const w=CR.why(tr); if(w){ host.innerHTML=`<div class="hh"><b>코스</b></div><p class="meta" style="margin:4px 2px 2px;line-height:1.6">이 기록은 코스로 추천할 수 없어요 — ${ESC(w)}</p>`; host.hidden=false; } return; }
     await crsLoad(); if(host._tok!==tok||!host.isConnected)return;
-    let hit=crsMainHit(C)||crsAnyHit(C); const sub=!!hit&&!crsMainHit(C);
+    const hit=crsMainHit(C), subHit=hit?null:crsAnyHit(C);   /* 다안: 전체 경로(C[0])가 등록 코스면 그 코스 카드, 아니면 새 코스 + 지나간 코스 한 줄 */
     const c=C[0], pts=CR.resample(c.pts,Math.max(10,c.m/400)), km=+(c.m/1000).toFixed(c.kind==='loop'?2:1), kl=c.kind==='loop'?'한 바퀴':'이어진 길';
     const rec=hit?null:crsReqs().slice().reverse().find(x=>CR.sameAs({kind:c.kind,pts},[{kind:x.kind,pts:x.pts}]));
     const head=`<div class="hh"><b>코스</b></div>`;
@@ -13076,8 +13077,9 @@ async function crsRunCard(r){ const host=$('rvCrs'); if(!host)return; host.hidde
       $('rvCrsLike').onclick=async()=>{ await crsLike(hit.id,true); crsRunCard(r); }; $('rvCrsDis').onclick=async()=>{ await crsDislike(hit.id); crsRunCard(r); }; bindRec(); }
     else if(rec){ const st={new:'검토 중',ok:'승인 — 코스 추천에 올라갔어요',no:'반려'};
       host.innerHTML=`${head}<p class="meta" style="margin:4px 2px 2px;line-height:1.6">이 코스(${kl} ${crsKmTxt(rec.km)}km)를 회원에게 추천했어요 · <b style="color:var(--ink)">${st[rec.st]||rec.st}</b></p>${recBtn}`; bindRec(); }
-    else { host.innerHTML=`${head}<div style="display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;margin:6px 0 10px">${crsSvg(pts,{w:72,h:72})}<p class="meta" style="margin:0;line-height:1.6">이 기록에 <b style="color:var(--ink)">${kl} ${crsKmTxt(km)}km</b> 코스가 있어요. 다른 러너에게 추천해 보세요.</p></div><button type="button" class="btn" id="rvCrsGo">내 코스 추천하기</button>`;
-      $('rvCrsGo').onclick=async()=>{ await crsRecommend(r); crsRunCard(r); }; }
+    else { host.innerHTML=`${head}<div style="display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;margin:6px 0 10px">${crsSvg(pts,{w:72,h:72})}<p class="meta" style="margin:0;line-height:1.6">이 기록에 <b style="color:var(--ink)">${kl} ${crsKmTxt(km)}km</b> 코스가 있어요. 다른 러너에게 추천해 보세요.</p></div><button type="button" class="btn" id="rvCrsGo">내 코스 추천하기</button>${subHit?`<div class="crs-sub"><span>지나간 코스</span><b>${ESC(subHit.name)}</b><button type="button" class="crs-like${crsMine().has(subHit.id)?' on':''}" id="rvCrsSubLike" aria-pressed="${crsMine().has(subHit.id)}">${LIKE_SVG}좋아요 ${(subHit.likes||0).toLocaleString('ko-KR')}</button></div>`:''}`;
+      $('rvCrsGo').onclick=async()=>{ await crsRecommend(r); crsRunCard(r); };
+      const sl=$('rvCrsSubLike'); if(sl)sl.onclick=async()=>{ await crsLike(subHit.id,true); crsRunCard(r); }; }
     host.hidden=false;
   }catch(e){ console.warn('run card',e); } }
 const crsJosa2=w=>{ const t=String(w).trim(), c=t.charCodeAt(t.length-1); return c>=0xAC00&&c<=0xD7A3?((c-0xAC00)%28?'을':'를'):'을(를)'; };
