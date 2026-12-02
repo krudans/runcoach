@@ -665,7 +665,9 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:var(--ink);bac
 .pt-week #dayList{display:block!important}
 .pt-week #dayList>*:not(.pw.cur){display:none}
 .pt-week #plSchedSec{background:none;border:0;padding:0;margin-top:0}.pt-week #plSchedSec>.sec-hd{display:none}
-.pt-week .pw.cur .pd-rest i,.pt-week .pw.cur .pd-tx i,.pt-week .pw.cur .pw-tools,.pt-week .pw.cur .pw-note,.pt-week .pw.cur .pd-ed,.pt-week .pw.cur .pd-add,.pt-week .pw.cur .pw-cv{display:none}
+.pt-week .pw.cur .pd-rest i,.pt-week .pw.cur .pd-tx i,.pt-week .pw.cur .pw-note,.pt-week .pw.cur .pd-add,.pt-week .pw.cur .pw-cv{display:none}
+#plWarnBar{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:10px 12px;border:0;border-radius:12px;background:var(--warn-bg);color:var(--warn-ink);font:inherit;font-size:12px;font-weight:700;text-align:left;cursor:pointer}#plWarnBar[hidden]{display:none}
+#plWarnBar::after{content:'';margin-left:auto;flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}
 .pt-week .pw.cur.fold .pw-rows{display:block}
 .pt-week #plWkCap{display:block}
 .pt-all #plRemake{display:none}.pt-goal #plPaste,.pt-goal #plUndo{display:none!important}
@@ -1617,7 +1619,7 @@ html[data-theme="dark"] [stroke="#5B6A64" i]:not(.tc>svg *):not(.st-mv>svg *):no
   <div class="topline" hidden><b>플랜</b><span id="plSub">—</span>
     <span class="right" id="plTot">—</span></div>
   <div style="padding:0 16px">
-    <div class="ptabs" id="planTabs" hidden></div>
+    <div class="ptabs" id="planTabs" hidden></div><button type="button" id="plWarnBar" hidden></button>
     <div id="planSched">
       <section class="sec" id="plGoalSec" style="--sc:#5B2D86"><div class="sec-hd"><b>목표</b><button type="button" class="btn sm ghost" id="plGoalEdit" style="margin:0 0 0 auto;padding:6px 12px;width:auto;flex:none">목표 고치기</button></div><div id="planHead"></div><div id="plGoalList"></div></section>
       <section class="sec" id="plSchedSec" style="--sc:#1E9B5C"><div class="sec-hd"><b>일정</b></div><div id="planTools"></div>
@@ -1775,8 +1777,9 @@ html[data-theme="dark"] [stroke="#5B6A64" i]:not(.tc>svg *):not(.st-mv>svg *):no
   <div class="pad cq">
     <div class="card cq-title"><h2 id="cTitle">—</h2><div class="meta" id="cMeta">—</div></div>
     <div class="startbar"><button class="btn" id="btnStart">▶ 지금 시작</button><small>누르면 5초 뒤 기록이 시작돼요</small></div>
-    <div class="cq-row"><button type="button" class="cq-b" data-cq="hr"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><i id="cqL_hr">심박 기기</i><em id="cqS_hr"></em></button><button type="button" class="cq-b" data-cq="goal"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4h11l-2 4 2 4H6"/></svg></span><i id="cqL_goal">목표</i><em id="cqS_goal"></em></button><button type="button" class="cq-b" data-cq="music"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><i id="cqL_music">음악</i><em id="cqS_music"></em></button><button type="button" class="cq-b" data-cq="more"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></span><i id="cqL_more">더 보기</i><em id="cqS_more"></em></button></div>
+    <div class="cq-row"><button type="button" class="cq-b" data-cq="hr"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><i id="cqL_hr">심박 기기</i><em id="cqS_hr"></em></button><button type="button" class="cq-b" data-cq="goal"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4h11l-2 4 2 4H6"/></svg></span><i id="cqL_goal">목표</i><em id="cqS_goal"></em></button><button type="button" class="cq-b" data-cq="music"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><i id="cqL_music">음악</i><em id="cqS_music"></em></button><button type="button" class="cq-b" data-cq="st" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M5 9l7 2 7-2M12 11v5l-4 5M12 16l4 5"/></svg></span><i id="cqL_st">스트레칭</i><em id="cqS_st"></em></button><button type="button" class="cq-b" data-cq="more"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></span><i id="cqL_more">더 보기</i><em id="cqS_more"></em></button></div>
     <div class="cq-scrim" id="cqScrim" data-cqx="1" hidden></div>
+    <div class="cq-p" data-cqp="st" hidden><div class="cq-hd"><b>스트레칭 · 준비운동</b><button type="button" data-cqx="1" aria-label="닫기">✕</button></div></div>
     <div class="cq-p" data-cqp="hr" hidden><div class="cq-hd"><b>심박 기기</b><button type="button" data-cqx="1" aria-label="닫기">✕</button></div><div class="devnote" id="cDev" hidden></div><button class="btn ghost" id="btnHR">심박계 연결</button><div style="font-size:12px;color:var(--ink-3);margin-top:7px;text-align:center" id="hrState">미연결</div></div>
     <div class="cq-p" data-cqp="goal" hidden><div class="cq-hd"><b id="cqGoalT">목표</b><button type="button" data-cqx="1" aria-label="닫기">✕</button></div><div class="card" style="padding:10px 16px 8px"><div class="seglist" id="cSegs" style="margin-top:0"></div></div><div class="brief" id="cBrief"></div><div class="note" id="cNote" hidden></div><button type="button" class="btn sm ghost" id="cEdit" hidden style="margin:12px 0 0">✎ 훈련 수정 — 거리 · 시간 · 횟수 · 날짜</button><button class="btn sm ghost" id="cUnpaste" style="margin:12px 0 0" hidden>입력 훈련 삭제 · 일정 복원</button></div>
     <div class="cq-p" data-cqp="more" hidden><div class="cq-hd"><b>더 보기</b><button type="button" data-cqx="1" aria-label="닫기">✕</button></div><div class="idline" id="cCoach" role="note"><span class="idl-ic">🎧</span><div><b>이 훈련 기준 실시간 코칭</b><i>빠름 주황 · 느림 보라 · 소리 안내</i></div></div><details class="cset"><summary>코칭 설정</summary>
@@ -2497,6 +2500,7 @@ body.has-ad #course.view.on{bottom:calc(100px + env(safe-area-inset-bottom))}
 .tr-main{display:flex;align-items:center;justify-content:space-between;margin:6px 0}
 .tr-main b{font-size:58px;font-weight:700;line-height:1;letter-spacing:-1px}.tr-main span{font-size:16px;font-weight:700;color:var(--ink-3);margin-left:4px}
 .tr-map{flex:none;width:96px;height:96px;border-radius:14px;background:var(--panel-2);overflow:hidden}.tr-map svg{width:96px;height:96px;display:block}
+.tr-vb{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--ok-bg);color:var(--ok-ink)}.tr-vb.mid{background:var(--warn-bg);color:var(--warn-ink)}.tr-vb.bad{background:var(--bad-bg);color:var(--bad-ink)}
 .tr-stats{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 10px;color:var(--ink-3);font-size:12px}
 .tr-stats span{display:inline-flex;align-items:center;gap:4px}.tr-stats b{font-size:16px;color:var(--ink)}
 .tr-vd{font-size:14px;font-weight:700;padding:10px 12px;border-radius:14px;background:var(--ok-bg);color:var(--ok-ink)}
@@ -2647,6 +2651,9 @@ body.has-dock .view.on{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
 .gwatch.lite .gw-rows .gw-q{flex:1;min-width:0;display:block;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;-webkit-line-clamp:unset}
 .gwatch.lite .gw-rows .gw-edit{top:50%;transform:translateY(-50%);right:2px}
 .gwatch.lite .gw-rows .gw-wrap.open .gw-q{white-space:normal}
+.gw-r[data-gwx]{cursor:pointer;position:relative}.gw-cv{position:absolute;right:12px;top:50%;width:8px;height:8px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:translateY(-70%) rotate(45deg);transition:transform .15s}
+.gw-r[aria-expanded="true"] .gw-cv{transform:translateY(-30%) rotate(-135deg)}
+.gw-ex{background:var(--panel-2);border-radius:10px;padding:10px 12px;margin:0 0 8px;font-size:12px;line-height:1.55;color:var(--ink-2)}.gw-ex[hidden]{display:none}
 .gwatch.lite .gw-cap{margin-top:8px}
 .gw-live{display:inline-flex;align-items:center;gap:4px;vertical-align:2px;margin-left:6px;font-size:11px;font-weight:700;color:var(--ok);background:var(--ok-bg);border-radius:999px;padding:2px 8px}.gw-live i{width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block}
 .gw-key{display:flex;flex-direction:column;gap:3px;margin:0 2px 10px;font-size:11px;color:var(--ink-2);line-height:1.45}.gw-key b{font-weight:700;color:var(--ink);margin-right:3px}.gw-key u{text-decoration:none;font-weight:700;color:var(--accent)}
@@ -2928,6 +2935,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .cq .startbar{position:static;background:none;margin:9vh 0 0;padding:0}
 .cq .startbar #btnStart{height:150px;font-size:26px;border-radius:24px}
 .cq .startbar small{margin-top:12px;font-size:12px}
+/* 실제 구간 카드는 시안보다 길어(보기 전환·범례·고지 문구) 시작 단추가 화면 아래로 밀린다 — 계획 훈련에서는 v22.50까지처럼 시작 단추를 화면 아래에 붙여 둔다 */
+.cq.cq-plan .startbar{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:5;margin:14px -4px 0;padding:10px 4px 8px;background:linear-gradient(to bottom,transparent,var(--bg) 22%)}.cq.cq-plan .startbar #btnStart{height:96px;font-size:22px}
+.cq-b[hidden]{display:none}.cq>.card:has(#cSegs){margin-top:12px}
 .cq-row{display:flex;justify-content:space-between;gap:4px;margin:26px 0 0}
 .cq-b{flex:1;min-width:0;border:0;background:none;padding:0;font:inherit;color:var(--ink-2);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
 .cq-b span{display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;background:var(--panel);border:1px solid var(--line);color:var(--ink);margin-bottom:5px}
@@ -3032,7 +3042,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.51';
+const APPVER='22.52';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -5322,7 +5332,7 @@ function renderPlan(){
 }
 /* 플랜 = 한 화면(목표 상자 + 일정). '목표 고치기'만 같은 자리에서 열고 ← 로 돌아온다. 속도·대회 찾기는 홈 칸에 */
 function planView(v){ const g=v==='goals'; ['planZone','planRaces'].forEach(id=>{ const el=$(id); if(el)el.hidden=true; });
-  if($('planSched'))$('planSched').hidden=g; { const pt=$('planTabs'); if(pt)pt.hidden=g||!hasPlan(); } const el=$('planGoals'); if(!el)return; el.hidden=!g;
+  if($('planSched'))$('planSched').hidden=g; { const pt=$('planTabs'); if(pt)pt.hidden=g||!hasPlan(); const wb=$('plWarnBar'); if(wb&&g)wb.hidden=true; if(!g){ try{ setTimeout(planTabPaint,0); }catch(e){} } } const el=$('planGoals'); if(!el)return; el.hidden=!g;
   const bk=$('plGoalBack'); if(bk){ bk.hidden=!g; bk.onclick=()=>{ planView('sched'); window.scrollTo(0,0); }; }
   if(g)renderGoalsTab(); }
 if($('plGoalEdit'))$('plGoalEdit').onclick=()=>{ planView('goals'); window.scrollTo(0,0); };
@@ -5517,15 +5527,25 @@ function coptLoad(){ let o=null; try{ o=JSON.parse(localStorage.getItem('rc_copt
   [['optVoice','voice'],['optCad','cad'],['optWake','wake'],['optAP','ap']].forEach(([id,k])=>{ const el=$(id); if(el&&typeof o[k]==='boolean')el.checked=o[k]; }); }
 ['optVoice','optCad','optWake','optAP'].forEach(id=>{ const el=$(id); if(el)el.addEventListener('change',()=>{ try{ localStorage.setItem('rc_copt',JSON.stringify({voice:$('optVoice').checked,cad:$('optCad').checked,wake:$('optWake').checked,ap:!$('optAP')||$('optAP').checked})); }catch(e){} }); });
 /* 달리기 시작 전 화면의 동그란 단추 — 지금 상태를 한 낱말로 보여 주고, 누르면 그 내용 창이 올라온다 */
+document.addEventListener('click',e=>{ const g=e.target.closest('[data-gwx]'); if(!g)return; const x=g.parentElement.querySelector('.gw-ex'); if(!x)return; x.hidden=!x.hidden; g.setAttribute('aria-expanded',String(!x.hidden)); });
 function cqOpen(k){ document.querySelectorAll('#confirm .cq-p').forEach(p=>{ p.hidden=p.dataset.cqp!==k; }); const sc=$('cqScrim'); if(sc)sc.hidden=!k; }
-function cqPaint(){ try{ const set=(k,v,c)=>{ const e=$('cqS_'+k); if(e){ if(e.textContent!==v)e.textContent=v; if(e.className!==(c||''))e.className=c||''; } };
+/* 계획된 훈련이면 구간 목록을 시작 단추 위에 늘 보이고(3안), 스트레칭·준비운동은 따로 단추로. 프리런·걷기 등은 처음 고른 모양(목표 단추) 그대로.
+   요소는 그대로 두고 자리만 옮긴다 — 훈련 수정·안내 문구는 계획 훈련일 때 '더 보기' 창으로 */
+function cqLayout(){ try{ const pad=document.querySelector('#confirm .pad.cq'); if(!pad)return; const plan=typeof pendingIx!=='undefined'&&pendingIx>=0;
+  const P=k=>pad.querySelector('.cq-p[data-cqp="'+k+'"]'), put=(el,host,before)=>{ if(!el||!host)return; if(before){ if(el.nextElementSibling!==before||el.parentElement!==host)host.insertBefore(el,before); } else if(el.parentElement!==host)host.appendChild(el); };
+  const sg=$('cSegs')&&$('cSegs').parentElement, sb=pad.querySelector('.startbar'), warm=$('cStretch')&&$('cStretch').closest('details'), stp=pad.querySelector('.st-pair');
+  if(pad.classList.contains('cq-plan')!==plan)pad.classList.toggle('cq-plan',plan);
+  if(plan){ put(sg,pad,sb); ['cBrief','cNote','cEdit','cUnpaste'].forEach(id=>put($(id),P('more'))); put(warm,P('st')); put(stp,P('st')); }
+  else { put(sg,P('goal')); ['cBrief','cNote','cEdit','cUnpaste'].forEach(id=>put($(id),P('goal'))); put(warm,P('more')); put(stp,P('more')); }
+  const bg=pad.querySelector('[data-cq="goal"]'), bs=pad.querySelector('[data-cq="st"]'); if(bg&&bg.hidden!==plan)bg.hidden=plan; if(bs&&bs.hidden!==!plan)bs.hidden=!plan; }catch(e){} }
+function cqPaint(){ try{ cqLayout(); const set=(k,v,c)=>{ const e=$('cqS_'+k); if(e){ if(e.textContent!==v)e.textContent=v; if(e.className!==(c||''))e.className=c||''; } };
   const hs=(($('hrState')||{}).textContent||''), dv=$('cDev'), wait=dv&&!dv.hidden&&/심박 없음|대기/.test(dv.textContent||'');
   if(/연결됨/.test(hs)||(typeof BT!=='undefined'&&BT.dev))set('hr',wait?'심박 대기':'연결됨',wait?'warn':'ok'); else set('hr','미연결','');
   const free=typeof pendingIx==='undefined'||pendingIx<0, gl=$('cqL_goal'), gt=$('cqGoalT'), lab=free?'목표':'훈련 내용'; if(gl&&gl.textContent!==lab)gl.textContent=lab; if(gt&&gt.textContent!==lab)gt.textContent=lab;
   if(free){ const t=(($('cBrief')||{}).textContent||'').trim(); set('goal',t?(t.split('—')[0].replace(/^목표\s*/,'').trim().slice(0,10)||'없음'):'없음'); }
   else { let n=0; try{ const sv=sessionOf(pendingIx); n=((sv&&sv.segs)||[]).length; }catch(e){} set('goal',n?n+'구간':'보기'); }
   const mb=document.querySelector('#cMusic b'); set('music',mb?mb.textContent.replace(/^음악 /,''):'넣기');
-  set('more','코칭·준비운동'); }catch(e){} }
+  { const plan=typeof pendingIx!=='undefined'&&pendingIx>=0; set('more',plan?'코칭 설정':'코칭·준비운동'); set('st','준비운동'); } }catch(e){} }
 document.addEventListener('click',e=>{ const q=e.target.closest('[data-cq]'); if(q){ const k=q.dataset.cq; if(k==='music'){ const m=$('cMusic'); if(m)m.click(); } else cqOpen(k); return; }
   if(e.target.closest('[data-cqx]')||e.target.closest('#btnStart')||e.target.closest('#backPick'))cqOpen(null); });
 try{ const pd=document.querySelector('#confirm .pad'); if(pd&&window.MutationObserver){ let tq=null; new MutationObserver(()=>{ clearTimeout(tq); tq=setTimeout(cqPaint,60); }).observe(pd,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class']}); } }catch(e){}
@@ -11752,11 +11772,9 @@ function todayResultCard(r,sess){
   return `<section class="tres" style="--tc:${col}" aria-label="오늘 결과">
     <div class="tr-top"><span class="tr-chip">${ic('check',14)}</span><span class="tr-type">${r.race?'대회':(T.nm||'달리기').replace(/\s*\([^)]*\)/g,'')}</span></div>
     <div class="tr-main"><div><b class="num">${(r.own?contTotal(r):+r.km).toFixed(2)}</b><span>km${r.cont?` · ${r.cont.rids.length+1}번에 나눠`:''}</span></div>${map?`<div class="tr-map" data-maprid="${ESC(r.rid||'')}">${map}</div>`:''}</div>
-    <div class="tr-stats"><span>${ic('clock')}<b class="num">${fmtClock(r.own?r.own.sec+r.cont.sec:r.sec)}</b></span><span>${ic('pace')}<b class="num">${fmtPace(r.own?Math.round((r.own.sec+r.cont.sec)/Math.max(0.01,contTotal(r))):r.paceAvg)}</b>/km</span>${hrAvgOf(r)?`<span>${ic('heart')}<b class="num">${hrAvgOf(r)}</b> <small>${zLab(hrAvgOf(r))}</small></span>`:''}${r.cadAvg?`<span>👣<b class="num">${r.cadAvg}</b></span>`:''}</div>
+    <div class="tr-stats"><span>${ic('clock')}<b class="num">${fmtClock(r.own?r.own.sec+r.cont.sec:r.sec)}</b></span><span>${ic('pace')}<b class="num">${fmtPace(r.own?Math.round((r.own.sec+r.cont.sec)/Math.max(0.01,contTotal(r))):r.paceAvg)}</b>/km</span>${hrAvgOf(r)?`<span>${ic('heart')}<b class="num">${hrAvgOf(r)}</b> <small>${zLab(hrAvgOf(r))}</small></span>`:''}${r.cadAvg?`<span>👣<b class="num">${r.cadAvg}</b></span>`:''}${vd?`<span class="tr-vb ${tone}">${({partial:'판정 없음',short0:'판정 없음'})[pr.kind]||vd[0]}</span>`:''}</div>
     ${hidNote(r)}${apNote(r)}
-    ${vd?`<div class="tr-vd ${tone}">${vd[0]}</div>`:''}
-    ${loadCard(r,true)}
-    ${rows?`<ul class="tr-rows">${rows}</ul>`:''}
+    
     ${contCan(r,sess)?`<button type="button" class="btn" data-tcont="${r.rid}" style="margin:10px 0 0">이어서 뛰기 · 남은 ${fmtKm1(contLeft(r))}km</button>
       ${todayRuns().filter(x=>x!==r&&!x.contOf&&x.planId!==sess.d&&(x.type==='free'||/^free-/.test(String(x.planId||'')))).map(x=>`<button type="button" class="btn ghost" data-tattach="${x.rid}" data-to="${r.rid}" style="margin:8px 0 0">${String(ldate(x.date)).slice(11,16)} 프리런 ${(+x.km).toFixed(1)}km를 이 훈련에 이어 붙이기</button>`).join('')}`:''}
     <button type="button" class="tr-go" data-tres="${r.rid}">결과 ›</button>
@@ -15817,11 +15835,11 @@ function renderGuide(){
   const nMan=Object.values(ED).filter(e=>e.man).length;
   const GWN=[`${tm('easy')} 페이스`,'평균 케이던스','평균 보폭','심박','심박 존','템포 페이스','훈련 부하','러너스 하이'];
   const watch=`<div class="gwatch lite"><div class="gw-hd"><div><b>달리며 8가지 <span class="gw-live"><i></i>실시간</span></b></div>${snapBtn('.gwatch','numbers','달릴 때 보는 숫자')}</div>
-      <div class="gw-key"><span><b>큰 수</b> 훈련 기준 — 일정·안내·판정이 쓰는 값</span><span><b>오른쪽</b> ${lr?`지난 달리기 ${lrd}`:'지난 달리기 없음'} · <u>✎ 수정</u>으로 기준 직접 변경</span><span><b>훈련 부하</b> 지난 달리기 · 템포 속도로 1시간 = 100점 (rTSS)</span></div><div class="gw-face gw-rows">${WR.map((r,i)=>{ const e=r[0]&&ED[r[0]], open=!!r[0]&&GW_OPEN===r[0];
-      return `<div class="gw-wrap${open?' open':''}"><${e?`button type="button" data-mine="${r[0]}" aria-expanded="${open}"`:'div'} class="gw-r">
+      <div class="gw-key"><span><b>큰 수</b> 훈련 기준 — 일정·안내·판정이 쓰는 값</span><span><b>오른쪽</b> ${lr?`지난 달리기 ${lrd}`:'지난 달리기 없음'} · <u>✎ 수정</u>으로 기준 직접 변경</span></div><div class="gw-face gw-rows">${WR.map((r,i)=>{ const e=r[0]&&ED[r[0]], open=!!r[0]&&GW_OPEN===r[0];
+      return `<div class="gw-wrap${open?' open':''}"><${e?`button type="button" data-mine="${r[0]}" aria-expanded="${open}"`:'div'} class="gw-r"${!e&&i===6?' data-gwx="1" role="button" tabindex="0" aria-expanded="false"':''}>
       <span class="gw-n" style="color:${r[1]}">${i+1}</span><span class="gw-ic">${r[2]}</span><span class="gw-lb" style="color:${r[1]}">${GWN[i]||''}</span>
       <span class="gw-v"><b class="${/[가-힣]/.test(String(r[3]))?'sm':'num'}${/~/.test(String(r[3]))?' rng':''}">${String(r[3])===GWN[i]?'—':r[3]}</b>${r[4]?`<i style="color:${r[1]}">${r[4]}</i>`:''}</span>
-      <em class="gw-q">${e?`${e.man?tag(true)+' ':''}지난 ${LAST[r[0]]||'—'}`:(r[5]||'수치 불가 · 기분 좋은 느낌')}</em>${e?`<span class="gw-edit" aria-label="${open?'닫기':'수정'}">${open?'✕':'✎'}</span>`:''}</${e?'button':'div'}>
+      <em class="gw-q">${e?`${e.man?tag(true)+' ':''}지난 ${LAST[r[0]]||'—'}`:(r[5]||'수치 불가 · 기분 좋은 느낌')}</em>${e?`<span class="gw-edit" aria-label="${open?'닫기':'수정'}">${open?'✕':'✎'}</span>`:''}${!e&&i===6?'<span class="gw-cv" aria-hidden="true"></span>':''}</${e?'button':'div'}>${!e&&i===6?`<div class="gw-ex" hidden>지난 달리기의 부하 · 템포 속도로 1시간 달리면 100점 (rTSS) · 최근 7일 달리기 합 ${wkT}</div>`:''}
       ${e&&open?`<div class="gw-ed" data-ed="${r[0]}">${seg(r[0],e.man)}${e.man?`<div class="gw-form">${e.form}<p class="gw-hint" id="gwHint"></p></div>`:e.auto}</div>`:''}</div>`; }).join('')}</div><div class="gw-band"></div>
       ${nMan?`<p class="gw-cap">직접 ${nMan}개 · 나머지 자동</p>`:''}</div>`;
 $('gdBody').innerHTML=`<div class="idline lite"><span class="idl-ic">🎧</span><div><b>가지런 · 훈련 기준으로 실시간 코칭</b><i>아래 = 훈련 기준</i></div></div>`
@@ -17703,14 +17721,16 @@ document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.classList&&d.c
 var PLTAB='week';
 function planTabPaint(){ const pt=$('planTabs'), sc=$('planSched'); if(!pt||!sc)return;
   const off=()=>['week','all','goal'].forEach(k=>sc.classList.remove('pt-'+k));
-  if(!hasPlan()){ pt.hidden=true; off(); return; }
+  if(!hasPlan()){ pt.hidden=true; off(); { const wb=$('plWarnBar'); if(wb)wb.hidden=true; } return; }
   const cur=!!document.querySelector('#dayList .pw.cur'), warn=!!document.querySelector('#planHead .plwarn');
   let t=PLTAB; if(t==='week'&&!cur)t='all';
   pt.className='ptabs p3'; pt.hidden=!!sc.hidden;
-  pt.innerHTML=[['week','이번 주'],['all','전체 일정'],['goal','목표'+(warn?'<i>!</i>':'')]].map(([k,l])=>`<button type="button" data-pltab="${k}" class="${t===k?'on':''}"${k==='week'&&!cur?' disabled':''}>${l}</button>`).join('');
+  pt.innerHTML=[['week','이번 주'],['all','전체 일정'],['goal','목표']].map(([k,l])=>`<button type="button" data-pltab="${k}" class="${t===k?'on':''}"${k==='week'&&!cur?' disabled':''}>${l}</button>`).join('');
   off(); sc.classList.add('pt-'+t);
+  /* '설정 한계' 경고 — 탭 이름 옆 ! 대신 탭 아래 노란 띠 한 줄(사용자 선택 2안). 누르면 목표 탭 */
+  { const wb=$('plWarnBar'); if(wb){ const n=document.querySelectorAll('#planHead .plwarn li').length||1; wb.hidden=!(warn&&t!=='goal')||!!sc.hidden; wb.textContent=`⚠ 설정 한계 ${n}건 — 목표 탭에서 보기`; } }
   const cp=$('plWkCap'); if(cp){ const p=document.querySelector('#planHead .plh>summary'), b=p&&p.querySelector('b'), g=(PLAN&&PLAN.goal)||{}; cp.textContent=b?`${b.textContent}${g.date?' · '+g.date.slice(5,10).replace('-','.')+'까지':''}`:''; } }
-document.addEventListener('click',e=>{ const b=e.target.closest('[data-pltab]'); if(!b||b.disabled)return; PLTAB=b.dataset.pltab; try{ planTabPaint(); }catch(err){} window.scrollTo(0,0); });
+document.addEventListener('click',e=>{ if(e.target.closest('#plWarnBar')){ PLTAB='goal'; try{ planTabPaint(); }catch(err){} window.scrollTo(0,0); return; } const b=e.target.closest('[data-pltab]'); if(!b||b.disabled)return; PLTAB=b.dataset.pltab; try{ planTabPaint(); }catch(err){} window.scrollTo(0,0); });
 function paintGoalList(){ const el=$('plGoalList'); if(!el)return; try{ el.innerHTML=goalListHTML(); }catch(e){ console.warn('goal list',e); } }
 function goalListHTML(){ glogTick();
   const ico=g=>g.kind==='aero'?'❤️':g.kind==='race'?'🏅':g.kind==='finish'?'🏁':g.kind==='weight'?'🔥':g.kind==='health'?'🌱':'🎯';
