@@ -3052,7 +3052,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.60';
+const APPVER='22.61';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12630,7 +12630,7 @@ const CR={
   /* 바퀴 찾기 — 앱의 바퀴 나누기(lapsOf)와 같은 규칙: 같은 점을 3번 이상(=2바퀴 이상) 지나가고, 바퀴 길이가 고르면 */
   laps(tr){
     if(!tr||tr.length<30)return null;
-    const cm=CR.cum(tr), L=cm[cm.length-1]; if(L<1200)return null;
+    const cm=CR.cum(tr), L=cm[cm.length-1]; if(L<600)return null;   /* 바퀴 300m 이상 × 2바퀴 — 전엔 1200m라 401m 3바퀴(1,199m) 기록을 놓쳤다(12-02 17:32) */
     const kx=Math.cos(tr[0].lat*Math.PI/180)*111320, P=tr.map(p=>[(p.lon-tr[0].lon)*kx,(p.lat-tr[0].lat)*110574]), R2=35*35, d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2;
     const hitsAt=a=>{ const h=[]; let last=-1e9;
       for(let i=0;i<tr.length;i++){ if(cm[i]-last<300||d2(P[a],P[i])>R2)continue;
@@ -12669,14 +12669,17 @@ const CR={
     /* 클라우드 기록은 300점으로 줄어 있다(긴 기록은 100m 간격) — 10m 간격으로 다시 찍어야 바퀴의 같은 점을 찾는다 */
     const rs=CR.resample(tr,10), LP=CR.laps(rs);
     const out=[];
-    if(LP){ let bi=0; LP.len.forEach((x,i)=>{ if(Math.abs(x-LP.med)<Math.abs(LP.len[bi]-LP.med))bi=i; });
-      const [a,b]=LP.laps[bi], lp={kind:'loop',pts:rs.slice(a,b+1),m:LP.med,ms:LP.len};
-      out.push(lp);
-      /* 라안(12-03): 바퀴 앞뒤에 다른 길이 있으면 '바퀴를 한 바퀴로 접은 전체 경로'도 후보(공원을 몇 바퀴 돌지는 뛰는 사람이 정함).
-         전엔 바퀴가 있으면 바퀴만 후보였고, 전체 경로는 겹친 바퀴 때문에 '맴돈 기록'으로 빠졌다. 바퀴만 돈 기록은 접으면 끝을 200m씩 자른 뒤 짧아 빠진다 */
-      const b0=LP.laps[0][1], bN=LP.laps[LP.laps.length-1][1], cf=rs.slice(0,b0+1).concat(rs.slice(bN+1)), t=CR.trim(cf,200);
-      if(t&&t.length>=5){ const m=CR.len(t); if(m>=CR.PATH_MIN&&m>LP.med*1.2)out.push({kind:'path',pts:t,m,folded:true}); }
-      return out.sort((x,y)=>y.m-x.m); }
+    if(LP){ /* 12-02 16:40 실제 기록: 출발점을 다섯 번 지나며 공원 쪽 1.4km와 블록 0.93km를 번갈아 돌았는데, 전엔 이것을 한 가지 바퀴 5번으로 보고
+         첫 바퀴 뒤를 모두 잘라 7.3km 기록을 '이어진 길 2km'로 만들었다. 이제 모양이 같은 바퀴(양쪽 70%가 40m 안)끼리 묶는다 */
+      const G=[]; LP.laps.forEach(([a,b],k)=>{ const seg=rs.slice(a,b+1), g=G.find(x=>CR.near(x.pts,seg,40)>=0.7&&CR.near(seg,x.pts,40)>=0.7);
+        if(g){ g.n++; g.len.push(LP.len[k]); } else G.push({pts:seg,k,n:1,len:[LP.len[k]]}); });
+      const rep=G.filter(g=>g.n>=2);
+      if(rep.length){ rep.forEach(g=>{ const L2=g.len.slice().sort((x,y)=>x-y); out.push({kind:'loop',pts:g.pts,m:L2[L2.length>>1],ms:g.len}); });
+        /* 라안: 바퀴 앞뒤·사이의 다른 길까지 — 서로 다른 바퀴는 처음 한 번씩만 넣은 전체 경로 */
+        let cf=rs.slice(0,LP.laps[0][0]+1); LP.laps.forEach(([a,b],k)=>{ if(G.some(g=>g.k===k))cf=cf.concat(rs.slice(a+1,b+1)); }); cf=cf.concat(rs.slice(LP.laps[LP.laps.length-1][1]+1));
+        const t=CR.trim(cf,200), mx=Math.max(...out.map(c=>c.m));
+        if(t&&t.length>=5){ const m=CR.len(t); if(m>=CR.PATH_MIN&&m>mx*1.2)out.push({kind:'path',pts:t,m,folded:true}); }
+      return out.sort((x,y)=>y.m-x.m); } }
     CR.pieces(tr).forEach(pc=>{ const t=CR.trim(pc,200); if(!t||t.length<5)return; const f=CR.fold(t), m=CR.len(f); if(m<CR.PATH_MIN)return;
       /* 같은 곳을 맴돈 기록(바퀴 길이가 들쭉날쭉한 공원 등)은 길이 아니다 — 지나간 칸이 길이의 절반도 안 되면 뺀다 */
       const r=CR.resample(f,20), cells=new Set(r.map(p=>Math.round(p.lat*110574/25)+':'+Math.round(p.lon*88000/25)));
