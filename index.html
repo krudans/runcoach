@@ -2502,6 +2502,8 @@ body.has-ad #course.view.on{bottom:calc(100px + env(safe-area-inset-bottom))}
 .tr-map{flex:none;width:96px;height:96px;border-radius:14px;background:var(--panel-2);overflow:hidden}.tr-map svg{width:96px;height:96px;display:block}
 .tr-vb{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--ok-bg);color:var(--ok-ink)}.tr-vb.mid{background:var(--warn-bg);color:var(--warn-ink)}.tr-vb.bad{background:var(--bad-bg);color:var(--bad-ink)}
 .tr-stats{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 10px;color:var(--ink-3);font-size:12px}
+/* v22.56 ① 나안 — 같은 날 그냥 달리기는 판정에 붙이지 않고 한 줄로만(누르면 그 기록) */
+.tr-free{display:block;width:100%;margin:10px 0 0;padding:9px 12px;border:none;border-radius:12px;background:var(--panel-2);color:var(--ink-3);font:inherit;font-size:12px;line-height:1.5;text-align:left;cursor:pointer}.tr-free b{color:var(--ink);font-weight:700}
 .tr-stats span{display:inline-flex;align-items:center;gap:4px}.tr-stats b{font-size:16px;color:var(--ink)}
 .tr-vd{font-size:14px;font-weight:700;padding:10px 12px;border-radius:14px;background:var(--ok-bg);color:var(--ok-ink)}
 .tr-vd.mid{background:var(--warn-bg);color:var(--warn-ink)}.tr-vd.bad{background:var(--bad-bg);color:var(--bad-ink)}
@@ -2540,7 +2542,7 @@ body.has-dock .view.on{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
 .pw-prog{height:4px;background:var(--line);margin:0 14px 6px;border-radius:2px;overflow:hidden}.pw-prog i{display:block;height:100%;background:var(--ok)}
 .pw-rows{padding:0 6px 4px}
 .pd-row{display:flex;align-items:center;gap:6px;min-height:52px;border-top:1px solid var(--line);padding:4px 4px}
-.pd-km{flex:none;min-width:50px;text-align:right;font-family:var(--num);line-height:1.15}.pd-km b{display:block;font-size:15px;font-weight:800;color:var(--ink)}.pd-km small{display:block;font-size:11px;font-weight:600;color:var(--ink-3)}.pd-km.pl b{color:var(--ink-2)}
+.pd-km{flex:none;min-width:50px;text-align:right;font-family:var(--num);line-height:1.15}.pd-km b{display:block;font-size:15px;font-weight:800;color:var(--ink)}.pd-km small{display:block;font-size:11px;font-weight:600;color:var(--ink-3)}.pd-km.pl b{color:var(--ink-2)}.pd-km em{display:block;font-style:normal;font-size:11px;font-weight:500;color:var(--info-ink)}
 .pd-row.today{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:14px;box-shadow:inset 3px 0 0 var(--accent);border-top-color:transparent}.pd-row.today+.pd-row{border-top-color:transparent}.pd-row.today .pd-dt b{background:var(--accent-bg);color:#fff;border-radius:10px;width:26px;margin:0 auto;line-height:24px}
 .pd-dt{flex:none;width:38px;text-align:center;line-height:1.1}.pd-dt b{display:block;font-family:var(--num);font-size:16px}.pd-dt i{font-style:normal;font-size:11px;color:var(--ink-3)}
 .pd-dt.t b{color:var(--accent)}
@@ -3048,7 +3050,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.55';
+const APPVER='22.56';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -11794,7 +11796,8 @@ function todayResultCard(r,sess){
     ${hidNote(r)}${apNote(r)}
     
     ${contCan(r,sess)?`<button type="button" class="btn" data-tcont="${r.rid}" style="margin:10px 0 0">이어서 뛰기 · 남은 ${fmtKm1(contLeft(r))}km</button>
-      ${todayRuns().filter(x=>x!==r&&!x.contOf&&x.planId!==sess.d&&(x.type==='free'||/^free-/.test(String(x.planId||'')))).map(x=>`<button type="button" class="btn ghost" data-tattach="${x.rid}" data-to="${r.rid}" style="margin:8px 0 0">${String(ldate(x.date)).slice(11,16)} 프리런 ${(+x.km).toFixed(1)}km를 이 훈련에 이어 붙이기</button>`).join('')}`:''}
+`:''}
+    ${r.planId&&!/^free-/.test(String(r.planId))?todayRuns().filter(x=>x!==r&&!x.contOf&&(x.type==='free'||/^free-/.test(String(x.planId||'')))).map(x=>`<button type="button" class="tr-free" data-tres="${ESC(String(x.rid))}"><b>${(d=>isNaN(d)?'':pad(d.getHours())+':'+pad(d.getMinutes()))(lwhen(x.date))} 그냥 달리기 ${(+x.km).toFixed(2)}km</b> — 판정 없음 · 마일리지에만 더함</button>`).join(''):''}
     <button type="button" class="tr-go" data-tres="${r.rid}">결과 ›</button>
     <div class="tr-links">${snapBtn('.tres','result','오늘 결과')}${sess&&freeCanReplace(sess,+contTotal(r)||r.km)&&!linked&&!RUNS.some(x=>x.planId===sess.d)&&(+r.km||0)>=0.5&&(+r.sec||0)>=120?`<button type="button" data-tlink="${r.rid}">오늘 훈련으로 기록</button>`:''}<button type="button" data-tstr="1">스트레칭</button><button type="button" data-redit="${r.rid}">기록 수정</button>${sess?`<button type="button" id="goAgain">다시 뛰기</button>`:''}</div>
   </section>`;
@@ -16346,7 +16349,9 @@ function planListHTML0(src,monsIn){
             <span class="pd-tx"><b>${ESC(String(sv.t).replace(/\s*\([^)]*\)/g,''))}${sx.edited?'<small>바꿈</small>':''}${!sx.edited&&sx.capCut?`<small title="최근 30일 최장 +10% 한도">줄임 ${fmtKm1(sx.capCut.from)}→${fmtKm1(sx.capCut.to)}km</small>`:''}${CUSTOM&&CUSTOM[sx.d]&&!did?`<small class="pd-unp" data-unpaste="${sx.d}" role="button">받아 적음 · 되돌리기</small>`:''}${ds>=t&&km&&overCap(km,sx.d)?'<small style="background:var(--bad-bg);color:var(--bad-ink)">⚠ 최장+10% 넘음</small>':''}</b><i>${boldNums(summary(sv))}</i></span></button>
           ${st}${(()=>{ /* v21.88: 오른쪽 = 한 거리 / 해야 할 거리. 주 머리 '한 것 / 계획'과 같은 순서라 세로로 더하면 머리 숫자가 된다 */
             const pk=fmtKm1(+sKm(sx)||0); if(!(+sKm(sx)>0))return '';
-            return (did||miss)?`<span class="pd-km"><b>${fmtKm1(did?freeKm:0)}</b><small>/ ${pk}km</small></span>`:`<span class="pd-km pl"><b>${pk}</b><small>km</small></span>`; })()}${(!did||short)&&ds>=t?`<button type="button" class="pd-ed" data-ped0="${sx.d}" aria-label="고치기">✎</button>`:(miss||(!did&&ds<t&&!pre&&skippedDay(ds)))?`<button type="button" class="pd-add" data-pman="${sx.d}" aria-label="기록 직접 넣기">+</button>`:''}</div>`; }).join(''); }).join('');
+            if(did){ const day=Math.round(freeKm*10)/10, tr=Math.round(RUNS.filter(r=>isRun(r)&&(r.planId===sx.d||(r.contOf&&RUNS.some(f=>f.rid===r.contOf&&f.planId===sx.d)))).reduce((a,r)=>a+(+r.km||0),0)*10)/10, fr=Math.round((day-tr)*10)/10;
+              return `<span class="pd-km"><b>${fmtKm1(tr)}</b><small>/ ${pk}km</small>${fr>=0.1?`<em>+${fmtKm1(fr)} 그냥</em>`:''}</span>`; }
+            return miss?`<span class="pd-km"><b>${fmtKm1(0)}</b><small>/ ${pk}km</small></span>`:`<span class="pd-km pl"><b>${pk}</b><small>km</small></span>`; })()}${(!did||short)&&ds>=t?`<button type="button" class="pd-ed" data-ped0="${sx.d}" aria-label="고치기">✎</button>`:(miss||(!did&&ds<t&&!pre&&skippedDay(ds)))?`<button type="button" class="pd-add" data-pman="${sx.d}" aria-label="기록 직접 넣기">+</button>`:''}</div>`; }).join(''); }).join('');
     const pf=planFrom(), isPre=x=>!RUNS.some(r=>r.planId===x.d)&&!!pf&&x.d.slice(0,10)<pf&&x.d.slice(0,10)<t;
     const nPlan=items.filter(x=>x.type!=='off'&&!isPre(x)).length, nDid=items.filter(x=>x.type!=='off'&&RUNS.some(r=>r.planId===x.d)).length, nMiss=items.filter(x=>x.type!=='off'&&x.d.slice(0,10)<t&&!isPre(x)&&!RUNS.some(r=>r.planId===x.d)&&!skippedDay(x.d.slice(0,10))).length;
     /* 쉬는 날도 훈련 — 할 일이 있는 쉬는 날(근력·회복)을 마감했는지 같이 센다 */
