@@ -3052,7 +3052,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.61';
+const APPVER='22.62';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -13050,7 +13050,7 @@ async function crsRecommend(r,ci){ try{
   if(!C.length){ await askSheet({title:'이 기록은 추천할 수 없어요',yes:'확인',no:'닫기',html:`<p style="margin:0;line-height:1.7">${ESC((tr&&CR.why(tr))||'경로가 저장되지 않은 기록이에요.')}</p>`}); return; }
   await crsLoad(true);
   const c=C[Math.min(C.length-1,Math.max(0,ci|0))];   /* 라안: 카드에서 고른 코스(없으면 C[0]) — 그것만 비교 */
-  let hit=crsMainHit([c]); pts=CR.resample(c.pts,Math.max(10,c.m/400)), kl=c.kind==='loop'?'한 바퀴':'이어진 길';
+  let hit=crsMainHit([c]); const pts=CR.resample(c.pts,Math.max(10,c.m/400)), kl=c.kind==='loop'?'한 바퀴':'이어진 길';   /* v22.62: v22.60에서 const를 빠뜨려 엄격 모드 오류 → '추천 화면을 열지 못했어요' */
   if(hit){ const on=crsMine().has(hit.id), nb=crsNmBy(hit.name);
     const ok=await askSheet({title:'이미 등록된 코스예요',yes:on?'확인':'좋아요 누르기',no:'닫기',
       html:`<div style="display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center">${crsSvg(hit.pts,{w:96,h:96})}<div><b style="font-size:16px">${ESC(nb.nm)}</b>${nb.by?` <span class="crs-by">${ESC(nb.by)}코스</span>`:''}
