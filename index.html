@@ -3052,7 +3052,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.62';
+const APPVER='22.63';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12617,7 +12617,7 @@ const CR={
       const P=CR.pieces(tr), best=P.reduce((a,p)=>Math.max(a,CR.len(p)),0), need=400+CR.PATH_MIN;
       if(best<100)return '경로가 거의 없는 기록이에요 — GPS 없이 남겼거나 가져온 기록은 추천할 수 없어요.';
       if(best<need)return `쉬지 않고 이어 달린 길이 ${(best/1000).toFixed(2)}km예요. 출발·도착 쪽 200m씩은 잘라내서(사는 곳이 드러나지 않게) ${(need/1000).toFixed(1)}km 넘게 이어 달려야 코스로 추천할 수 있어요.${P.length>1?' GPS가 끊기거나 멈춘 뒤 60m 넘게 떨어진 곳에서 다시 시작하면 길이 나뉘어요.':''}`;
-      return '코스 선을 찾지 못했어요 — 같은 바퀴를 2번 넘게 돌았거나, 겹치지 않고 이어 달린 길이 0.9km 넘는 기록만 코스가 돼요.'; }catch(e){ return ''; } },
+      return '같은 자리로 돌아오는 바퀴를 2번 이상 돌았거나, 겹치지 않고 이어 달린 길이 0.9km를 넘어야 코스가 돼요.'; }catch(e){ return ''; } },
   hv(a,b){ const R=6371000,k=Math.PI/180,dA=(b.lat-a.lat)*k,dO=(b.lon-a.lon)*k,s=Math.sin(dA/2)**2+Math.cos(a.lat*k)*Math.cos(b.lat*k)*Math.sin(dO/2)**2; return 2*R*Math.asin(Math.min(1,Math.sqrt(s))); },
   cum(tr){ const c=[0]; for(let i=1;i<tr.length;i++)c.push(c[i-1]+CR.hv(tr[i-1],tr[i])); return c; },
   len(tr){ const c=CR.cum(tr); return c[c.length-1]||0; },
@@ -12641,7 +12641,7 @@ const CR={
     if(!best)return null;
     const laps=[]; for(let k=1;k<best.length;k++)laps.push([best[k-1],best[k]]);
     const len=laps.map(([a,b])=>cm[b]-cm[a]), med=len.slice().sort((x,y)=>x-y)[len.length>>1];
-    if(med<300||len.some(x=>x>med*1.6||x<med*0.6))return null;
+    if(med<300)return null;   /* v22.63: 길이 0.6~1.6배 규칙은 뺌 — 모양이 같은 바퀴끼리 묶는 것은 ofRun이 한다 */
     return {laps,len,med,cm}; },
   /* GPS 끊김·일시정지·순간이동에서 자른 조각들 */
   pieces(tr){ const out=[]; let cur=[];
@@ -12669,17 +12669,17 @@ const CR={
     /* 클라우드 기록은 300점으로 줄어 있다(긴 기록은 100m 간격) — 10m 간격으로 다시 찍어야 바퀴의 같은 점을 찾는다 */
     const rs=CR.resample(tr,10), LP=CR.laps(rs);
     const out=[];
-    if(LP){ /* 12-02 16:40 실제 기록: 출발점을 다섯 번 지나며 공원 쪽 1.4km와 블록 0.93km를 번갈아 돌았는데, 전엔 이것을 한 가지 바퀴 5번으로 보고
-         첫 바퀴 뒤를 모두 잘라 7.3km 기록을 '이어진 길 2km'로 만들었다. 이제 모양이 같은 바퀴(양쪽 70%가 40m 안)끼리 묶는다 */
-      const G=[]; LP.laps.forEach(([a,b],k)=>{ const seg=rs.slice(a,b+1), g=G.find(x=>CR.near(x.pts,seg,40)>=0.7&&CR.near(seg,x.pts,40)>=0.7);
-        if(g){ g.n++; g.len.push(LP.len[k]); } else G.push({pts:seg,k,n:1,len:[LP.len[k]]}); });
-      const rep=G.filter(g=>g.n>=2);
-      if(rep.length){ rep.forEach(g=>{ const L2=g.len.slice().sort((x,y)=>x-y); out.push({kind:'loop',pts:g.pts,m:L2[L2.length>>1],ms:g.len}); });
-        /* 라안: 바퀴 앞뒤·사이의 다른 길까지 — 서로 다른 바퀴는 처음 한 번씩만 넣은 전체 경로 */
-        let cf=rs.slice(0,LP.laps[0][0]+1); LP.laps.forEach(([a,b],k)=>{ if(G.some(g=>g.k===k))cf=cf.concat(rs.slice(a+1,b+1)); }); cf=cf.concat(rs.slice(LP.laps[LP.laps.length-1][1]+1));
-        const t=CR.trim(cf,200), mx=Math.max(...out.map(c=>c.m));
-        if(t&&t.length>=5){ const m=CR.len(t); if(m>=CR.PATH_MIN&&m>mx*1.2)out.push({kind:'path',pts:t,m,folded:true}); }
-      return out.sort((x,y)=>y.m-x.m); } }
+    if(LP){ /* v22.63 기준(사용자 승인 12-03): ① 모양이 같은 바퀴(양쪽 70%가 40m 안)끼리 묶고 ② 출발 자리로 돌아오는 '가장 작은 반복 단위'를 한 바퀴로
+         (12-02 16:40: 공원 쪽 1.40 → 블록 0.93 → 공원 쪽 → 블록 → 공원 쪽 = '공원 쪽+블록' 2.4km 한 바퀴) ③ 그 안의 작은 바퀴도 2번 넘게 돌았으면 따로 ④ 앞뒤 길은 붙이지 않는다 */
+      const G=[], lab=[];
+      LP.laps.forEach(([a,b],k)=>{ const seg=rs.slice(a,b+1); let gi=G.findIndex(x=>CR.near(x.pts,seg,40)>=0.7&&CR.near(seg,x.pts,40)>=0.7);
+        if(gi<0){ G.push({pts:seg,n:0,len:[]}); gi=G.length-1; } G[gi].n++; G[gi].len.push(LP.len[k]); lab.push(gi); });
+      const med=v=>{ const z=v.slice().sort((x,y)=>x-y); return z[z.length>>1]; }, nL=lab.length;
+      let p=0; for(let q=1;q*2<=nL;q++){ if(lab.every((v,i)=>i<q||v===lab[i-q])){ p=q; break; } }
+      if(p){ const U=[]; for(let r=0;(r+1)*p<=nL;r++)U.push([LP.laps[r*p][0],LP.laps[r*p+p-1][1]]);
+        const ul=U.map(([a,b])=>LP.cm[b]-LP.cm[a]); out.push({kind:'loop',pts:rs.slice(U[0][0],U[0][1]+1),m:med(ul),ms:ul,unit:p}); }
+      if(!p||p>1)G.filter(g=>g.n>=2).forEach(g=>out.push({kind:'loop',pts:g.pts,m:med(g.len),ms:g.len}));
+      if(out.length)return out.sort((x,y)=>y.m-x.m); }
     CR.pieces(tr).forEach(pc=>{ const t=CR.trim(pc,200); if(!t||t.length<5)return; const f=CR.fold(t), m=CR.len(f); if(m<CR.PATH_MIN)return;
       /* 같은 곳을 맴돈 기록(바퀴 길이가 들쭉날쭉한 공원 등)은 길이 아니다 — 지나간 칸이 길이의 절반도 안 되면 뺀다 */
       const r=CR.resample(f,20), cells=new Set(r.map(p=>Math.round(p.lat*110574/25)+':'+Math.round(p.lon*88000/25)));
@@ -12758,15 +12758,15 @@ const CR={
    폰이 이 기록에서 한 바퀴·이어진 길을 찾아(기록은 폰 밖으로 나가지 않음) 묻는다. 추천하면 그 코스 선·거리·이름만 관리자 검토함(course_reqs)으로.
    묻지 않는 때: 로그인 안 함 · 찾은 코스 없음 · 이미 승인된 코스와 같음 · 전에 이 코스를 추천했거나 '괜찮아요'를 누름 */
 const crsReqs=()=>{ try{ return DEV.store.get('crsReqs',[])||[]; }catch(e){ return []; } };
-async function crsAskAfter(r,manual){ try{
+async function crsAskAfter(r,manual,ci){ try{
   if(!(FB&&FB.user)||!r||(!r._saved&&!manual))return;
   try{ await TRK.load(r); }catch(e){}
   const tr=Array.isArray(r.track)?r.track:null; if(!tr||tr.length<10)return;
   const C=CR.ofRun(tr); if(!C.length)return;
-  const c=C[0], pts=CR.resample(c.pts,Math.max(10,c.m/400)), cand={kind:c.kind,pts};
+  const c=C[Math.min(C.length-1,Math.max(0,ci|0))], pts=CR.resample(c.pts,Math.max(10,c.m/400)), cand={kind:c.kind,pts};   /* v22.63: 카드에서 고른 코스(전엔 늘 첫째) */
   /* 12-03: 공원 한 바퀴(등록 코스)를 지나 다른 길로 이어 뛴 기록도 전체 경로가 다르면 새 코스로 추천할 수 있어야 한다.
      전엔 이 기록에서 찾은 코스 선 2개(가장 긴 길 + 그 안의 한 바퀴) 중 하나라도 등록 코스와 같으면 '이미 등록된 코스'로 막았다 */
-  let hit=null; try{ await crsLoad(); hit=crsMainHit(C); }catch(e){}
+  let hit=null; try{ await crsLoad(); hit=crsMainHit([c]); }catch(e){}
   const crsJosa=w=>{ const c=String(w).trim().charCodeAt(String(w).trim().length-1); return c>=0xAC00&&c<=0xD7A3?((c-0xAC00)%28?'을':'를'):'을(를)'; };   /* 받침 있으면 '을' */
   if(hit&&manual)return;   /* 지난 기록 카드는 좋아요를 카드에서 직접 */
   if(hit){   /* 승인된 코스를 뛰었다 — 추천 대신 좋아요를 묻는다. 이미 눌렀거나 전에 '괜찮아요'를 눌렀으면 묻지 않는다 */
@@ -13061,7 +13061,7 @@ async function crsRecommend(r,ci){ try{
   const rec=crsReqs().slice().reverse().find(x=>CR.sameAs({kind:c.kind,pts},[{kind:x.kind,pts:x.pts}]));
   if(rec){ const st={new:'관리자가 검토하고 있어요.',ok:'승인되어 코스 추천에 올라갔어요.',no:'반려된 추천이에요.'};
     await askSheet({title:'이미 추천한 코스예요',yes:'확인',no:'닫기',html:`<p style="margin:0;line-height:1.7">이 코스(${kl} ${crsKmTxt(rec.km)}km)는 전에 추천했어요. ${st[rec.st]||''}</p>`}); return; }
-  await crsAskAfter(r,true);
+  await crsAskAfter(r,true,C.indexOf(c));
 }catch(e){ toast('추천 화면을 열지 못했어요 · 연결 확인'); } }
 /* 기록 고르기 — 코스추천 화면의 '내 코스 추천하기' */
 async function crsPickRun(){ const L=RUNS.filter(r=>r&&isRun(r)&&(+r.km||0)>=0.9).slice(-8).reverse(); CRS._pick=L;
@@ -13082,7 +13082,8 @@ async function crsRunCard(r){ const host=$('rvCrs'); if(!host)return; host.hidde
     const rec=hit?null:crsReqs().slice().reverse().find(x=>CR.sameAs({kind:c.kind,pts},[{kind:x.kind,pts:x.pts}]));
     const head=`<div class="hh"><b>코스</b></div>`;
     if(C.length>=2){ const tiles=C.map((cc,i)=>{ const h=crsMainHit([cc]), kk=cc.kind==='loop'?2:1, nm=h?h.name:`${cc.kind==='loop'?'한 바퀴':'이어진 길'} ${crsKmTxt(+(cc.m/1000).toFixed(kk))}km`;
-        return {i,h,nm,sub:h?'이미 등록됨':(cc.folded?'공원 한 바퀴로':''),pts:CR.resample(cc.pts,Math.max(10,cc.m/400))}; });
+        const tp=CR.resample(cc.pts,Math.max(10,cc.m/400)), rq=h?null:crsReqs().slice().reverse().find(x=>CR.sameAs({kind:cc.kind,pts:tp},[{kind:x.kind,pts:x.pts}]));
+        return {i,h,nm,sub:h?'이미 등록됨':(rq?`추천함 · ${({new:'검토 중',ok:'승인됨',no:'반려'})[rq.st]||'검토 중'}`:''),pts:tp}; });
       /* 둘 다 등록 안 된 코스면 체크박스(여러 개 추천 가능 · 사용자 지정 12-03), 하나라도 등록된 코스면 하나만 고르기 */
       const multi=tiles.every(x=>!x.h), on=new Set(multi?CRS_PICK0(tiles):[(tiles.find(x=>!x.h)||tiles[0]).i]);
       const paint=()=>{ host.innerHTML=`${head}<p class="meta" style="margin:4px 2px 10px;line-height:1.6">이 기록에서 코스 ${C.length}개를 찾았어요. 추천할 코스를 고르세요.</p>
