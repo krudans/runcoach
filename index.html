@@ -3052,7 +3052,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.64';
+const APPVER='22.66';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -11436,7 +11436,12 @@ function watchFix1201(){ try{
   try{ if(typeof FB!=='undefined'&&FB.user)FB.sync().catch(()=>{}); }catch(e){}
   try{ toast('12월 1일 TT 기록을 워치 값으로 보정했어요 — 11.44km · 1:04:50 · TT 5km 21:05'); }catch(e){}
 }catch(e){ try{ console.warn('wfix',e); }catch(x){} } }
-function renderHome(){ try{ watchFix1201(); }catch(e){} try{ basisReplay1201(); }catch(e){}
+/* v22.66: 이어 뛴 기록을 한 번 다시 합쳐 판정(사용자 선택 가안) — 원래 값은 r.own에 그대로 남는다 */
+function contRejudge1203(){ try{ if(window.__cm1203||!RUNS.length)return; window.__cm1203=1;   /* 켤 때마다 한 번 — 바뀐 것이 없으면 아무것도 쓰지 않는다(클라우드에서 받은 기록도 같은 계산을 거치게) */
+  let ch=0; RUNS.forEach(r=>{ if(!r||!r.own||!r.cont)return; const b=JSON.stringify([r.ceilRatio,r.hrOverRatio,r.distRatio,r.hrSuspect]); contMerge(r.rid); if(JSON.stringify([r.ceilRatio,r.hrOverRatio,r.distRatio,r.hrSuspect])!==b)ch++; });
+  if(!ch)return; DEV.store.set('runs',RUNS); try{ afterRunsChanged(); }catch(e){} try{ if(typeof FB!=='undefined'&&FB.user)FB.sync().catch(()=>{}); }catch(e){}
+}catch(e){ try{ console.warn('cmFix',e); }catch(x){} } }
+function renderHome(){ try{ watchFix1201(); }catch(e){} try{ contRejudge1203(); }catch(e){} try{ basisReplay1201(); }catch(e){}
   try{ glogTick(); }catch(e){}   /* 기한이 지난 목표를 닫는다 — 전엔 목표 목록을 열 때만 닫혀, 홈은 끝난 목표를 '진행 중'으로 봤다 */
   const today=todayStr(), d=new Date();
   $('tlDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${dowOf(today)}요일`;
@@ -11772,8 +11777,9 @@ function contMerge(rid){ const r=RUNS.find(x=>x.rid===rid); if(!r)return;
   /* 속도 — 같은 상한으로 잰 조각만(프리런을 붙였으면 상한이 없어 빼고 센다). 심박 — 심박이 잡힌 조각만 */
   if(o.ceilRatio!=null){ const cl=+r.ceiling||0;
     const pr=x=>{ if(x.ceiling&&x.ceilRatio!=null&&(!cl||+x.ceiling===cl))return {r:+x.ceilRatio,w:+x.sec||0};
-      const S2=(x.splits||[]).filter(g=>g&&isFinite(g.pace)&&isFinite(g.time)&&g.time>0); if(!cl||!S2.length)return null;   /* 1km 구간 평균이 상한-5초보다 빠른 구간의 시간 — 달리는 중 판정과 같은 선 */
-      const T=S2.reduce((a,g)=>a+g.time,0); return {r:S2.filter(g=>g.pace<cl-5).reduce((a,g)=>a+g.time,0)/Math.max(1,T),w:+x.sec||T}; };
+      const tm=g=>+(g.time||g.sec)||0;   /* v22.66: 저장된 기록의 구간 시간은 sec — 전엔 time만 읽어 이어 뛴 조각이 늘 빠졌다(12-02 리커버리가 6'32"인데 100점) */
+      const S2=(x.splits||[]).filter(g=>g&&isFinite(g.pace)&&tm(g)>0); if(!cl||!S2.length)return null;   /* 1km 구간 평균이 상한-5초보다 빠른 구간의 시간 — 달리는 중 판정과 같은 선 */
+      const T=S2.reduce((a,g)=>a+tm(g),0); return {r:S2.filter(g=>g.pace<cl-5).reduce((a,g)=>a+tm(g),0)/Math.max(1,T),w:+x.sec||T}; };
     const C=P.map(pr).filter(Boolean), w=o.sec+C.reduce((a,c)=>a+c.w,0); r.ceilRatio=+((o.ceilRatio*o.sec+C.reduce((a,c)=>a+c.r*c.w,0))/Math.max(1,w)).toFixed(3); }
   /* 심박 — 걸음을 읽은 시간을 앞 기록·조각 모두 합쳐 절반이 넘으면 합친 기록도 심박으로 판정하지 않는다. 걸음을 읽은 조각은 상한 비율에서 뺀다 */
   { const lk=x=>x.hrLockSec!=null?+x.hrLockSec:(x.hrSuspect?+x.sec||0:0); const L=lk(o)+P.reduce((a,x)=>a+lk(x),0); r.hrSuspect=L>=sec*0.5; }
