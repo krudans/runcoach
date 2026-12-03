@@ -2889,6 +2889,8 @@ button.gc{cursor:pointer}button.gc:active{background:var(--panel-2)}
 .hgrp>*+*{border-top:1px solid var(--line)!important}
 .hlg{margin:16px 16px 0}.hlg-h{font-size:13px;font-weight:700;color:var(--ink-2);margin:0 4px 6px}
 .hlist{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lseg,.gd-tabs{display:flex;gap:8px;flex-wrap:nowrap}.lseg button,.gd-tabs button{flex:1}
+.lseg{margin:0 0 12px}.gd-tabs{margin:18px 0 4px}.gd-exp{margin:14px 0}.gd-exp>.sec-hd{margin:0 0 2px}
 .hwk,.hnx{margin:12px 16px 0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .hwk{display:block;width:calc(100% - 32px);text-align:left;font:inherit;color:var(--ink);cursor:pointer}
 .hwk-h{font-size:12.5px;color:var(--ink-2)}
@@ -3073,7 +3075,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.67';
+const APPVER='22.69';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -5443,7 +5445,7 @@ function applyFold(id){ const V=document.getElementById(id); if(!V||uiNow()!=='l
     const fh=V.querySelector('.fu-hd'); if(fh){ fh.dataset.fold='p:fut'; const open=FOLDOPEN.has('p:fut'); foldMk(fh.querySelector('b')||fh,open); V.querySelectorAll('.pw.fu').forEach(x=>x.classList.toggle('fold-off',!open)); } }
   if(id==='log'){ const d=V.querySelector('details.log-ana'); if(d&&!d.dataset.foldInit){ d.dataset.foldInit='1'; if(!FOLDOPEN.has('l:ana'))d.removeAttribute('open');
       d.addEventListener('toggle',()=>{ if(uiNow()!=='lite')return; if(d.open)FOLDOPEN.add('l:ana'); else FOLDOPEN.delete('l:ana'); }); } }
-  if(id==='guide'){ V.querySelectorAll('#gdBody > section.sec').forEach(sec=>{ const hd=sec.querySelector(':scope > .sec-hd'); if(!hd)return; const t=hd.textContent;
+  if(id==='guide'){ V.querySelectorAll('#gdBody section.sec').forEach(sec=>{ const hd=sec.querySelector(':scope > .sec-hd'); if(!hd)return; const t=hd.textContent;
       if(/훈련 기준|심박 존/.test(t))foldBox(sec,hd,keyOf('g',hd.querySelector('b')||hd));
       if(/훈련 종류|스트레칭/.test(t))sec.querySelectorAll('article.tc').forEach(a=>{ const h=a.querySelector(':scope > .tc-hd'); if(h)foldBox(a,h,'g:'+(a.id||keyOf('c',h)),h.querySelector('b')||h.firstElementChild); }); }); } }
 /* 화면은 여러 곳에서 다시 그려진다 — 바뀔 때마다 접기를 다시 입힌다(입히는 동안은 보지 않아 되풀이되지 않음) */
@@ -14348,6 +14350,7 @@ const lcatLeg=()=>Object.values(LCAT).map(([n,c])=>`<span><i style="background:$
 function needBar(have,need,what){ return `<div class="need">${what} <b>${Math.max(0,need-have)}번 더</b> 필요<i><em style="width:${Math.max(4,Math.min(100,have/need*100))}%"></em></i></div>`; }
 function nChip(n){ return n>=8?`<span class="nchip g">${n}번 · 확실</span>`:n>=4?`<span class="nchip n">${n}번 · 약함</span>`:''; }
 
+var LOGSEG='rec';
 function renderLog(){
   const host=$('logBody'); if(!host)return;
   /* 탭 없이 한 화면 — 기간 요약 → 기록 목록 → (접힘) 내 기록 분석. 몸 상태·러닝 마일리지·예상 기록은 홈 칸에만 둔다(같은 내용 두 번 X) */
@@ -14355,6 +14358,7 @@ function renderLog(){
   host.innerHTML=logPage(); wireLog(host);
 }
 function wireLog(host){
+  host.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{ LOGSEG=b.dataset.lt; renderLog(); });
   host.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{ LOGPER=b.dataset.per; LOGN=20; renderLog(); });
   host.querySelectorAll('[data-logmore]').forEach(b=>b.onclick=()=>{ const y=scrollY; LOGN+=20; renderLog(); scrollTo(0,y); });
   host.querySelectorAll('[data-calm]').forEach(b=>b.onclick=()=>{ const v=b.dataset.calm; CALOFF=v==='0'?0:CALOFF+(+v); renderLog(); });
@@ -14670,8 +14674,9 @@ function logPage(){
       <div><i>계획한 날 실행</i><b class="num">${kept}<small>/${tot}</small></b><em>쉬는 날 포함</em></div>
       <div><i>달린 시간</i><b class="num">${logHM(sec)}</b></div></div>`;
   let ana=''; try{ ana=calCard()+weekBars()+(R.length?`<div class="small">쉬운 날 ${km?Math.round(easyKm/km*100):0}% — 쉬운 날 80% 원칙 ${GRB('B')}</div>`:'')+logSkill()+logTips(); }catch(e){}
-  return `${per}${SEC('train','달린 양',(perRange()[2]||''),nums)}${logList()}
-    <details class="sec log-ana" open><summary class="sec-hd"><b>내 기록 분석</b><i>달력 · 훈련 구성 · 좋아지는 것 · 고칠 것</i></summary>${ana}</details>`;
+  /* v22.69 '기록 | 분석' 두 칸(사용자 선택 가안) — 기간 고르기는 두 칸이 같이 쓴다 */
+  const seg=`<div class="per lseg">${[['rec','기록'],['ana','분석']].map(p=>`<button class="${LOGSEG===p[0]?'on':''}" data-lt="${p[0]}">${p[1]}</button>`).join('')}</div>`;
+  return LOGSEG==='ana'?`${seg}${per}<div class="sec log-ana">${ana}</div>`:`${seg}${per}${SEC('train','달린 양',(perRange()[2]||''),nums)}${logList()}`;
 }
 function logSum(){
   const [a,b,lab]=perRange();
@@ -14853,12 +14858,13 @@ function logSkill(){
 }
 
 /* ── 제안 ── */
-function logTips(){
+/* v22.69: 호흡 실험 · 평균 케이던스는 '쉬운 날 실험'으로 훈련 원리 맨 위에(사용자 선택 나안) — 분석엔 시간대만 */
+function logTips(){ return `<div class="lcard"><div class="bt">시간대 — 아침 vs 저녁<span>같은 심박</span></div>${timeStatsHTML()}</div>`; }
+function expCards(){
   const cu=cadUsual();
   return `<div class="lcard"><div class="bt">호흡 실험<span>쉬운 날 · 같은 날 비교</span></div>${breathResultHTML()}
       <div class="why">비율 근거 없음 ${GRB('B')} → <b>직접</b> 측정 ${GRB('D')} · 박자음 안내</div>
       <button class="btn sm" data-br="1" style="margin-top:9px">${BREATH.on?'다음 쉬운 날도 실험 ✓':'다음 쉬운 날 호흡 실험'}</button></div>
-    <div class="lcard"><div class="bt">시간대 — 아침 vs 저녁<span>같은 심박</span></div>${timeStatsHTML()}</div>
     <div class="lcard"><div class="bt">평균 ${tm('cad')}<span>최근 10번 · 쉬운 달리기 구간</span></div>
       ${cu?`<div class="cadbar"><i style="left:30%;width:40%"></i><b style="left:42%"></b><span style="left:42%">평균 ${cu}</span></div>
       <div class="small">'180이 정답'은 근거 없음. <b>평균보다 5~10%</b>(${Math.round(cu*1.05)}~${Math.round(cu*1.1)}) → 무릎 부담↓ ${GRB('B')}</div>
@@ -15986,10 +15992,32 @@ $('gdBody').innerHTML=`<div class="idline lite"><span class="idl-ic">🎧</span>
     +SEC('ana','계산 기준 전체','',`<details class="gd-all"><summary>펼쳐 보기</summary>${sec('훈련 기준 계산',base)}${sec('측정',meas)}${sec('일정 · 판정',sys)}</details>`)+
     `<p class="gd-src" style="text-align:center;margin:18px 0 0">A 메타 · B 연구 · C 관행 · D 내 기록</p>`;
   try{ mineSync(); }catch(e){}
+  guideRegroup();
 }
+/* v22.69 훈련 원리 — 맨 위 '쉬운 날 실험'(나안) + '훈련 기준 | 훈련 종류 | 스트레칭' 세 칸(가안). 심박 존·계산 기준·실시간 코칭 줄은 훈련 기준 칸 */
+var GDTAB='base';
+function guideRegroup(){ try{
+  const gp=$('gdBody'); if(!gp)return;
+  const secs=[...gp.querySelectorAll(':scope > section.sec')], S=re=>secs.find(x=>re.test((x.querySelector(':scope > .sec-hd')||{}).textContent||''));
+  const coach=gp.querySelector(':scope > .idline'), KI=S(/훈련 기준/), ZN=S(/심박 존/), TY=S(/훈련 종류/), ST=S(/스트레칭/), CA=S(/계산 기준/);
+  if(!KI||!TY||!ST)return;
+  const foot=gp.querySelector(':scope > p.gd-src');
+  const ex=document.createElement('section'); ex.className='gd-exp';
+  ex.innerHTML=`<div class="sec-hd"><b>쉬운 날 실험</b><i>호흡 · 케이던스</i></div>${expCards()}`;
+  const tabs=document.createElement('div'); tabs.className='per gd-tabs';
+  tabs.innerHTML=[['base','훈련 기준'],['type','훈련 종류'],['body','스트레칭']].map(p=>`<button type="button" class="${GDTAB===p[0]?'on':''}" data-gdt="${p[0]}">${p[1]}</button>`).join('');
+  [TY,ST].forEach(x=>{ const h=x.querySelector(':scope > .sec-hd'); if(h)h.hidden=true; });
+  gp.insertBefore(ex,gp.firstChild); gp.insertBefore(tabs,ex.nextSibling);
+  const G=[['base',[coach,KI,ZN,CA]],['type',[TY]],['body',[ST]]].map(([k,els])=>{ const g=document.createElement('div'); g.className='gd-grp'; g.dataset.gdg=k; els.filter(Boolean).forEach(e=>g.appendChild(e)); g.hidden=GDTAB!==k; return g; });
+  G.forEach(g=>gp.insertBefore(g,foot||null));
+  tabs.querySelectorAll('[data-gdt]').forEach(b=>b.onclick=()=>{ GDTAB=b.dataset.gdt; tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); G.forEach(g=>g.hidden=g.dataset.gdg!==GDTAB); });
+  ex.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>openBreathDec());   /* 전엔 러닝일지 안에서만 연결돼 있었다 */
+  ex.querySelectorAll('[data-cad]').forEach(b=>b.onclick=()=>openCadDec());
+}catch(e){ try{ console.warn('gdTab',e); }catch(x){} } }
 function openGuide(focus,back){
   GUIDE_BACK=back||(document.querySelector('.view.on')||{}).id||'home';
   renderGuide(); show('guide'); { const b=$('gdBack'); if(b)b.style.visibility=''; }
+  { const f=focus&&$('gd-'+focus), g=f&&f.closest('.gd-grp[hidden]'); if(g){ GDTAB=g.dataset.gdg; renderGuide(); } }   /* v22.69: 찾는 카드가 다른 칸이면 그 칸으로 */
   const el=focus&&$('gd-'+focus);
   if(el){ el.open=true; setTimeout(()=>el.scrollIntoView({block:'start'}),50); } else window.scrollTo(0,0);
 }
