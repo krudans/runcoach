@@ -2889,6 +2889,27 @@ button.gc{cursor:pointer}button.gc:active{background:var(--panel-2)}
 .hgrp>*+*{border-top:1px solid var(--line)!important}
 .hlg{margin:16px 16px 0}.hlg-h{font-size:13px;font-weight:700;color:var(--ink-2);margin:0 4px 6px}
 .hlist{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.hwk,.hnx{margin:12px 16px 0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.hwk{display:block;width:calc(100% - 32px);text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.hwk-h{font-size:12.5px;color:var(--ink-2)}
+.hwk-d{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
+.hwk-d>span{border-radius:9px;text-align:center;padding:5px 0 4px;font-size:11px;line-height:1.3;color:var(--ink-2);background:color-mix(in srgb,var(--ink) 6%,var(--panel));box-sizing:border-box;min-width:0}
+.hwk-d>span b{display:block;font-size:12px}.hwk-d>span i{display:block;font-style:normal;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.hwk-d>span.on{background:var(--c);color:#fff}
+.hwk-d>span.pl{background:color-mix(in srgb,var(--c) 14%,var(--panel));color:var(--c);border-bottom:4px solid var(--c)}
+.hwk-d>span.ms{color:color-mix(in srgb,var(--ink-2) 62%,var(--panel))}.hwk-d>span.ms i{text-decoration:line-through}
+.hwk-d>span.now{outline:2.5px solid var(--accent);outline-offset:1px}
+.hnx{padding:4px 14px}
+.hnx button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);padding:10px 0;text-align:left;cursor:pointer}
+.hnx button+button{border-top:1px solid var(--line)}.hnx button span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
+.hfold{display:block;margin:12px 16px 0;width:calc(100% - 32px);padding:11px;border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);border-radius:14px;background:var(--panel);color:var(--accent);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.hfold.open{border-style:solid}
+.he.v2{padding-bottom:12px}.he.v2[data-hdet]{cursor:pointer}
+.he-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.he-btn2{flex:none;display:flex;align-items:center;gap:5px;height:42px;padding:0 16px;border:1.5px solid var(--accent);border-radius:20px;background:var(--panel);color:var(--accent);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.he-hint{font-size:12px;color:var(--ink-2);margin:8px 2px 0}
+.he-stk{flex:none;display:flex;flex-direction:column;gap:6px}.he-stk .he-go,.he-stk .he-btn2{height:36px;justify-content:center}
+.he-bar{height:8px;border-radius:5px;background:color-mix(in srgb,var(--accent) 15%,transparent);margin:12px 0 2px;overflow:hidden}.he-bar i{display:block;height:100%;background:#2E9E6E;border-radius:5px}
 .hall{display:block;margin:12px 16px 0;width:calc(100% - 32px);padding:11px;border:1px dashed var(--line);border-radius:14px;background:none;color:var(--ink-2);font:inherit;font-size:14px;font-weight:600}
 .hrow{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--ink);padding:12px 14px;text-align:left;cursor:pointer}
 .hrow:first-child{border-top:0}.hrow:active{background:var(--panel-2)}
@@ -3052,7 +3073,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.66';
+const APPVER='22.67';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -11490,16 +11511,44 @@ function renderHome(){ try{ watchFix1201(); }catch(e){} try{ contRejudge1203(); 
       <button class="tgo" id="hGoal">${SURVEY&&SURVEY.quick&&!goalEndInfo()?'내 계획 만들기':'목표 세우기'}</button></div></div>`;
   /* 3. 다음 훈련 한 줄 (훈련 날·계획 없는 날 — 쉬는 날 카드는 자체에 있음) */
   /* 다음 3일 — 날짜·모양·제목·거리. 줄을 누르면 그날 훈련, 머리 글자를 누르면 플랜 전체 */
-  { const N3=hasPlan()?BLOCK.filter(x=>x.d.slice(0,10)>today).slice(0,3):[];
+  { const N3=hasPlan()&&!planned?BLOCK.filter(x=>x.d.slice(0,10)>today).slice(0,3):[];   /* v22.67: 계획이 있으면 아래 '다음/목표' 카드가 맡는다 */
     if(N3.length) hw+=`<div class="hc nx3"><div class="nx3-hd"><b>다음 훈련</b><button type="button" data-tilego="plan">플랜 전체 보기 ›</button></div>${N3.map(x=>{ const off=x.type==='off', ds=x.d.slice(0,10), lk=LOOK[x.type]||LOOK.free;
       return `<button type="button" class="nx3-r${off?' off':''}" data-nx="${x.d}"><span class="nxic" style="background:${lk.bg}">${symSVG(x.type)}</span><div class="nx3-t"><i>${dowOf(ds)} ${+ds.slice(5,7)}.${+ds.slice(8,10)}</i><b>${ESC((x.rw?(()=>{ try{ return rwLive(x).t; }catch(e){ return x.t; } })():x.t))}</b></div>${!off&&x.dist?`<em class="num">${+(+x.dist).toFixed(1)}<small>km</small></em>`:''}</button>`; }).join('')}</div>`; }
   h+=hw?`<div class="hgrp">${hw}</div>`:'';   /* 오늘 + 다음 훈련 = 한 묶음(테두리 하나) */
   /* 4. 아이콘 타일 — 목표 · 이번 주 · 내 기록 · 몸 상태 · 훈련 기준 · 마일리지 · 준비운동 · 대회 찾기 */
-  h+=homeTiles(sess);
+  if(planned){ h+=homeWeekCard()+homeNextCard();
+    h+=HOME_MORE?`<button type="button" class="hfold open" data-hmore="0">접기 ▲</button>`+homeTiles(sess,{fold:1}):`<button type="button" class="hfold" data-hmore="1">더 보기 — 몸·기록 · 도구</button>`; }
+  else h+=homeTiles(sess);
   h+=`<div id="alertBox" hidden></div><div id="propBox" hidden></div>`;
   $('hMain').innerHTML=h;
   wireHome(sess,idx);
 }
+/* v22.67 결정1·3 — 이번 주 7칸(플랜 화면과 같은 훈련 종류 색) · 다음/목표 · 더 보기(그 자리에서 펼침) */
+var HOME_MORE=false;
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-hmore]'); if(!b)return; HOME_MORE=b.dataset.hmore==='1'; try{ renderHome(); }catch(err){} });
+const WK_SHORT={recovery:'회복',easy:'이지',long:'LSD',tt:'TT',free:'프리런',threshold:'템포',interval:'인터벌',rep:'반복',goalpace:'목표',mpace:'목표',stride:'질주',hill:'언덕'};
+function homeWeekCard(){ try{
+  const t=todayStr(), mon=weekMonday(t); weekStrip(); const W=WEEK_PCT;
+  const wkKm=RUNS.filter(r=>isRun(r)&&weekMonday(ldate(r.date).slice(0,10))===mon).reduce((a,r)=>a+(+r.km||0),0);
+  const cells=[0,1,2,3,4,5,6].map(i=>{ const d=addDays(mon,i), s=BLOCK.find(x=>x.d.slice(0,10)===d&&x.type!=='off')||pastSessOn(d);
+    const ran=RUNS.some(r=>isRun(r)&&ldate(r.date).slice(0,10)===d), st=dayStatus(d), done=ran||['kept','free','over','under'].includes(st);
+    const ty=s?s.type:(ran?'free':null), col=ty?typeCol(ty):'', nm=ty?(WK_SHORT[ty]||String(tm(ty)||'').replace(/런$/,'')):'';
+    let cls='', lab='쉼';
+    if(ty&&done){ cls='on'; lab='✓ '+nm; }
+    else if(ty&&d<t){ cls='ms'; lab=nm; }   /* 못 한 날 — 회색 + 이름에 줄(사용자 선택 5-나) */
+    else if(ty){ cls='pl'; lab=nm; }
+    return `<span class="${cls}${d===t?' now':''}"${col?` style="--c:${col}"`:''}><b>${dowOf(d)}</b><i>${ESC(lab)}</i></span>`; }).join('');
+  return `<button type="button" class="hwk" data-tile="week" aria-label="이번 주 크게 보기"><div class="hwk-h">이번 주 ${W.n?`${W.done}/${W.n} · `:''}${fmtKm1(wkKm)}km</div><div class="hwk-d">${cells}</div></button>`;
+}catch(e){ console.warn('hwk',e); return ''; } }
+function homeNextCard(){ try{
+  const t=todayStr(), nx=BLOCK.find(x=>x.d.slice(0,10)>t&&x.type!=='off'), g=(PLAN&&PLAN.goal)||GOAL;
+  const dday=g&&g.date?Math.round((Date.parse(g.date.slice(0,10)+'T00:00:00')-Date.parse(t+'T00:00:00'))/864e5):null;
+  let r='';
+  if(nx){ const ds=nx.d.slice(0,10), tt=nx.rw?(()=>{ try{ return rwLive(nx).t; }catch(e){ return nx.t; } })():nx.t;
+    r+=`<button type="button" data-nx="${nx.d}"><span>다음 ${+ds.slice(5,7)}.${+ds.slice(8,10)} ${dowOf(ds)}</span><span>${ESC(tt)}</span></button>`; }
+  if(g) r+=`<button type="button" data-tile="goal"><span>목표 ${ESC(goalLabel(g))}</span><span>${dday!=null?(dday>=0?`D-${dday}`:'지남'):''}</span></button>`;
+  return r?`<div class="hnx">${r}</div>`:'';
+}catch(e){ console.warn('hnx',e); return ''; } }
 /* 홈 타일 — 숫자 하나씩. 누르면 예전 홈 카드가 시트로 열린다 */
 const TILE_IC={goal:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',week:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',rec:'<path d="M4 20v-9M10 20V5M16 20v-7M21 20H3"/>',body:'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',basis:'<path d="M3 12h4l2-6 4 12 2-6h6"/>',mile:'<circle cx="12" cy="15" r="5"/><path d="M8.5 3l3.5 7M15.5 3L12 10"/>',warm:'<circle cx="12" cy="4" r="1.6"/><path d="M12 7v6M12 13l-3 7M12 13l3 7M12 9l-4 1M12 9l4 1"/>',race:'<path d="M5 21V4h11l-2 4 2 4H5"/>'};
 /* 홈에 무엇을 보일지 — 목표 종류로 저절로 정한다 */
@@ -11507,7 +11556,7 @@ function homeLevel(){ const g=(PLAN&&PLAN.goal)||GOAL; if(!g||!g.kind)return 'no
   return ['start','health','weight','aero'].includes(g.kind)?'light':'full'; }
 function homeAllGet(){ try{ return localStorage.getItem('rc_homeAll')==='1'; }catch(e){ return false; } }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-homeall]'); if(!b)return; try{ localStorage.setItem('rc_homeAll',b.dataset.homeall); }catch(err){} try{ renderHome(); }catch(err){} });
-function homeTiles(sess){ try{
+function homeTiles(sess,o){ try{
   const g=(PLAN&&PLAN.goal)||GOAL, t=todayStr();
   const dday=g&&g.date?Math.round((Date.parse(g.date.slice(0,10)+'T00:00:00')-Date.parse(t+'T00:00:00'))/864e5):null;
   const gl=g?goalLabel(g):'목표 없음';   /* 목표 이름은 goalLabel 하나 — 홈만 따로 짓던 이름('풀코스'·'편한 달리기')이 플랜·목표 목록과 달랐다 */   /* 처음 시작·건강 등 거리 없는 목표도 이름으로(전엔 \'목표 · 설정됨\') */
@@ -11537,7 +11586,7 @@ function homeTiles(sess){ try{
   const SHOW={none:['week','warm'],light:['goal','week','warm'],full:['goal','week','basis','body','rec','warm','race']}[lvl];
   const showAll=homeAllGet(), vis=k=>showAll||SHOW.includes(k)||(k==='body'&&alertBody);
   if(lvl==='none'&&TB.goal){ TB.goal=['goal','목표','정하기','목표를 정하면 일정을 짜 드려요','#5B2D86']; }   /* 목표 없음 — 위 '아직 계획 없음' 카드에 '목표 세우기'가 있어 목록에선 뺀다(전체 보기에서만) */
-  const GR=[['내 훈련',['goal','week','basis']],['내 몸·기록',['body','rec']],['도구',['warm','race']]];
+  const GR=o&&o.fold?[['내 훈련',['basis']],['내 몸·기록',['body','rec']],['도구',['warm','race']]]:[['내 훈련',['goal','week','basis']],['내 몸·기록',['body','rec']],['도구',['warm','race']]];   /* v22.67: 목표·이번 주는 위 카드에 */
   const nHid=GR.reduce((a,[,ks])=>a+ks.filter(k=>!vis(k)).length,0);
   const more=(nHid||showAll)&&lvl!=='full'?`<button type="button" class="hall" data-homeall="${showAll?0:1}">${showAll?'간단히 보기':`전체 보기 · ${nHid}개 더`}</button>`:'';
   return GR.map(([gn,ks])=>[gn,ks.filter(vis)]).filter(([,ks])=>ks.length).map(([gn,ks])=>`<div class="hlg"><div class="hlg-h">${gn}</div><div class="hlist">${ks.map(k=>{ const x=TB[k]; return `<button type="button" class="hrow" data-tile="${k}" style="--tc:${x[4]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TILE_IC[k]}</svg><span class="hrow-t"><b>${x[1]}</b><i>${x[3]}</i></span><strong class="num">${x[2]}</strong><span class="hrow-go" aria-hidden="true">›</span></button>`; }).join('')}</div></div>`).join('')+more;
@@ -11610,17 +11659,20 @@ function wireHome(sess,idx){
   const dg=$('dGo'); if(dg)dg.onclick=()=>openDistDec(idx,+$('dVal').value);
   const mg=$('mpGo'); if(mg)mg.onclick=()=>openMpDec(idx,+$('mpKm').value,parsePaceIn($('mpPace').value));
   const wr=$('wantRun'); if(wr)wr.onclick=()=>openWantRun();
-  m.querySelectorAll('[data-mis]').forEach(c=>c.onchange=()=>{
+  m.querySelectorAll('[data-mis]').forEach(c=>c.onchange=()=>homeMisChange(c));
+  const hd=m.querySelector('.he[data-hdet]'); if(hd)hd.onclick=e=>{ if(e.target.closest('button,input,label,a,summary'))return; openTodayPlan(idx); };   /* v22.67 카드를 누르면 상세 */
+  const rt=$('restTodo'); if(rt)rt.onclick=()=>restSheet();
+  const rc=$('restClose'); if(rc)rc.onclick=()=>{ const t=todayStr(); RESTLOG[t]=RESTLOG[t]||{}; RESTLOG[t].closed=true; DEV.store.set('restlog',RESTLOG); const R=restScore(t); toast(R?`휴식 마감 · ${R.score}점`:'휴식 마감'); renderHome(); };
+  const rd=$('restDet'); if(rd)rd.onclick=()=>{ const b=$('restDetBox'); b.hidden=!b.hidden; };
+  const ro=$('restReopen'); if(ro)ro.onclick=()=>{ const t=todayStr(); if(RESTLOG[t])RESTLOG[t].closed=false; DEV.store.set('restlog',RESTLOG); renderHome(); };
+}
+function homeMisChange(c){
     const k=c.dataset.mis, t=todayStr();
     if(k==='rhr'&&c.checked){ const v=+prompt('안정 심박 (분당)','');
       if(v>30&&v<120){ RHR=RHR.filter(x=>x.date!==t); RHR.push({date:t,bpm:v}); DEV.store.set('rhr',RHR); try{ recalcProfile(); recalcTypes(); BLOCK=loadPlan(); FUT_C=null; }catch(e){} }
       else { c.checked=false; return; } }
     if((k==='str'||k==='core')&&c.checked){ const v=+prompt('얼마나 힘들었나요? 1(아주 편함)~10(한계)','5'); if(v>=1&&v<=10){ RESTLOG[t]=RESTLOG[t]||{}; RESTLOG[t].rpe=v; } }
-    setMis(t,k,c.checked); renderHome(); });
-  const rc=$('restClose'); if(rc)rc.onclick=()=>{ const t=todayStr(); RESTLOG[t]=RESTLOG[t]||{}; RESTLOG[t].closed=true; DEV.store.set('restlog',RESTLOG); const R=restScore(t); toast(R?`휴식 마감 · ${R.score}점`:'휴식 마감'); renderHome(); };
-  const rd=$('restDet'); if(rd)rd.onclick=()=>{ const b=$('restDetBox'); b.hidden=!b.hidden; };
-  const ro=$('restReopen'); if(ro)ro.onclick=()=>{ const t=todayStr(); if(RESTLOG[t])RESTLOG[t].closed=false; DEV.store.set('restlog',RESTLOG); renderHome(); };
-}
+    setMis(t,k,c.checked); renderHome(); }
 
 const IC={
   clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
@@ -11869,15 +11921,13 @@ function todayCard(sess,idx){
   /* 대회 날 — 전엔 홈 카드가 '프리런 10km · 65분 · 자유'라 대회인 줄 알 수 없었다(2026-11-17 시험) */
   const RI=raceInfo(sess);
   const line=RI?[ESC(RI.name),RI.sec?`목표 ${fmtClock(RI.sec)} · 1km ${fmtPace(RI.pace)}`:'내 페이스로'].join(' · '):[isTT?`전체 ${fmtKm1(sess.dist)}km`:'',mins?mins+'분':'',pace&&pace!=='—'?pace:'',hz?'심박 '+hz+'↓':(zoneShort(sess.type)||'')].filter(Boolean).join(' · ');
-  return `<section class="hero he" style="--k1:${k1};--k2:${k2}" aria-label="오늘의 훈련">
-    <div class="he-row"><span class="he-ic" style="background:${(LOOK[sess.type]||LOOK.free).bg}">${symSVG(sess.type)}</span>
-      <div class="he-info"><div class="he-top"><em>오늘 훈련${skip?' · 건너뜀':(sess.role?' · '+ESC(sess.role):'')}</em></div>
-        <b>${RI&&!RI.self?`대회 <span class="num">${rlLab(RI.m)}</span>`:sess.dist>0||isTT?`${ESC(g0.e)} <span class="num">${isTT?fmtKm1(sess.ttKm||2):sess.dist}km</span>`:ESC(sess.t)}${edited?'<small> · 바꿈</small>':''}</b>${what?`<i class="he-what">${what}</i>`:''}
-        <span class="he-line num">${line||'&nbsp;'}</span></div>
-      <button class="he-go${done||skip?' done':''}" id="goToday">${done?ic('check',16)+'다시':skip?'그래도 뛰기':ic('play',16)+'시작'}</button></div>
-    <div class="hero-links"><button type="button" id="todayDet">상세</button>${sess.dist>0&&!sess.ftgt?'<button type="button" id="distEdit">거리 변경</button>':''}${snapBtn('.hero','today','오늘 훈련')}${done?'<button type="button" id="undoToday">완료 취소</button>':''}${skip?'<button type="button" id="unskipToday">건너뛰기 취소</button>':''}${!done&&!skip&&!(RI&&!RI.self)?'<button type="button" id="todayCant">오늘 못 해요</button>':''}</div>
-    <div class="st-pair" style="margin:8px 0 2px"><button type="button" data-stgo="dyn">출발 전 동적 스트레칭 ▶</button><button type="button" data-stgo="stat">끝나고 정적 스트레칭 ▶</button></div>
-    <div class="tdist" id="distBox" hidden><button data-dd="-0.5">−</button><input type="number" id="dVal" step="0.5" inputmode="decimal" value="${sess.dist}"><span>km</span><button data-dd="0.5">+</button><button class="ok" id="dGo">확인</button></div>${sess.type==='long'&&!done&&!skip?`<div class="tdist" id="mpBox" hidden><span>후반</span><input type="number" id="mpKm" step="1" min="0" inputmode="decimal" value="${sess.mpFinish||0}" aria-label="목표 속도로 뛸 km"><span>km</span><input type="text" id="mpPace" inputmode="text" value="${mpDefPace(sess)?fmtPace(sess.mpPace||mpDefPace(sess)).replace(/"/g,''):''}" placeholder="5:40" aria-label="목표 속도 (분:초/km)" style="width:64px"><span>/km</span><button class="ok" id="mpGo">확인</button></div>`:''}
+  /* v22.67 결정1 1-다: 버튼은 시작 + 오늘 못 해요만. 상세·거리 변경·이미지·스트레칭은 카드를 누르면 나오는 상세 화면에 */
+  return `<section class="hero he v2" data-hdet="1" style="--k1:${k1};--k2:${k2}" aria-label="오늘의 훈련">
+    <div class="he-info"><div class="he-top"><em>오늘 훈련${skip?' · 건너뜀':(sess.role?' · '+ESC(sess.role):'')}</em></div>
+      <b>${RI&&!RI.self?`대회 <span class="num">${rlLab(RI.m)}</span>`:sess.dist>0||isTT?`${ESC(g0.e)} <span class="num">${isTT?fmtKm1(sess.ttKm||2):sess.dist}km</span>`:ESC(sess.t)}${edited?'<small> · 바꿈</small>':''}</b>${what?`<i class="he-what">${what}</i>`:''}
+      <span class="he-line num">${line||'&nbsp;'}</span></div>
+    <div class="he-btns"><button class="he-go${done||skip?' done':''}" id="goToday">${done?ic('check',16)+'다시':skip?'그래도 뛰기':ic('play',16)+'시작'}</button>${done?'<button type="button" class="he-btn2" id="undoToday">완료 취소</button>':''}${skip?'<button type="button" class="he-btn2" id="unskipToday">건너뛰기 취소</button>':''}${!done&&!skip&&!(RI&&!RI.self)?'<button type="button" class="he-btn2" id="todayCant">오늘 못 해요</button>':''}</div>
+    <div class="he-hint">카드를 누르면 상세 (${sess.dist>0&&!sess.ftgt?'거리 변경 · ':''}이미지 · 스트레칭)</div>
   </section>`;
 }
 /* 오늘 무엇을 기준으로 코칭하나 — 실측이 있으면 개인 기준, 없으면 임시 기준이라고 밝힌다 */
@@ -11900,18 +11950,33 @@ function restCard(t){
   const why=[K.lab.replace(/^쉬는 날 · /,''),K.why].filter(Boolean).join(' — ');
   const line=scored?`할 일 ${nDone}/${M.length} · <b class="num">${R.score}</b>점${closed?' · 마감':''}`:(closed?'기록됨 · 약속 연속 유지':'플랜 밖 쉬는 날 — 기록만');
   const det=M.map(x=>`<li><b>${x.t}</b>${x.pts?`<em>+${x.pts}</em>`:''}${x.ex?`<small>${x.ex.join(' · ')}</small>`:''}</li>`).join('');
-  return `<section class="hero he rest" style="--k1:#9C8AD8;--k2:#4A2370" aria-label="오늘 쉬는 날">
-    <div class="he-row"><span class="he-ic" style="background:${LOOK.off.bg}">${symSVG('off')}</span>
-      <div class="he-info"><div class="he-top"><em>오늘 · 쉬는 날</em></div>
-        <b>${closed?'휴식 완료':scored?'쉬는 날도 훈련':'쉬는 날'}</b>${why&&scored?`<i class="he-what">${why}</i>`:''}
+  /* v22.67 결정2 2-나-2: 오른쪽 위에 오늘 마감 + 할 일 보기(아래에서 올라오는 창), 할 일 동그라미·상세는 그 창 안으로 */
+  return `<section class="hero he rest v2" style="--k1:#9C8AD8;--k2:#4A2370" aria-label="오늘 쉬는 날">
+    <div class="he-row"><div class="he-info"><div class="he-top"><em>오늘 · 쉬는 날</em></div>
+        <b>${closed?'휴식 완료':scored?'쉬는 날도 훈련':'쉬는 날'}</b>
         <span class="he-line">${line}</span></div>
-      ${closed?`<button class="he-go done" id="restReopen">${ic('check',16)}다시 열기</button>`:`<button class="he-go" id="restClose">${ic('check',16)}${scored?'오늘 마감':'마감'}</button>`}</div>
-    <div class="rst-ics" style="--n:${M.length}">${icons}</div>
-    <div class="hero-links"><button type="button" id="restDet">상세</button>${go?`<button type="button" data-stgo="${go.go}">▶ ${go.k==='core'?'코어':'근력'} 따라하기</button>`:''}${snapBtn('.hero','rest','오늘 쉬는 날')}</div>
-    <ul class="rst-det" id="restDetBox" hidden>${det}</ul>
-  </section>`;   /* 다음 훈련은 홈의 '다음 훈련' 카드가 맡는다 · '그래도 뛰기'는 맨 위 프리런 줄 */
+      <div class="he-stk">${closed?`<button class="he-go done" id="restReopen">${ic('check',16)}다시 열기</button>`:`<button class="he-go" id="restClose">${ic('check',16)}${scored?'오늘 마감':'마감'}</button>`}${M.length?'<button type="button" class="he-btn2" id="restTodo">할 일 보기</button>':''}</div></div>
+    ${M.length?`<div class="he-bar" role="img" aria-label="할 일 ${nDone}/${M.length}"><i style="width:${Math.round(nDone/M.length*100)}%"></i></div>`:''}
+  </section>`;
 }
-
+/* 쉬는 날 할 일 창 — 예전 카드의 동그라미(누르면 체크) · 따라하기 · 이미지 · 점수 표를 그대로 옮김 */
+function restSheet(refresh){ const t=todayStr(), K=restKind(t), M=restMissions(K.k), closed=!!(RESTLOG[t]&&RESTLOG[t].closed); let m=restMis(t);
+  const ranT=RUNS.some(r=>isRun(r)&&ldate(r.date).slice(0,10)===t); m=Object.assign({},m,{norun:!ranT});
+  const RI={norun:'<path d="M5 5l14 14"/><circle cx="13" cy="4.5" r="1.6"/><path d="M9 20l3-6 3 2v4M8 11l3-3 3 3"/>',core:'<path d="M3 16h18M6 16l3-6h6l3 6"/>',str:'<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>',rhr:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',sleep:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',walk:'<circle cx="12" cy="4.5" r="1.8"/><path d="M12 7v6l-3 7M12 13l3 7M9 10l3-2 3 2"/>'};
+  const icons=M.map(x=>`<label class="rmi${m[x.k]?' on':''}"><input type="checkbox" data-mis="${x.k}"${m[x.k]?' checked':''}${closed||x.k==='norun'?' disabled':''}><u><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RI[x.k]||''}</svg></u><span>${x.s||x.t}</span></label>`).join('');
+  const go=M.find(x=>x.go), why=[K.lab.replace(/^쉬는 날 · /,''),K.why].filter(Boolean).join(' — ');
+  const det=M.map(x=>`<li><b>${x.t}</b>${x.pts?`<em>+${x.pts}</em>`:''}${x.ex?`<small>${x.ex.join(' · ')}</small>`:''}</li>`).join('');
+  const b=$('tileBody'); if(!b)return;
+  $('tileTitle').textContent='오늘 할 일';
+  b.innerHTML=`${why?`<p class="meta" style="margin:0 0 10px;line-height:1.6">${why}</p>`:''}<div class="rst-ics" style="--n:${M.length}">${icons}</div>
+    <p class="meta" style="margin:8px 2px 6px">동그라미를 누르면 한 일로 체크 · 뛰지 않기는 기록으로 저절로</p>
+    <ul class="rst-det">${det}</ul>
+    ${go?`<button type="button" class="btn" data-stgo="${go.go}" style="margin-top:10px">▶ ${go.k==='core'?'코어':'근력'} 따라하기</button>`:''}
+    ${snapBtn('.hero','rest','오늘 쉬는 날','wide')}`;
+  b.querySelectorAll('[data-mis]').forEach(c=>c.onchange=()=>{ homeMisChange(c); restSheet(1); });
+  b.querySelectorAll('[data-stgo]').forEach(x=>x.addEventListener('click',()=>tileClose()));
+  if(!refresh){ const sh=$('tileSheet'); sh.hidden=false; requestAnimationFrame(()=>sh.classList.add('up')); }
+}
 /* ───────── 홈 맨 위 — 나의 목표 · 지금 어디까지 ─────────
    한 카드 안에서 순서대로 읽힌다: 최종 목표 → 이번 대회에서 닿을 기록 → 지금 실력과 진행.
    숫자는 모두 feasible()·planProgress()에서 온다. 지어낸 숫자는 없다. */
@@ -13956,7 +14021,8 @@ function openRunView(rid,back,_l){
         await TRK.load(r).catch(()=>{}); convertFree(r,F.sb,{km,pace:pc}); done(`목표 페이스 롱런으로 판정`); }; } }
   if(r.conv){ $('rvwBody').insertAdjacentHTML('afterbegin',`<div class="hc" style="margin:0 0 12px"><p class="meta" style="margin:2px 2px 8px;line-height:1.6">프리런을 <b>${ESC(r.title||tm(r.type))}</b>로 판정했어요 · 1km 기록으로 다시 잰 값이에요</p><button type="button" class="btn ghost" id="rvUnconv">프리런으로 되돌리기</button></div>`);
     $('rvUnconv').onclick=async()=>{ if(!(await ask('프리런으로 되돌릴까요?\n판정과 이번 주 점수에서 빠져요.','되돌리기')))return; unconvertFree(r); DEV.store.set('runs',RUNS); try{ afterRunsChanged(); }catch(e){} toast('프리런으로 되돌림'); openRunView(r.rid,back,1); }; }
-  try{ if(isRun(r)){ $('rvwBody').insertAdjacentHTML('afterbegin','<div class="hc" id="rvCrs" style="margin:0 0 12px" hidden></div>'); setTimeout(()=>crsRunCard(r),0); } }catch(e){}   /* v22.17 코스 카드 */
+  try{ if(isRun(r)){ const H='<div class="hc" id="rvCrs" style="margin:12px 0 0" hidden></div>', sn=$('rvwBody').querySelector('.rs-snap');   /* v22.67 결정4 4-가: 맨 아래 이미지·공유 버튼 바로 위 */
+    if(sn)sn.insertAdjacentHTML('beforebegin',H); else $('rvwBody').insertAdjacentHTML('beforeend',H); setTimeout(()=>crsRunCard(r),0); } }catch(e){}   /* v22.17 코스 카드 */
   PERF.render=performance.now()-PERF.t0; try{ $('rvwBody').insertAdjacentHTML('afterbegin','<p id="perfLn" class="perfln"></p>'); }catch(e){}
   $('rvwBack').onclick=()=>go(back||'log');
   $('rvwEdit').onclick=()=>openRunEdit(r.rid);
@@ -15191,6 +15257,7 @@ function pdDetail(s,its,j){
 }
 function openTodayPlan(idx){
   const s=sessionOf(idx); if(!s||!s.segs)return;
+  const tdOk=s.d.slice(0,10)===todayStr(), tdDone=RUNS.some(x=>x.planId===s.d), tdSkip=!tdDone&&skippedDay(s.d);
   const adj=ADJ[s.type]||0, T=TYPES[s.type]||{};
   const paint=()=>{
     const its=planItems(s,adj), tot=its.length?its[its.length-1].t1:0;
@@ -15205,10 +15272,17 @@ function openTodayPlan(idx){
       <div class="card" style="padding:10px 16px 8px">${planDetailHTML(s,adj,TDMODE)}</div>
       <button class="btn" id="tpGo">시작 ▶</button>
       ${snapBtn('#tpBody','plan','오늘 계획','wide')}
+      ${tdOk&&s.dist>0&&!s.ftgt?`<button type="button" class="btn ghost" id="tpDist" style="margin-top:8px">거리 변경</button>
+      <div class="tdist" id="distBox" hidden><button data-dd="-0.5">−</button><input type="number" id="dVal" step="0.5" inputmode="decimal" value="${s.dist}"><span>km</span><button data-dd="0.5">+</button><button class="ok" id="dGo">확인</button></div>${s.type==='long'&&!tdDone&&!tdSkip?`<div class="tdist" id="mpBox" hidden><span>후반</span><input type="number" id="mpKm" step="1" min="0" inputmode="decimal" value="${s.mpFinish||0}" aria-label="목표 속도로 뛸 km"><span>km</span><input type="text" id="mpPace" inputmode="text" value="${mpDefPace(s)?fmtPace(s.mpPace||mpDefPace(s)).replace(/"/g,''):''}" placeholder="5:40" aria-label="목표 속도 (분:초/km)" style="width:64px"><span>/km</span><button class="ok" id="mpGo">확인</button></div>`:''}`:''}
       <div class="st-pair"><button type="button" data-stgo="dyn">출발 전 동적 스트레칭 ▶</button><button type="button" data-stgo="stat">끝나고 정적 스트레칭 ▶</button></div>
       <button type="button" class="gd-link" data-guide="${ESC(s.type)}">계산 기준 ›</button>`;
     $('tpBody').querySelectorAll('[data-pdm]').forEach(b=>b.onclick=()=>{ TDMODE=b.dataset.pdm; paint(); });
     $('tpGo').onclick=()=>openConfirm(idx);
+    /* v22.67: 거리 변경은 홈 카드에서 이 상세 화면으로 옮김(오늘 훈련만 — 전과 같은 범위) */
+    const B=$('tpBody'), de=$('tpDist'); if(de)de.onclick=()=>{ if(planStarted(s.d)){ planLockedSay(s.d); return; } const b=$('distBox'); b.hidden=!b.hidden; const mb=$('mpBox'); if(mb)mb.hidden=b.hidden; };
+    B.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{ const el=$('dVal'); el.value=Math.max(0.5,Math.round(((+el.value||0)+ +b.dataset.dd)*10)/10); });
+    const dg=$('dGo'); if(dg)dg.onclick=()=>openDistDec(idx,+$('dVal').value);
+    const mg=$('mpGo'); if(mg)mg.onclick=()=>openMpDec(idx,+$('mpKm').value,parsePaceIn($('mpPace').value));
   };
   $('tpBack').onclick=()=>go('home');
   paint(); show('tplan');
@@ -17431,7 +17505,7 @@ function openMyGoal(){
    보이는 카드를 그대로 PNG로 만든다. 외부 라이브러리 없이: DOM 복제 → 계산된 스타일 인라인 → SVG foreignObject → 캔버스.
    아래에 가지런 로고 줄을 붙이고, 폰이면 공유창(navigator.share), 아니면 파일 저장. */
 const SNAP_HIDE='.mygoal summary,.gs-more>summary,.rv-tbl>summary,.rtb';   /* 지우면 details가 'Details' 기본 글자를 띄운다 — 숨기기만 */
-const SNAP_SKIP='button,.lapsw,.lapch,.lapinfo span,.lapinfo br,.pw-cv,.pw-sum,.gw-edit,.gw-ed,.gc-more,.gc-edit,.gc-btns,.gc-why,.hero-links,.tdist,.pd-ed,.pd-add,.pw-tools,.db-btns,.db-prop,.tr-links,.tr-go,.st-go,.hlinks,[data-snap],.snap-x,.perfln,.maplo';
+const SNAP_SKIP='#rvCrs,button,.lapsw,.lapch,.lapinfo span,.lapinfo br,.pw-cv,.pw-sum,.gw-edit,.gw-ed,.gc-more,.gc-edit,.gc-btns,.gc-why,.hero-links,.tdist,.pd-ed,.pd-add,.pw-tools,.db-btns,.db-prop,.tr-links,.tr-go,.st-go,.hlinks,[data-snap],.snap-x,.perfln,.maplo';
 function snapInline(src,dst){
   const cs=getComputedStyle(src); let css='';
   for(let i=0;i<cs.length;i++){ const k=cs[i]; if(/^(transition|animation|cursor|pointer-events|-webkit-tap)/.test(k))continue; css+=`${k}:${cs.getPropertyValue(k)};`; }
