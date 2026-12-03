@@ -3052,7 +3052,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.63';
+const APPVER='22.64';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12612,6 +12612,11 @@ function crsSet(v){ try{ const c=Object.assign({},DEV.store.get('consent',null)|
    개인 위치 보호: 이어진 길은 출발·도착 쪽 200m를 잘라 내고, 저장하는 코스에는 선·거리·종류·이름만 넣는다(누가·언제는 넣지 않음) */
 const CR={
   PATH_MIN:500,
+  /* v22.64: 코스 거리는 기록 총거리 기준(사용자 기준 ④). 저장된 경로 점은 기록보다 성겨서 3~6% 짧게 잰다(12-02 16:40: 경로 6.99km · 기록 7.31km → 한 바퀴 2.34가 아니라 2.44km).
+     그래서 '기록 km ÷ 경로 길이'만큼 늘린다. 비율이 0.9~1.2 밖이면(경로가 끊긴 기록) 늘리지 않는다 */
+  ofRec(r,trIn){ const C=CR.ofRun(trIn), tr=(trIn||[]).filter(p=>p&&isFinite(p.lat)&&isFinite(p.lon)&&Math.abs(p.lat)>0.1), L=tr.length>1?CR.len(CR.resample(tr,10)):0, km=+(r&&r.km)||0;
+    let k=L>0&&km>0?km*1000/L:1; if(!(k>0.9&&k<1.2))k=1;
+    C.forEach(c=>{ c.k=k; c.m*=k; if(c.ms)c.ms=c.ms.map(x=>x*k); }); return C; },
   /* 코스 후보가 안 나온 까닭 — 기록 화면에 그대로 적는다(조용히 빠지지 않게) */
   why(trIn){ try{ const tr=(trIn||[]).filter(p=>p&&isFinite(p.lat)&&isFinite(p.lon)&&Math.abs(p.lat)>0.1); if(tr.length<10)return '경로가 저장되지 않은 기록이에요.';
       const P=CR.pieces(tr), best=P.reduce((a,p)=>Math.max(a,CR.len(p)),0), need=400+CR.PATH_MIN;
@@ -12701,14 +12706,14 @@ const CR={
         if(hit){ hit.mem.push({m:c.m,r,uid:c.uid}); hit.uids.add(c.uid); hit.ms.push(...(c.ms||[c.m])); }
         else C.push({kind:'loop',r,m0:c.m,mem:[{m:c.m,r,uid:c.uid}],uids:new Set([c.uid]),ms:(c.ms||[c.m]).slice(),n:0}); }
       else { const hit=C.find(k=>k.kind==='path'&&CR.nearMask(r,k.r,40).filter(Boolean).length*20>=500);
-        if(hit){ hit.r=CR.resample(CR.extend(hit.r,r),20); hit.uids.add(c.uid); hit.n++; }
-        else C.push({kind:'path',r,uids:new Set([c.uid]),n:1}); } });
+        if(hit){ hit.r=CR.resample(CR.extend(hit.r,r),20); hit.uids.add(c.uid); hit.n++; hit.ks.push(c.k||1); }
+        else C.push({kind:'path',r,uids:new Set([c.uid]),n:1,ks:[c.k||1]}); } });
     /* 붙이다 보면 따로 시작한 두 길이 이어질 수 있다 — 한 번 더 합친다 */
     for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){ const a=C[i],b=C[j]; if(a.kind!=='path'||b.kind!=='path')continue;
-      if(CR.nearMask(b.r,a.r,40).filter(Boolean).length*20>=500){ a.r=CR.resample(CR.extend(a.r,b.r),20); b.uids.forEach(u=>a.uids.add(u)); a.n+=b.n; C.splice(j,1); j=i; } }
+      if(CR.nearMask(b.r,a.r,40).filter(Boolean).length*20>=500){ a.r=CR.resample(CR.extend(a.r,b.r),20); b.uids.forEach(u=>a.uids.add(u)); a.n+=b.n; a.ks.push(...b.ks); C.splice(j,1); j=i; } }
     return C.map(k=>{ let pts, m;
       if(k.kind==='loop'){ const s=k.ms.slice().sort((x,y)=>x-y); m=s[s.length>>1]; let bi=0; k.mem.forEach((x,i)=>{ if(Math.abs(x.m-m)<Math.abs(k.mem[bi].m-m))bi=i; }); pts=k.mem[bi].r; k.n=k.mem.length; }
-      else { pts=k.r; m=CR.len(pts); }
+      else { pts=k.r; const ks=k.ks.slice().sort((x,y)=>x-y); m=CR.len(pts)*ks[ks.length>>1]; }   /* v22.64: 기록 총거리 기준 */
       const step=Math.max(10,m/400), sp=CR.resample(pts,step);
       const la=sp.map(p=>p.lat), lo=sp.map(p=>p.lon);
       return {kind:k.kind,km:+(m/1000).toFixed(k.kind==='loop'?2:1),pts:sp,users:k.uids.size,runs:k.n,laps:k.kind==='loop'?k.ms.length:0,
@@ -12762,7 +12767,7 @@ async function crsAskAfter(r,manual,ci){ try{
   if(!(FB&&FB.user)||!r||(!r._saved&&!manual))return;
   try{ await TRK.load(r); }catch(e){}
   const tr=Array.isArray(r.track)?r.track:null; if(!tr||tr.length<10)return;
-  const C=CR.ofRun(tr); if(!C.length)return;
+  const C=CR.ofRec(r,tr); if(!C.length)return;
   const c=C[Math.min(C.length-1,Math.max(0,ci|0))], pts=CR.resample(c.pts,Math.max(10,c.m/400)), cand={kind:c.kind,pts};   /* v22.63: 카드에서 고른 코스(전엔 늘 첫째) */
   /* 12-03: 공원 한 바퀴(등록 코스)를 지나 다른 길로 이어 뛴 기록도 전체 경로가 다르면 새 코스로 추천할 수 있어야 한다.
      전엔 이 기록에서 찾은 코스 선 2개(가장 긴 길 + 그 안의 한 바퀴) 중 하나라도 등록 코스와 같으면 '이미 등록된 코스'로 막았다 */
@@ -13046,7 +13051,7 @@ let CRS_PICK0=t=>t.map(x=>x.i);
 async function crsRecommend(r,ci){ try{
   if(!(FB&&FB.user)){ toast('구글 로그인(설정 › 클라우드)하면 추천할 수 있어요'); return; }
   try{ await TRK.load(r); }catch(e){} const tr=Array.isArray(r.track)?r.track:null;
-  const C=tr&&tr.length>=10?CR.ofRun(tr):[];
+  const C=tr&&tr.length>=10?CR.ofRec(r,tr):[];
   if(!C.length){ await askSheet({title:'이 기록은 추천할 수 없어요',yes:'확인',no:'닫기',html:`<p style="margin:0;line-height:1.7">${ESC((tr&&CR.why(tr))||'경로가 저장되지 않은 기록이에요.')}</p>`}); return; }
   await crsLoad(true);
   const c=C[Math.min(C.length-1,Math.max(0,ci|0))];   /* 라안: 카드에서 고른 코스(없으면 C[0]) — 그것만 비교 */
@@ -13075,7 +13080,7 @@ async function crsRunCard(r){ const host=$('rvCrs'); if(!host)return; host.hidde
   try{ if(!r||!isRun(r))return; const tok=host._tok=(host._tok||0)+1;
     try{ await TRK.load(r); }catch(e){} const tr=Array.isArray(r.track)?r.track:null; if(!tr||tr.length<10)return;
     const recBtn='<button type="button" class="btn ghost" id="rvCrsRec" style="margin-top:10px">내 코스 추천하기</button>', bindRec=()=>{ const b=$('rvCrsRec'); if(b)b.onclick=async()=>{ await crsRecommend(r); crsRunCard(r); }; };
-    const C=CR.ofRun(tr); if(!C.length){ const w=CR.why(tr); if(w){ host.innerHTML=`<div class="hh"><b>코스</b></div><p class="meta" style="margin:4px 2px 2px;line-height:1.6">이 기록은 코스로 추천할 수 없어요 — ${ESC(w)}</p>`; host.hidden=false; } return; }
+    const C=CR.ofRec(r,tr); if(!C.length){ const w=CR.why(tr); if(w){ host.innerHTML=`<div class="hh"><b>코스</b></div><p class="meta" style="margin:4px 2px 2px;line-height:1.6">이 기록은 코스로 추천할 수 없어요 — ${ESC(w)}</p>`; host.hidden=false; } return; }
     await crsLoad(); if(host._tok!==tok||!host.isConnected)return;
     const hit=crsMainHit(C), subHit=hit?null:crsAnyHit(C);   /* 다안: 전체 경로(C[0])가 등록 코스면 그 코스 카드, 아니면 새 코스 + 지나간 코스 한 줄 */
     const c=C[0], pts=CR.resample(c.pts,Math.max(10,c.m/400)), km=+(c.m/1000).toFixed(c.kind==='loop'?2:1), kl=c.kind==='loop'?'한 바퀴':'이어진 길';
