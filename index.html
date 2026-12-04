@@ -826,6 +826,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:var(--ink);bac
 .odo{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px;border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:right;cursor:pointer;flex:none}.odo-t{display:flex;align-items:center;gap:5px}.odo-d{display:flex;gap:2px}.odo-d i{display:inline-block;width:18px;height:25px;line-height:25px;text-align:center;background:var(--inv);color:#F4F0EA;font-style:normal;font-weight:700;font-size:16px;border-radius:4px;font-family:var(--num);font-variant-numeric:tabular-nums}.odo-d i.z{opacity:.32}.odo-t b{font-size:11px;font-weight:700}.odo>i{font-style:normal;font-size:11px;color:var(--ink-2);font-weight:700;white-space:nowrap;letter-spacing:.01em;text-align:right;width:100%}.odo>i b{font-weight:700;color:var(--ink)}
 .mile{padding:14px 16px}.mile-odo{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .mile-hd{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;font:inherit;color:var(--ink);text-align:left;padding:0;cursor:pointer}.mile-hd .mile-odo{flex:none;gap:4px}.mile-hd .mile-odo>b{font-size:32px}.mile-hd .mile-odo span{font-size:13px}.mile-hd>i{flex:1;min-width:0;font-style:normal;font-size:13px;color:var(--ink-2);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mile-chev{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--panel-2);color:var(--ink-2)}.mile-more{margin-top:12px}.mile-odo>b{font-size:44px;font-weight:700;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}.mile-odo i b{color:var(--ink);font-weight:700}.mile-odo span{font-size:14px;font-weight:700;color:var(--ink-3)}.mile-odo i{flex-basis:100%;font-style:normal;font-size:12px;color:var(--ink-3);font-weight:700;margin-top:2px}
+.mile-life{background:var(--panel-2);border-radius:16px;padding:14px 16px;margin:4px 0 12px}.ml-top{display:flex;align-items:baseline;gap:8px}.ml-top>span{font-size:13px;color:var(--ink-2);font-weight:700}.ml-top>b{font-size:24px;margin-left:auto}.ml-top>i{font-style:normal;font-size:13px;color:var(--ink-2)}.ml-sum{font-size:12px;color:var(--ink-2);margin-top:4px;text-align:right}.ml-per{display:flex;gap:18px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}.ml-per b{color:var(--ink)}
 .mile-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}.mile-row span{background:var(--panel-2);border-radius:14px;padding:8px 10px;min-width:0}.mile-row i{display:block;font-style:normal;font-size:11px;color:var(--ink-3);font-weight:700}.mile-row b{display:block;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.mile-row em{display:block;font-style:normal;font-size:11px;color:var(--ink-3);line-height:1.35}
 /* 러닝 마일리지 크게 보기 (v20.21) */
 .mc-goal{margin-top:12px;background:var(--panel-2);border-radius:14px;padding:10px 12px}.mc-gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mc-gh b{font-size:13.5px}.mc-gh span{font-size:12px;color:var(--ink-3);font-weight:700}
@@ -3090,7 +3091,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.80';
+const APPVER='22.81';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -14597,12 +14598,12 @@ function mileCard(opt){ opt=opt||{};
   const M=mileage(), open=opt.open||MILE_OPEN, pct=Math.max(0,Math.min(100,(M.total-M.prev)/Math.max(1,M.next-M.prev)*100));
   const years=Object.keys(M.byYear).sort().reverse();
   return `<div class="lcard mile${open?' open':''}" id="mileCard">
-    ${opt.open?`<div class="mile-hd"><span class="mile-odo"><b class="num">${fmtMile(M.total)}</b><span>km</span></span><i>가지런으로 기록한 거리</i></div>`:`<button type="button" class="mile-hd" data-mileopen="1"><span class="mile-odo"><b class="num">${fmtMile(M.total)}</b><span>km</span></span><i>가지런으로 기록한 거리</i><em class="mile-chev" aria-label="${open?'접기':'펼치기'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${open?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg></em></button>`}
+    ${opt.open?'':`<button type="button" class="mile-hd" data-mileopen="1"><span class="mile-odo"><b class="num">${fmtMile(M.total)}</b><span>km</span></span><i>가지런으로 기록한 거리</i><em class="mile-chev" aria-label="${open?'접기':'펼치기'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${open?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg></em></button>`}
     <div class="mile-more"${open?'':' hidden'}>
-    <div class="mile-row"><span><i>가지런 기록</i><b class="num">${fmtMile(M.runKm)}</b><em>${M.n}회 · ${fmtHM(M.runSec)}</em></span><span><i>대회</i><b class="num">${fmtMile(M.race.km)}</b><em>${M.race.n}회</em></span><span><i>올해</i><b class="num">${fmtMile(M.year)}</b><em>이달 ${fmtMile(M.month)} · 이번 주 ${fmtMile(M.week)}</em></span></div>
-    <div class="mile-row"><span><i>직접·가져온 기록·대회</i><b class="num">${fmtMile(M.outKm)}</b><em>${M.outN}회${M.fastKm>=0.05?` · 빠른 구간 ${fmtMile(M.fastKm)}`:''}</em></span><span><i>이전 마일리지</i><b class="num">${fmtMile(M.base)}</b><em>설정에서 넣은 거리</em></span><span><i>평생 거리</i><b class="num">${fmtMile(M.life)}</b><em>모두 더한 값</em></span></div>
-    <div class="small" style="margin:2px 0 8px">러닝 마일리지 = 가지런으로 기록한 달리기만 · 나머지는 지우지 않고 평생 거리에 ${M.fastKm>=0.05?'· 1km 2\'30"보다 빠른 구간(차·자전거)은 뺌':''}</div>
-    ${opt.open?mileCharts(M):''}
+    ${opt.open?mileLife(M):''}<div class="mile-row"${opt.open?' hidden':''}><span><i>가지런 기록</i><b class="num">${fmtMile(M.runKm)}</b><em>${M.n}회 · ${fmtHM(M.runSec)}</em></span><span><i>대회</i><b class="num">${fmtMile(M.race.km)}</b><em>${M.race.n}회</em></span><span><i>올해</i><b class="num">${fmtMile(M.year)}</b><em>이달 ${fmtMile(M.month)} · 이번 주 ${fmtMile(M.week)}</em></span></div>
+    <div class="mile-row"${opt.open?' hidden':''}><span><i>직접·가져온 기록·대회</i><b class="num">${fmtMile(M.outKm)}</b><em>${M.outN}회${M.fastKm>=0.05?` · 빠른 구간 ${fmtMile(M.fastKm)}`:''}</em></span><span><i>이전 마일리지</i><b class="num">${fmtMile(M.base)}</b><em>설정에서 넣은 거리</em></span><span><i>평생 거리</i><b class="num">${fmtMile(M.life)}</b><em>모두 더한 값</em></span></div>
+    <div class="small" style="margin:2px 0 8px"${opt.open?' hidden':''}>러닝 마일리지 = 가지런으로 기록한 달리기만 · 나머지는 지우지 않고 평생 거리에 ${M.fastKm>=0.05?'· 1km 2\'30"보다 빠른 구간(차·자전거)은 뺌':''}</div>
+    ${opt.open?mileCharts(M,{noGoal:1}):''}
     ${(years.length>1||M.unknown||M.hist.length||!opt.open)&&(years.length||M.unknown)?`<div class="mile-years">${years.map(yy=>`<div><b>${yy}</b><span class="num">${fmtMile(M.byYear[yy].km)} km</span><i>${M.byYear[yy].n?`${M.byYear[yy].n}회`:''}${M.byYear[yy].race?` · 대회 ${M.byYear[yy].race}`:''}${M.byYear[yy].prev?` · 이전 ${fmtMile(M.byYear[yy].prev)}`:''}</i></div>`).join('')}${M.unknown?`<div><b>모름</b><span class="num">${fmtMile(M.unknown)} km</span><i>연도 모름 · 이전 마일리지</i></div>`:''}</div>`:''}
     <div class="mile-prev"><div class="mile-ph"><b>이전 마일리지</b><i>다른 앱·수첩에 있던 거리 — 이 앱에 없는 것만</i></div>${M.hist.length?M.hist.map((x,i)=>`<button type="button" class="mile-pr" data-mhist="${i}"><b>${x.y?x.y+'년':'연도 모름'}</b><span class="num">${fmtMile(x.km)} km</span><i>✎</i></button>`).join(''):'<div class="small">아직 없음</div>'}
       <div class="mile-act"><button type="button" class="btn ghost" data-mhist="new">+ 연도별 넣기</button><button type="button" class="btn ghost" data-mhist="unk">+ 연도 모름으로 넣기</button></div></div>
@@ -14614,7 +14615,10 @@ function mileCard(opt){ opt=opt||{};
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-mileopen]'); if(!b)return; MILE_OPEN=!MILE_OPEN; const c=b.closest('#mileCard'); if(c){ c.classList.toggle('open',MILE_OPEN); const m=c.querySelector('.mile-more'); if(m)m.hidden=!MILE_OPEN; const ch=c.querySelector('.mile-chev'); if(ch)ch.innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${MILE_OPEN?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg>`; } });
 /* ───────── 러닝 마일리지 크게 보기 — 다음 목표 · 주별/월별 막대 · 올해 흐름 · 훈련 종류별 거리 · 내 기록 ───────── */
 var MILE_PER='w';
-function mileCharts(M){
+/* v22.81 가안 — 마일리지 창 맨 위 숫자: 276이 네 번·설명 두 번·남은 거리 24/23.5 두 값이던 것 → 평생 거리 한 칸 + 더한 식 + 이번 주·이달·올해 */
+function mileLife(M){ const t=[`가지런 ${fmtMile(M.total)}`]; if(M.fastKm>=0.05)t.push(`빠른 구간 ${fmtMile(M.fastKm)}`); if(M.outKm>=0.05)t.push(`직접·가져온 ${fmtMile(M.outKm)}`); if(M.base>=0.05)t.push(`이전 ${fmtMile(M.base)}`);
+  return `<div class="mile-life"><div class="ml-top"><span>평생 거리</span><b class="num">${fmtMile(M.life)}</b><i>km</i></div>${t.length>1?`<div class="ml-sum">${t.join(' + ')}</div>`:''}<div class="ml-per"><span>이번 주 <b class="num">${fmtMile(M.week)}</b></span><span>이달 <b class="num">${fmtMile(M.month)}</b></span><span>올해 <b class="num">${fmtMile(M.year)}</b></span></div></div>`; }
+function mileCharts(M,o){
   const R=RUNS.filter(isAppRun), t=todayStr(), mon=weekMonday(t), ym=t.slice(0,7);   /* 마일리지 칸의 그래프도 머리 숫자와 같은 규칙 — 가지런 기록만(v21.92) */
   const kmIn=(a,b)=>R.reduce((s,r)=>{ const d=ldate(r.date).slice(0,10); return d>=a&&d<=b?s+appKmOf(r):s; },0);
   /* 다음 목표 · 비유 */
@@ -14665,7 +14669,7 @@ function mileCharts(M){
     <div><i>가장 긴 달리기</i><b class="num">${longest?fmtKm1(+longest.km):'—'}<small> km</small></b><em>${longest?ldate(longest.date).slice(5,10).replace('-','.'):''}</em></div>
     <div><i>가장 많이 달린 주</i><b class="num">${bw2?fmtKm1(bw2[1]):'—'}<small> km</small></b><em>${bw2?bw2[0].slice(5).replace('-','.')+' 주':''}</em></div>
     <div><i>가장 많이 달린 달</i><b class="num">${M.bestMonth?fmtMile(M.bestMonth[1]):'—'}<small> km</small></b><em>${M.bestMonth?M.bestMonth[0].replace('-','.'):''}</em></div></div></section>`;
-  return goal+per+yr+ty+rec;
+  return (o&&o.noGoal?'':goal)+per+yr+ty+rec;
 }
 document.addEventListener('click',e=>{ const p=e.target.closest('[data-mper]'); if(p){ MILE_PER=p.dataset.mper; try{ tileOpen('mile'); }catch(err){} return; }
   const b=e.target.closest('[data-mbar]'); if(b){ const c=$('mcCap'); if(c)c.textContent=b.dataset.mbar; document.querySelectorAll('.mc-b.on').forEach(x=>x.classList.remove('on')); b.classList.add('on'); } });
