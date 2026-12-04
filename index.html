@@ -1249,6 +1249,7 @@ body.mf-on{overflow:hidden}
 .decrow .dm{display:flex;justify-content:space-between}.decrow .ar{color:var(--accent);font-weight:700;font-family:var(--sans)}
 .decrow .me.app{background:var(--ok-bg);color:var(--ok-ink)}
 /* v22.78 지난 결정 한 줄 목록(사용자 선택 가안) */
+.al-none{display:flex;align-items:center;gap:10px;margin:0}.al-none>span{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ok-bg);color:var(--ok-ink);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}.al-none>b{font-size:14px}
 .dec-list{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px}
 .dec-list .decrow{display:flex;align-items:center;gap:10px;min-height:46px;background:none;border:0;border-radius:0;margin:0;padding:6px 0}
 .dec-list .decrow+.decrow{border-top:1px solid var(--line)}
@@ -3089,7 +3090,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.78';
+const APPVER='22.79';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -5406,7 +5407,7 @@ function renderAlerts(){
   const sig=homeSignals();
   $('alCount').textContent=sig.length?`${sig.length}건`:'';
   const ph=$('alProps'); ph.innerHTML='';
-  if(!sig.length)ph.innerHTML='<div class="empty">결정할 항목 없음</div>';
+  if(!sig.length)ph.innerHTML='<div class="card tight al-none"><span>✓</span><b>지금 정할 것 없음</b></div>';   /* v22.79 가안 — 빈칸(.empty 위아래 34px)이 횅해 보여 한 줄로 */
   sig.forEach(x=>{
     if(x[0]==='prop'){ const pr=x[3]; const el=document.createElement('div'); el.className='prop';
       el.innerHTML=`<h3>${ESC(pr.title)}</h3><p>${pr.why||''}</p>`+
