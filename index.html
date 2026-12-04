@@ -2890,6 +2890,7 @@ button.gc{cursor:pointer}button.gc:active{background:var(--panel-2)}
 .hlg{margin:16px 16px 0}.hlg-h{font-size:13px;font-weight:700;color:var(--ink-2);margin:0 4px 6px}
 .hlist{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .lseg,.gd-tabs{display:flex;gap:8px;flex-wrap:nowrap}.lseg button,.gd-tabs button{flex:1}
+.st-tabs{display:flex;gap:6px;margin:4px 0 12px}.st-tabs button{flex:1;padding:7px 4px}
 .lseg{margin:0 0 12px}.gd-tabs{margin:14px 0 4px}.gd-exp{margin:10px 0 14px}
 .gd-exr{display:flex;align-items:center;gap:8px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
 .gd-exr b{font-size:15px}.gd-exr span{font-size:12px;color:var(--ink-2)}.gd-exr i{margin-left:auto;font-style:normal;color:var(--ink-3)}
@@ -3077,7 +3078,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.70';
+const APPVER='22.71';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -15997,7 +15998,7 @@ $('gdBody').innerHTML=`<div class="idline lite"><span class="idl-ic">🎧</span>
   guideRegroup();
 }
 /* v22.69 훈련 원리 — 맨 위 '쉬운 날 실험'(나안) + '훈련 기준 | 훈련 종류 | 스트레칭' 세 칸(가안). 심박 존·계산 기준·실시간 코칭 줄은 훈련 기준 칸 */
-var GDTAB='base', GDEXP=false;
+var GDTAB='base', GDEXP=false, STTAB='dyn';
 function guideRegroup(){ try{
   const gp=$('gdBody'); if(!gp)return;
   const secs=[...gp.querySelectorAll(':scope > section.sec')], S=re=>secs.find(x=>re.test((x.querySelector(':scope > .sec-hd')||{}).textContent||''));
@@ -16014,6 +16015,15 @@ function guideRegroup(){ try{
   gp.insertBefore(tabs,gp.firstChild); gp.insertBefore(ex,tabs.nextSibling);   /* v22.70: 세 칸이 맨 위 */
   const G=[['base',[coach,KI,ZN,CA]],['type',[TY]],['body',[ST]]].map(([k,els])=>{ const g=document.createElement('div'); g.className='gd-grp'; g.dataset.gdg=k; els.filter(Boolean).forEach(e=>g.appendChild(e)); g.hidden=GDTAB!==k; return g; });
   G.forEach(g=>gp.insertBefore(g,foot||null));
+  /* v22.71 스트레칭 칸 안 — 종류별 작은 칸(가안). 동작 그림·따라하기는 그대로 */
+  const SA=[...ST.querySelectorAll('article.tc')];
+  if(SA.length>1){ const NM={dyn:'워밍업',stat:'쿨다운',str:'근력',core:'코어'}, key=a=>a.id.replace(/^gd-/,'');
+    if(!SA.some(a=>key(a)===STTAB))STTAB=key(SA[0]);
+    const row=document.createElement('div'); row.className='per st-tabs';
+    row.innerHTML=SA.map(a=>`<button type="button" class="${key(a)===STTAB?'on':''}" data-stt="${key(a)}">${NM[key(a)]||key(a)} ${a.querySelectorAll('.st-mv').length}</button>`).join('');
+    SA[0].parentNode.insertBefore(row,SA[0]);
+    const show=()=>SA.forEach(a=>a.style.display=key(a)===STTAB?'':'none'); show();
+    row.querySelectorAll('[data-stt]').forEach(b=>b.onclick=()=>{ STTAB=b.dataset.stt; row.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); show(); }); }
   tabs.querySelectorAll('[data-gdt]').forEach(b=>b.onclick=()=>{ GDTAB=b.dataset.gdt; tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); G.forEach(g=>g.hidden=g.dataset.gdg!==GDTAB); });
   ex.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>openBreathDec());   /* 전엔 러닝일지 안에서만 연결돼 있었다 */
   ex.querySelectorAll('[data-cad]').forEach(b=>b.onclick=()=>openCadDec());
@@ -16022,6 +16032,7 @@ function openGuide(focus,back){
   GUIDE_BACK=back||(document.querySelector('.view.on')||{}).id||'home';
   renderGuide(); show('guide'); { const b=$('gdBack'); if(b)b.style.visibility=''; }
   { const f=focus&&$('gd-'+focus), g=f&&f.closest('.gd-grp[hidden]'); if(g){ GDTAB=g.dataset.gdg; renderGuide(); } }   /* v22.69: 찾는 카드가 다른 칸이면 그 칸으로 */
+  { const f=focus&&$('gd-'+focus); if(f&&f.style.display==='none'){ STTAB=focus; renderGuide(); } }   /* v22.71: 스트레칭 안 다른 종류면 그 종류로 */
   const el=focus&&$('gd-'+focus);
   if(el){ el.open=true; setTimeout(()=>el.scrollIntoView({block:'start'}),50); } else window.scrollTo(0,0);
 }
