@@ -2890,6 +2890,8 @@ button.gc{cursor:pointer}button.gc:active{background:var(--panel-2)}
 .hlg{margin:16px 16px 0}.hlg-h{font-size:13px;font-weight:700;color:var(--ink-2);margin:0 4px 6px}
 .hlist{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .lseg,.gd-tabs{display:flex;gap:8px;flex-wrap:nowrap}.lseg button,.gd-tabs button{flex:1}
+.fu-row{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.fu-row b{font-size:14px}.fu-row span{font-size:12px;color:var(--ink-2)}.fu-row i{margin-left:auto;font-style:normal;font-size:12px;color:var(--ink-3)}
 .st-tabs{display:flex;gap:6px;margin:4px 0 12px}.st-tabs button{flex:1;padding:7px 4px}
 .lseg{margin:0 0 12px}.gd-tabs{margin:14px 0 4px}.gd-exp{margin:10px 0 14px}
 .gd-exr{display:flex;align-items:center;gap:8px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
@@ -3078,7 +3080,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.71';
+const APPVER='22.72';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -16666,7 +16668,10 @@ function pwFold(mon,cur){ return !cur&&!PWOPEN.has(mon); }
 function futureListHTML(){
   const F=planFuture(); if(!F.length)return '';
   const g=PLAN.goal||GOAL, mons=[...new Set(F.map(x=>weekMonday(x.d)))].sort(), w0=planMons().length;
+  /* v22.72 다안: 예상 주는 한 줄로 접고, 누르면 펼침 */
+  const wl=m=>String(wkLab(m)).replace(/\s/g,''), fr=`${wl(mons[0]).replace('주차','')}~${wl(mons[mons.length-1])}`;
   return `<div class="fu-hd"><b>예상</b><p>${g&&g.date?`목표일 ${g.date.slice(5,10).replace('-','.')}까지`:'다음 몇 주'} 이어짐 · 확정 일정이 끝나면 <b>뛴 기록으로 이어서 확정</b> · 수정은 그때</p></div>`+
+  `<button type="button" class="fu-row" data-fut="1" aria-expanded="${PLFU}"><b>예상 ${fr}</b><span>${mons.length}주${g&&g.date?` · ${g.date.slice(5,10).replace('-','.')}까지`:''}</span><i>${PLFU?'접기 ▴':'펼치기 ▾'}</i></button><div class="fu-wrap"${PLFU?'':' hidden'}>`+
   mons.map((mon,wi)=>{ const items=F.filter(x=>weekMonday(x.d)===mon), sun=addDays(mon,6), km=items.reduce((a,x)=>a+(x.dist||0),0), role=(items.find(x=>x.role)||{}).role;
     const max=Math.max(1,...items.map(x=>x.dist||0));
     const rows=[0,1,2,3,4,5,6].map(k=>{ const ds=addDays(mon,k), L=items.filter(x=>x.d.slice(0,10)===ds&&x.type!=='off');
@@ -16679,8 +16684,10 @@ function futureListHTML(){
         return `<div class="pd-row" style="--tc:${col}">${dn}<span class="pd-main" style="cursor:default"><span class="pd-bar"><i style="height:${Math.max(18,(x.dist||0)/max*100)}%"></i></span>
           <span class="pd-tx"><b>${ESC(String(x.t).replace(/\s*\([^)]*\)/g,''))}</b><i>${boldNums(summary(x))}</i></span></span></div>`; }).join(''); }).join('');
     return `<section class="pw pw-f fu${pwFold(mon,false)?' fold':''}" data-pwm="${mon}"><header><div class="pw-hr"><span class="pw-cv"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span><div><b>${wkLab(mon)}</b><span class="pw-role fu">예상</span>${uprAll().some(r=>r.date>=mon&&r.date<=sun)?'<span class="pw-role">대회 · 확정 때 맞춰 조정</span>':''}${role?`<span class="pw-role">${role==='대회 전 줄이기'?'대회 전':'회복 주'}</span>`:''}
-      <i>${mon.slice(5).replace('-','.')} – ${sun.slice(5).replace('-','.')}</i></div></div><span class="pw-km"><b class="num">${fmtKm1(km)}</b>km</span></header><div class="pw-rows">${rows}</div></section>`; }).join('');
+      <i>${mon.slice(5).replace('-','.')} – ${sun.slice(5).replace('-','.')}</i></div></div><span class="pw-km"><b class="num">${fmtKm1(km)}</b>km</span></header><div class="pw-rows">${rows}</div></section>`; }).join('')+'</div>';
 }
+var PLFU=false;
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-fut]'); if(!b)return; PLFU=!PLFU; const w=b.nextElementSibling; if(w&&w.classList.contains('fu-wrap'))w.hidden=!PLFU; b.setAttribute('aria-expanded',PLFU); const i=b.querySelector('i'); if(i)i.textContent=PLFU?'접기 ▴':'펼치기 ▾'; });
 function pgU(h){ return String(h).replace(/(\d)(km|m)(?![a-z])/g,'$1<small>$2</small>'); }   /* 좁은 칸: 단위만 작게 — 숫자가 두 줄로 깨지지 않게 */
 function planGridHTML(){
   const t=todayStr(), mons=planMons(), H=['월','화','수','목','금','토','일'];
