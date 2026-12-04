@@ -2890,6 +2890,7 @@ button.gc{cursor:pointer}button.gc:active{background:var(--panel-2)}
 .hlg{margin:16px 16px 0}.hlg-h{font-size:13px;font-weight:700;color:var(--ink-2);margin:0 4px 6px}
 .hlist{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .lseg,.gd-tabs{display:flex;gap:8px;flex-wrap:nowrap}.lseg button,.gd-tabs button{flex:1}
+.tp-row3{display:flex;gap:8px;margin:10px 0}.tp-row3>*{flex:1 1 0;min-width:0;margin:0!important;height:44px;font-size:14px!important;padding:0 6px!important;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
 .fu-row{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
 .fu-row b{font-size:14px}.fu-row span{font-size:12px;color:var(--ink-2)}.fu-row i{margin-left:auto;font-style:normal;font-size:12px;color:var(--ink-3)}
 .st-tabs{display:flex;gap:6px;margin:4px 0 12px}.st-tabs button{flex:1;padding:7px 4px}
@@ -3080,7 +3081,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.72';
+const APPVER='22.73';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -15290,6 +15291,10 @@ function openTodayPlan(idx){
     $('tpBody').querySelectorAll('[data-pdm]').forEach(b=>b.onclick=()=>{ TDMODE=b.dataset.pdm; paint(); });
     $('tpGo').onclick=()=>openConfirm(idx);
     /* v22.67: 거리 변경은 홈 카드에서 이 상세 화면으로 옮김(오늘 훈련만 — 전과 같은 범위) */
+    /* v22.73 가안: 이미지 · 거리 변경 · 계산 기준 → 스트레칭 아래 한 줄 */
+    { const P=$('tpBody'), sp=P&&P.querySelector('.st-pair'); if(sp){ const row=document.createElement('div'); row.className='tp-row3';
+      [P.querySelector('.snapb'),$('tpDist'),P.querySelector('.gd-link')].forEach(b=>{ if(b)row.appendChild(b); });
+      sp.parentNode.insertBefore(row,sp.nextSibling); ['distBox','mpBox'].forEach(id=>{ const x=$(id); if(x&&P.contains(x))row.parentNode.insertBefore(x,row.nextSibling); }); } }
     const B=$('tpBody'), de=$('tpDist'); if(de)de.onclick=()=>{ if(planStarted(s.d)){ planLockedSay(s.d); return; } const b=$('distBox'); b.hidden=!b.hidden; const mb=$('mpBox'); if(mb)mb.hidden=b.hidden; };
     B.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{ const el=$('dVal'); el.value=Math.max(0.5,Math.round(((+el.value||0)+ +b.dataset.dd)*10)/10); });
     const dg=$('dGo'); if(dg)dg.onclick=()=>openDistDec(idx,+$('dVal').value);
