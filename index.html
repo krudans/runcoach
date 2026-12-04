@@ -2223,7 +2223,7 @@ body.has-ad #course.view.on{bottom:calc(100px + env(safe-area-inset-bottom))}
     <!-- 끝나고 정적 스트레칭 — 결과 맨 위에서 바로 열 수 있게(아래 카드는 그대로) -->
     <div class="st-pair" style="margin:0 0 12px"><button type="button" data-stgo="stat">끝나고 정적 스트레칭 ▶</button></div>
     <div id="sNew"></div>
-    <div id="sStretch"></div>
+    <div id="sStretch" hidden></div><!-- v22.75 가안: 맨 위 '끝나고 정적 스트레칭 ▶' 버튼과 겹쳐 숨김 -->
     <div id="sOld" hidden>
     <div class="card">
       <div class="meta" id="sName">—</div>
@@ -3081,7 +3081,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.74';
+const APPVER='22.75';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -16311,7 +16311,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-stp]')){ ST.paused=!ST.paused; stPaint(); return; }
   if(e.target.closest('[data-stn]')){ ST.t=1; ST.paused=false; stTick(); return; }
 });
-(function stMount(){ const c=$('cStretch'); if(c)c.innerHTML=stretchCard('dyn',{compact:true,id:'cStr'}); const s=$('sStretch'); if(s)s.innerHTML=stretchCard('stat',{compact:true,id:'sStr'}); })();
+(function stMount(){ const c=$('cStretch'); if(c)c.innerHTML=stretchCard('dyn',{compact:true,id:'cStr'}); /* v22.75: 결과 화면 쿨다운 카드는 그리지 않는다(사용자 선택 가안) */ })();
 
 /* ═════════════════════ 플랜 — 주 단위 카드 · 요일별 줄 · 세부 수정 ═════════════════════ */
 const PE_TYPES=['easy','recovery','long','threshold','interval','goalpace','tt','free'].map(k=>[k,tm(k)]);
