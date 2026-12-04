@@ -3091,7 +3091,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.82';
+const APPVER='22.83';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -16885,14 +16885,13 @@ function paRender(){ const has=!!peStore(), T=PA.type, L=T?paTargets(T):[], hard
     return `<div class="pa-r"><span>${md} ${dowOf(x.d)}</span><b>${a}</b><em>→</em><b class="${a!==b?'ch':''}">${b}</b>${oc?'<small>⚠ 최장+10%</small>':''}</div>`; }).join('');
   $('paBody').innerHTML=`
     <div class="pa-sec"><div class="pa-h">① 목표·일정 변경</div>
-      <p>바꿀 칸만 수정 · <b>지난 날·뛴 날은 그대로</b> · 플랜 화면 '직전 일정 복원'으로 되돌릴 수 있어요</p>
+      <!-- v22.83 다안: 설명 줄 뺌 -->
       <button type="button" class="btn sm" id="paGoal" style="margin:8px 0 0">목표 · 일정 재설정</button>
       <div class="pe-lab">가능 시간</div>
       <div class="pa-tm"><span>평일</span>${TCH('twd').map(([v,l])=>`<button type="button" data-ptd="${v}" class="${(SURVEY.twd||40)===v?'on':''}">${l}</button>`).join('')}</div>
       <div class="pa-tm"><span>주말</span>${TCH('twe').map(([v,l])=>`<button type="button" data-pte="${v}" class="${(SURVEY.twe||90)===v?'on':''}">${l}</button>`).join('')}</div>
       <p style="margin-top:6px">풀코스 긴 날 32km ≈ ${fmtHM(32*midPace(PACE.long))} · 변경 시 재계획</p></div>
     ${has?`    <div class="pa-sec"><div class="pa-h">② 훈련 요일</div>
-      <p>예: LSD는 토요일만. 설정 시 <b>남은 일정을 그 요일로 이동</b> · 겹치면 교환</p>
       <div class="pe-lab">LSD (긴 날)</div>
       <div class="pa-dow">${['자동',...DOW].map(d=>`<button type="button" data-pdl="${d}" class="${(PA.dl||'자동')===d?'on':''}">${d}</button>`).join('')}</div>
       <div class="pe-lab">빠른 날 (복수)</div>
