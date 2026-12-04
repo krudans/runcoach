@@ -3091,7 +3091,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.84';
+const APPVER='22.85';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -16020,8 +16020,8 @@ function renderGuide(){
       <em class="gw-q">${e?`${e.man?tag(true)+' ':''}지난 ${LAST[r[0]]||'—'}`:(r[5]||'수치 불가 · 기분 좋은 느낌')}</em>${e?`<span class="gw-edit" aria-label="${open?'닫기':'수정'}">${open?'✕':'✎'}</span>`:''}${!e&&i===6?'<span class="gw-cv" aria-hidden="true"></span>':''}</${e?'button':'div'}>${!e&&i===6?`<div class="gw-ex" hidden>지난 달리기의 부하 · 템포 속도로 1시간 달리면 100점 (rTSS) · 최근 7일 달리기 합 ${wkT}</div>`:''}
       ${e&&open?`<div class="gw-ed" data-ed="${r[0]}">${seg(r[0],e.man)}${e.man?`<div class="gw-form">${e.form}<p class="gw-hint" id="gwHint"></p></div>`:e.auto}</div>`:''}</div>`; }).join('')}</div><div class="gw-band"></div>
       ${nMan?`<p class="gw-cap">직접 ${nMan}개 · 나머지 자동</p>`:''}</div>`;
-$('gdBody').innerHTML=`<div class="idline lite"><span class="idl-ic">🎧</span><div><b>가지런 · 훈련 기준으로 실시간 코칭</b><i>아래 = 훈련 기준</i></div></div>`
-    +SEC('goal','훈련 기준','기록 자동 · 수정 가능',`<div class="ab big" role="note"><span class="ab-ic">${autoBanner(true).match(/<svg[\s\S]*?<\/svg>/)[0]}</span><div><b>기록 자동 입력 · 수정 가능</b><i>'수정' → 자동/직접</i></div></div>${watch}`)
+$('gdBody').innerHTML=``   /* v22.85 가안 — 코칭 줄·보라 상자 뺌: 값 위에 설명이 네 겹('훈련 기준' 4번·'수정 가능' 2번) */
+    +SEC('goal','훈련 기준','기록 자동 · 수정 가능',`${watch}`)
     +SEC('zone','심박 존 · 무엇을 지키나','Z1~Z5',zoneGuideHTML())
     +SEC('train','훈련 종류','',`<div class="gd-sec" style="margin-top:0">${types.join('')}</div>`)
     +SEC('body','스트레칭 · 근력','',`<div class="gd-sec" style="margin-top:0">${stretchCard('dyn')}${stretchCard('stat')}${stretchCard('str')}${stretchCard('core')}</div>`)
