@@ -885,7 +885,7 @@ details.noti .sigc{margin:6px 0}
 .wk-kpi>em{font-style:normal;font-size:10.5px;color:var(--ink-3);line-height:1.3}.wk-kpi>em b{font-weight:800;color:var(--ink-2)}.wk-kpi>em b.up{color:var(--bad-ink)}
 .wk-kbar{display:block;height:4px;border-radius:2px;background:var(--panel-2);overflow:hidden;margin:3px 0 1px}.wk-kbar u{display:block;height:100%;background:#1E9B5C;border-radius:2px}
 .wk-km{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:2px;text-align:center;font-size:11px;font-variant-numeric:tabular-nums;color:var(--ink-3)}.wk-km b{color:var(--ink);font-weight:800}.wk-km i{font-style:normal;opacity:.6}
-.ws-more{margin-top:10px}.ws-more .ws-h{margin-bottom:6px}
+.ws-more{margin-top:10px}.ws-fh{width:100%;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:left;align-items:center}.ws-fh>span{margin-left:auto;color:var(--ink-2);font-weight:600}.ws-fold:not(.open) .ws-h0,.ws-fold:not(.open) .wl,.ws-fold.open .ws-fh{display:none}.ws-more .ws-h{margin-bottom:6px}
 .wl{display:flex;flex-direction:column}
 .wl-row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line)}.wl-row:first-child{border-top:0}
 .wl-row.tap{cursor:pointer}.wl-row.now{background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:12px;padding-left:8px;padding-right:8px;border-top-color:transparent}.wl-row.now+.wl-row{border-top-color:transparent}
@@ -3091,7 +3091,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.81';
+const APPVER='22.82';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -11635,7 +11635,7 @@ function tileOpen(k){
   let body='';
   if(k==='body') body=logBody();
   else if(k==='goal') body=goalCard(true)+`<div class="mile-act" style="margin-top:12px"><button type="button" class="btn ghost" data-tilego="plan">플랜 전체 보기</button><button type="button" class="btn ghost" data-mygoal="1">목표 고치기</button></div>`;
-  else if(k==='week') body=weekStrip({full:1});
+  else if(k==='week'){ WSD_OPEN=false; body=weekStrip({full:1,fold:1}); }
   else if(k==='rec') body=outlookChart()+rlogCard();
   else if(k==='mile') body=lvBlock()+mileCard({open:true});   /* 러닝 마일리지를 누르면 레벨 설명이 맨 위에(v21.95) */
   else if(k==='warm') body=exerciseSheet();
@@ -11651,7 +11651,7 @@ function wkWire(){ const b=$('tileBody'); if(!b)return;
   b.querySelectorAll('[data-wkrun]').forEach(x=>x.onclick=e=>{ if(e.target.closest('[data-pman]'))return; tileClose(); openRunView(x.dataset.wkrun); });
   b.querySelectorAll('[data-pman]').forEach(x=>x.onclick=e=>{ e.stopPropagation(); tileClose(); manOpen(x.dataset.pman); });
   /* 지난주 보기 — 같은 창에서 주를 넘긴다 */
-  b.querySelectorAll('[data-wkm]').forEach(x=>x.onclick=()=>{ if(x.disabled)return; b.innerHTML=weekStrip({full:1,mon:x.dataset.wkm}); $('tileTitle').textContent=x.dataset.wkm===weekMonday(todayStr())?'이번 주 · 오늘':'지난 주 기록'; wkWire(); b.scrollTop=0; });
+  b.querySelectorAll('[data-wkm]').forEach(x=>x.onclick=()=>{ if(x.disabled)return; b.innerHTML=weekStrip({full:1,fold:1,mon:x.dataset.wkm}); $('tileTitle').textContent=x.dataset.wkm===weekMonday(todayStr())?'이번 주 · 오늘':'지난 주 기록'; wkWire(); b.scrollTop=0; });
 }
 function tileClose(){ const sh=$('tileSheet'); if(!sh)return; sh.classList.remove('up'); setTimeout(()=>sh.hidden=true,200); }
 document.addEventListener('click',e=>{ const t=e.target.closest('[data-tile]'); if(t)return tileOpen(t.dataset.tile);
@@ -12228,6 +12228,8 @@ function zoneGuideHTML(){ if(!ZONES||!ZONES[4])return '';
       <li><b>짧은 질주·언덕·TT</b> — 심박은 보지 않아요. 폼과 느낌만.</li></ul>
       <p class="zg-tip">처음 몇 주는 Z2를 지키면 답답할 만큼 느려요. 정상이에요 — 같은 심박에서 속도가 몇 주에 걸쳐 빨라져요. 달리는 중에 상한을 넘으면 앱이 알려 줘요.</p></div></div>`; }
 /* ───────── 이번 주 — 7일 막대. 높이 = 그날 점수, 색 = 훈련 종류 ───────── */
+var WSD_OPEN=false;
+document.addEventListener('click',e=>{ const f=e.target.closest('[data-wsfold]'); if(!f)return; WSD_OPEN=true; const sc=f.closest('.ws-fold'); if(sc)sc.classList.add('open'); });
 function weekStrip(o){ try{ return weekStrip0(o||{}); }catch(e){ console.warn('weekStrip',e); return ''; } }
 function weekStrip0(o){ /* 계획이 없어도(끝났거나 그냥 뛰는 사람) 요일 그래프는 늘 보인다 — 한 점수만 */
   const t=todayStr(), tw=weekMonday(t), mon=o.mon&&o.mon<=tw?weekMonday(o.mon):tw, prevMon=addDays(mon,-7), isCur=mon===tw;   /* o.mon = 지난주 보기 */
@@ -12311,7 +12313,8 @@ function weekStrip0(o){ /* 계획이 없어도(끝났거나 그냥 뛰는 사람
     else if(now) right='<em class="wl-now">오늘</em>';
     else if(x.d===addDays(t,1)) right='<em class="wl-soon">내일</em>';
     return `<div class="wl-row${now?' now':''}${x.d>t?' fut':''}${act?' tap':''}"${act}><span class="wl-d"><b>${dowOf(x.d)}</b><i>${md}</i></span>${ic}<span class="wl-tx"><b>${ESC(nm)}</b><i>${sub}</i></span>${right}</div>`; }).join('');
-  const list=`<section class="wstrip ws-more"><div class="ws-h"><b>날마다</b><span>뛴 날을 누르면 기록</span></div><div class="wl">${rows}</div></section>`;
+  const list=o.fold?`<section class="wstrip ws-more ws-fold${WSD_OPEN?' open':''}"><button type="button" class="ws-h ws-fh" data-wsfold="1"><b>날마다</b><span>${days.length}일 ›</span></button><div class="ws-h ws-h0"><b>날마다</b><span>뛴 날을 누르면 기록</span></div><div class="wl">${rows}</div></section>`   /* v22.82 다안 — 요일 막대와 같은 7일을 두 번 보여 창이 1.65장이던 것 → 한 줄로 접음 */
+    :`<section class="wstrip ws-more"><div class="ws-h"><b>날마다</b><span>뛴 날을 누르면 기록</span></div><div class="wl">${rows}</div></section>`;
   /* 끝 이름표 숫자 = 오늘 값과 같아야 한다 — 계획 점선이 이어지면 숫자는 빼고 이름만(위 칸이 오늘 숫자) */
   /* 체력 · 피로 · 컨디션 — 날마다 부하(rTSS+근력)를 지수 평균: 체력 = 42일, 피로 = 7일, 컨디션 = 체력 − 피로(화면 숫자 그대로)
      (Banister 체력-피로 모델 · TrainingPeaks PMC 방식 C). 주간 누적선은 월요일마다 0에서 다시 올라 '지금 몸에 걸린 부하'를 못 보여 줬다.
