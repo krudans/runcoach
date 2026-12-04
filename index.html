@@ -3081,7 +3081,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.73';
+const APPVER='22.74';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -5093,7 +5093,7 @@ function show(id){
   CURVIEW=id;
   /* 달리는 중엔 화면 확대를 막는다 — 빗방울·주머니 터치로 두 번 탭되면 화면이 커진 채 깨졌다 */
   try{ const vp=document.querySelector('meta[name=viewport]'); if(vp)vp.content='width=device-width,initial-scale=1'+(id==='run'?',maximum-scale=1,user-scalable=no':''); if(id==='run')window.scrollTo(0,0); }catch(e){}
-  document.body.classList.toggle('nonav',id==='onb'||id==='intro'||id==='goal');
+  document.body.classList.toggle('nonav',id==='onb'||id==='intro'||id==='goal'||id==='run');   /* v22.74: 달리는 동안 메뉴 숨김(가안) */
   document.body.classList.toggle('nohead',['onb','intro','goal','run','sum','runview','selftest','course'].includes(id));
   try{ if(!document.body.classList.contains('nohead')&&!$('hOdo')&&$('hHead')&&!$('hHead').innerHTML)renderHome(); }catch(e){}
   try{ if(id==='course'){ const m=$('crsMap'); if(m&&m._map)setTimeout(()=>{ try{ m._map.relayout(); }catch(e){} },60); } }catch(e){}
