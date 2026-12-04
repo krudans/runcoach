@@ -1248,6 +1248,13 @@ body.mf-on{overflow:hidden}
 .decrow{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
 .decrow .dm{display:flex;justify-content:space-between}.decrow .ar{color:var(--accent);font-weight:700;font-family:var(--sans)}
 .decrow .me.app{background:var(--ok-bg);color:var(--ok-ink)}
+/* v22.78 지난 결정 한 줄 목록(사용자 선택 가안) */
+.dec-list{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.dec-list .decrow{display:flex;align-items:center;gap:10px;min-height:46px;background:none;border:0;border-radius:0;margin:0;padding:6px 0}
+.dec-list .decrow+.decrow{border-top:1px solid var(--line)}
+.dec-list .dd{flex:0 0 66px;font-size:12px;color:var(--ink-3);font-family:var(--num)}
+.dec-list .decrow b{display:block;margin:0;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dec-list .me{margin-left:auto;flex:none}.dec-list .ar{color:var(--ink-3);flex:none}
 .dback{display:block;background:none;border:none;font:inherit;font-size:13px;color:var(--ink-2);padding:0;margin-bottom:12px}
 .mechip{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--ok-bg);color:var(--ok-ink)}
 .mechip.me{background:var(--panel-2);color:var(--accent)}
@@ -3082,7 +3089,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.77';
+const APPVER='22.78';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12583,12 +12590,12 @@ function renderDecLog(hostIn,lim){
   const LIVE=DECS.filter(x=>!x.del);   /* 지운 결정(del)은 다른 폰에서 되살아나지 않게 표시만 남긴다 */
   if(!LIVE.length){ host.innerHTML='<div class="empty">결정 없음<br>결정 시 저장</div>'; return; }
   const all=LIVE.slice().reverse(), n=lim||(window.DECLIM||10);
-  host.innerHTML=`<div class="meta" style="margin:4px 2px 10px">최근순 · 탭 → 이유·결과</div>`+
-    all.slice(0,n).map(dc=>{ const r=decResult(dc);
+  /* v22.78 한 줄 목록(사용자 선택 가안) — 날짜 · 고른 것 · 앱과 같음/내가 정함. 질문·이유·결과는 눌러서 여는 '자세히'에 그대로 있다 */
+  host.innerHTML=`<div class="dec-list">`+
+    all.slice(0,n).map(dc=>{
       const mine=dc.mine!=null?dc.mine:dc.kind==='goal'?!/앱 제안대로/.test(dc.choice):!(dc.rec&&dc.choice.startsWith(dc.rec));
-      return `<button type="button" class="decrow" data-did="${dc.id}"><div class="dm">${ldate(dc.d).slice(5,10).replace('-','.')} ${dowOf(ldate(dc.d))} · ${DECKIND[dc.kind]||dc.kind}<span class="ar">자세히 ›</span></div>
-        <b>${dc.kind==='goal'?ESC(dc.title):ESC(dc.choice)} <i class="me${mine?'':' app'}">${mine?'내가 정함':'앱 의견과 같음'}</i></b>
-        <div class="dw">${dc.kind==='goal'?ESC(dc.choice)+(dc.why?' · '+ESC(dc.why):''):ESC(decT(dc.title))+(dc.why?' · '+ESC(dc.why):'')}</div>${r?`<div class="drs">${ESC(r)}</div>`:''}</button>`; }).join('');
+      const t=(dc.kind==='goal'?String(dc.title||''):String(dc.choice||'')).replace(/^[A-Z] · /,'');
+      return `<button type="button" class="decrow" data-did="${dc.id}"><span class="dd">${ldate(dc.d).slice(5,10).replace('-','.')} ${dowOf(ldate(dc.d))}</span><b>${ESC(t)}</b><i class="me${mine?'':' app'}">${mine?'내가 정함':'앱과 같음'}</i><span class="ar">›</span></button>`; }).join('')+`</div>`;
   if(all.length>n) host.insertAdjacentHTML('beforeend',`<button type="button" class="gl-more" id="decMore" style="display:block;width:100%;margin-top:8px;border:1px dashed var(--line);background:none;border-radius:14px;padding:10px;font:inherit;font-size:12px;font-weight:700;color:var(--ink-2)">더 보기 (${all.length-n}개)</button>`);
   host.querySelectorAll('[data-did]').forEach(b=>b.onclick=()=>openDecDetail(b.dataset.did,'alerts'));
   const mb=host.querySelector('#decMore'); if(mb)mb.onclick=()=>{ window.DECLIM=n+20; renderDecLog(host); };
