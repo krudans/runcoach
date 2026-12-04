@@ -2890,7 +2890,9 @@ button.gc{cursor:pointer}button.gc:active{background:var(--panel-2)}
 .hlg{margin:16px 16px 0}.hlg-h{font-size:13px;font-weight:700;color:var(--ink-2);margin:0 4px 6px}
 .hlist{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .lseg,.gd-tabs{display:flex;gap:8px;flex-wrap:nowrap}.lseg button,.gd-tabs button{flex:1}
-.lseg{margin:0 0 12px}.gd-tabs{margin:18px 0 4px}.gd-exp{margin:14px 0}.gd-exp>.sec-hd{margin:0 0 2px}
+.lseg{margin:0 0 12px}.gd-tabs{margin:14px 0 4px}.gd-exp{margin:10px 0 14px}
+.gd-exr{display:flex;align-items:center;gap:8px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.gd-exr b{font-size:15px}.gd-exr span{font-size:12px;color:var(--ink-2)}.gd-exr i{margin-left:auto;font-style:normal;color:var(--ink-3)}
 .hwk,.hnx{margin:12px 16px 0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .hwk{display:block;width:calc(100% - 32px);text-align:left;font:inherit;color:var(--ink);cursor:pointer}
 .hwk-h{font-size:12.5px;color:var(--ink-2)}
@@ -3075,7 +3077,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.69';
+const APPVER='22.70';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -15995,19 +15997,21 @@ $('gdBody').innerHTML=`<div class="idline lite"><span class="idl-ic">🎧</span>
   guideRegroup();
 }
 /* v22.69 훈련 원리 — 맨 위 '쉬운 날 실험'(나안) + '훈련 기준 | 훈련 종류 | 스트레칭' 세 칸(가안). 심박 존·계산 기준·실시간 코칭 줄은 훈련 기준 칸 */
-var GDTAB='base';
+var GDTAB='base', GDEXP=false;
 function guideRegroup(){ try{
   const gp=$('gdBody'); if(!gp)return;
   const secs=[...gp.querySelectorAll(':scope > section.sec')], S=re=>secs.find(x=>re.test((x.querySelector(':scope > .sec-hd')||{}).textContent||''));
   const coach=gp.querySelector(':scope > .idline'), KI=S(/훈련 기준/), ZN=S(/심박 존/), TY=S(/훈련 종류/), ST=S(/스트레칭/), CA=S(/계산 기준/);
   if(!KI||!TY||!ST)return;
   const foot=gp.querySelector(':scope > p.gd-src');
-  const ex=document.createElement('section'); ex.className='gd-exp';
-  ex.innerHTML=`<div class="sec-hd"><b>쉬운 날 실험</b><i>호흡 · 케이던스</i></div>${expCards()}`;
+  const ex=document.createElement('section'); ex.className='gd-exp';   /* v22.70 다안: 한 줄로 접음 — 누르면 전과 같은 두 카드 */
+  const cu=cadUsual();
+  ex.innerHTML=`<button type="button" class="gd-exr" aria-expanded="${GDEXP}"><b>쉬운 날 실험</b><span>호흡 · 케이던스${cu?` 평균 ${cu}`:''}</span><i>${GDEXP?'▴':'▾'}</i></button><div class="gd-exb"${GDEXP?'':' hidden'}>${expCards()}</div>`;
+  ex.querySelector('.gd-exr').onclick=()=>{ GDEXP=!GDEXP; const b=ex.querySelector('.gd-exb'), r=ex.querySelector('.gd-exr'); b.hidden=!GDEXP; r.setAttribute('aria-expanded',GDEXP); r.querySelector('i').textContent=GDEXP?'▴':'▾'; };
   const tabs=document.createElement('div'); tabs.className='per gd-tabs';
   tabs.innerHTML=[['base','훈련 기준'],['type','훈련 종류'],['body','스트레칭']].map(p=>`<button type="button" class="${GDTAB===p[0]?'on':''}" data-gdt="${p[0]}">${p[1]}</button>`).join('');
   [TY,ST].forEach(x=>{ const h=x.querySelector(':scope > .sec-hd'); if(h)h.hidden=true; });
-  gp.insertBefore(ex,gp.firstChild); gp.insertBefore(tabs,ex.nextSibling);
+  gp.insertBefore(tabs,gp.firstChild); gp.insertBefore(ex,tabs.nextSibling);   /* v22.70: 세 칸이 맨 위 */
   const G=[['base',[coach,KI,ZN,CA]],['type',[TY]],['body',[ST]]].map(([k,els])=>{ const g=document.createElement('div'); g.className='gd-grp'; g.dataset.gdg=k; els.filter(Boolean).forEach(e=>g.appendChild(e)); g.hidden=GDTAB!==k; return g; });
   G.forEach(g=>gp.insertBefore(g,foot||null));
   tabs.querySelectorAll('[data-gdt]').forEach(b=>b.onclick=()=>{ GDTAB=b.dataset.gdt; tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); G.forEach(g=>g.hidden=g.dataset.gdg!==GDTAB); });
