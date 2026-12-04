@@ -1725,16 +1725,13 @@ html[data-theme="dark"] [stroke="#5B6A64" i]:not(.tc>svg *):not(.st-mv>svg *):no
     <span style="margin-left:auto">구성</span><div class="tagrow" id="uiSel" style="margin:0"><button type="button" class="tag" data-v="lite">간략</button><button type="button" class="tag" data-v="full">풀</button></div>
   </div>
 
-  <div class="lbl" style="margin:18px 0 9px">심박 기기</div>
-  <div class="card tight">
-    <div style="display:flex;gap:14px;align-items:center;margin-bottom:10px">
-      <div style="flex:0 0 auto" id="btLiveBox"><div class="num" id="btLive" style="font-size:32px;font-weight:700;line-height:1">—</div><div style="font-size:11px;color:var(--ink-3)" id="btZone"></div></div>
-      <div style="flex:1 1 auto"><div id="btState" style="font-size:12px;color:var(--ink-2)">미연결</div>
-        <div class="meta" style="margin-top:3px">워치 <b>심박 송출</b> 켜고 연결 → 자동</div></div>
-    </div>
-    <button class="btn sm ghost" id="btnBT" style="margin:0">기기 검색 · 연결</button>
-    <button class="btn sm ghost" id="btnBTAll" style="margin:8px 0 0;font-size:12px">워치 없음 — 전체 보기</button>
-    <div class="wh-slot"></div>
+  <!-- v22.77 심박 기기 한 줄 + 연결 버튼(사용자 선택 나안) — 전체 보기·송출 켜는 법은 '워치가 안 보이면 ›' 안 -->
+  <div class="card tight bt-card">
+    <div class="bt-row"><b>심박 기기</b><span id="btState">미연결</span><span id="btLiveBox" hidden><b class="num" id="btLive">—</b><i id="btZone"></i></span><button class="btn sm" id="btnBT">연결</button></div>
+    <details class="bt-more"><summary>워치가 안 보이면 ›</summary>
+      <button class="btn sm ghost" id="btnBTAll" style="margin:10px 0 0;font-size:12px">워치 없음 — 전체 보기</button>
+      <div class="wh-slot"></div>
+    </details>
   </div>
 
   <div class="setrow">
@@ -2751,6 +2748,12 @@ body.has-dock .view.on{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
 .lv-vbox{background:#231634;color:#F5F1FA;border-radius:26px;padding:20px 20px 16px;width:min(340px,100%);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .lv-vbox video{width:100%;max-width:300px;aspect-ratio:1;border-radius:18px;display:block}.lv-vbox b{font-family:Outfit,'Noto Sans KR',sans-serif;letter-spacing:.06em;color:#F2C94C;margin-top:6px}.lv-vbox i{font-style:normal;font-size:12px;color:#CDBFDC}.lv-vbox .btn{margin-top:10px;width:100%}.fold-off{display:none!important}.fold-mk{color:var(--accent);font-weight:900;font-size:.85em;margin-left:3px;white-space:nowrap;line-height:0}[data-fold]{cursor:pointer;-webkit-tap-highlight-color:transparent}.pe-knote{color:var(--accent-ink,var(--accent));font-weight:700}.ft-km{display:inline-flex;align-items:center;gap:4px}.ft-km input{width:52px}
 .ask-body{font-size:14px;line-height:1.7;color:var(--ink)}.ask-body .meta{display:inline-block;margin-top:6px}.btn.danger{background:#C2410C}
+.bt-card{margin:14px 0 0}.bt-row{display:flex;align-items:center;gap:8px}.bt-row>b{font-size:15px;flex:none}
+#btState{font-size:12px;color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#btLiveBox{flex:none;display:flex;align-items:baseline;gap:4px}#btLiveBox[hidden]{display:none}#btLive{font-size:18px}#btZone{font-style:normal;font-size:11px;color:var(--ink-3)}
+#btnBT{margin:0 0 0 auto;width:auto;flex:none;padding:8px 16px}
+.bt-more>summary{list-style:none;cursor:pointer;font-size:12px;font-weight:700;color:var(--accent);margin-top:10px}.bt-more>summary::-webkit-details-marker{display:none}
+.bt-more .wh{margin-top:10px}.bt-more .wh>summary{display:none}
 .mi-sum{display:flex;align-items:center;gap:8px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;font:inherit;color:var(--ink);text-align:left;margin:4px 0 14px;cursor:pointer}
 .mi-sum b{font-size:15px;flex:none}.mi-sum span{font-size:12px;color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mi-sum i{font-style:normal;margin-left:auto;color:var(--ink-3);flex:none}
 .mi-sum[aria-expanded="true"]{margin-bottom:8px}.mi-sum[aria-expanded="true"] i{transform:rotate(180deg)}
@@ -3079,7 +3082,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.76';
+const APPVER='22.77';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -5756,9 +5759,9 @@ const BT={
   paint(msg){
     const txt=(msg||BT.status())+(!msg&&BT.dev?(BT.rsc?' · 케이던스도 기기에서 받음':' · 케이던스는 휴대폰으로 잼'):'');
     const a=$('hrState'); if(a)a.textContent=txt;
-    const c=$('btState'); if(c)c.textContent=txt;
+    const c=$('btState'); if(c){ c.textContent=txt.replace(/ \(지난 기기: (.+)\)$/,' · 지난 기기 $1').replace(/ — /g,' · '); c.title=txt; }   /* v22.77 한 줄에 맞게 짧은 꼴 */
     const b=$('btnHR'); if(b)b.textContent=BT.dev?`${BT.name} 연결됨 ✓ — 해제`:'기기 연결 — 워치·가슴 스트랩';
-    const d=$('btnBT'); if(d)d.textContent=BT.dev?'연결 해제':(BT.want&&BT.name?'재연결 중 — 멈추기':'기기 검색 · 연결');
+    const d=$('btnBT'); if(d)d.textContent=BT.dev?'해제':(BT.want&&BT.name?'멈추기':'연결');
     const l=$('btLive'); if(l)l.textContent=S.hr&&S.hr.bpm?S.hr.bpm:'—'; const lb=$('btLiveBox'); if(lb)lb.hidden=!(BT.dev);
     const z=$('btZone'); if(z)z.textContent=S.hr&&S.hr.bpm?hrZone(S.hr.bpm):'';
   },
@@ -5776,7 +5779,7 @@ const WATCH_HELP=[
   ['갤럭시워치','기본 기능엔 없음 → 워치 Play 스토어에서 심박 송출 앱(예: Heart for Bluetooth)을 깔고 켠 뒤 연결 · 나이키 런 클럽이 되는 건 워치에 나이키 전용 앱이 따로 깔려 폰과 직접 주고받기 때문 — 블루투스 심박 송출과는 다른 길'],
   ['애플워치 · 핏빗 · 픽셀워치','심박을 밖으로 보내지 않아 연결 불가 → 가슴 심박계 사용']];
 function watchHelpHTML(open){ return `<details class="wh"${open?' open':''}><summary>워치가 목록에 안 보이면 — 기종별 심박 송출 켜는 법</summary><ul>${WATCH_HELP.map(([k,v])=>`<li><b>${k}</b><span>${v}</span></li>`).join('')}</ul><p>켠 다음 <b>기기 검색</b>. 그래도 안 보이면 <b>전체 보기</b>로 찾아 고르세요.</p></details>`; }
-document.querySelectorAll('.wh-slot').forEach(x=>x.innerHTML=watchHelpHTML(false));
+document.querySelectorAll('.wh-slot').forEach(x=>x.innerHTML=watchHelpHTML(true));   /* v22.77 '워치가 안 보이면 ›'을 펼치면 바로 보이게 */
 const btToggle=async()=>{
   if(BT.dev||BT.want){ BT.disconnect(); return; }
   try{ await BT.connect(); }
@@ -5784,7 +5787,7 @@ const btToggle=async()=>{
     if(e&&e.name==='NotFoundError'){ BT.paint('취소됨 — 심박 없이 진행'); return; }
     if(e&&e.name==='NoHeartRate'){
       BT.name=''; DEV.store.set('btname','');
-      BT.paint(e.message+' — 아래 \'심박 송출 켜는 법\' 확인'); const d=document.querySelector('.wh-slot details'); if(d)d.open=true; return; }
+      BT.paint(e.message+' — 아래 \'심박 송출 켜는 법\' 확인'); document.querySelectorAll('.bt-more,.wh-slot details').forEach(d=>d.open=true); return; }
     BT.paint(e&&e.message?e.message:'연결 실패'); }
 };
 $('btnHR').onclick=btToggle;
