@@ -1676,8 +1676,8 @@ html[data-theme="dark"] [stroke="#5B6A64" i]:not(.tc>svg *):not(.st-mv>svg *):no
 
   <!-- 설정 순서: 내 정보 → 속도·심박 근거 → 안정시 심박 → 등산 기록 → 심박 기기 → 음악·의견 → 백업 → 고급 (훈련 원리는 하단 메뉴에 있어 빼냄) -->
   <section class="myinfo" id="myInfo">
-    <div class="mi-hd"><b>내 정보</b><i>별명 말고는 언제든 고칠 수 있어요</i></div>
-    <div class="card tight" style="margin:0 0 14px">
+    <button type="button" class="mi-sum" id="miSum" aria-expanded="false"><b>내 정보</b><span id="miSumT"></span><i>▾</i></button>
+    <div class="card tight" id="miBody" style="margin:0 0 14px" hidden>
       <div class="mi-row"><label>구글 계정</label><div class="mi-v" id="pAcct"><span class="meta" style="flex:1;min-width:0;margin:0;font-size:12px;text-align:left">폰을 바꿔도<br>기록이 남아요</span><button type="button" class="btn sm" id="pAcctGo" style="margin:0 0 0 auto;width:auto;flex:none;padding:8px 16px">연결하기</button></div></div>
       <div class="mi-row"><label>별명</label><div class="mi-v"><b id="pNick">—</b><span class="mi-lock">바꿀 수 없음</span><button type="button" class="btn sm ghost" id="pNickSet" hidden>별명 정하기</button></div></div>
       <div class="mi-row"><label for="pBy">태어난 해</label><div class="mi-v"><select id="pBy"></select><span class="meta" id="pAgeNow"></span></div></div>
@@ -1719,16 +1719,10 @@ html[data-theme="dark"] [stroke="#5B6A64" i]:not(.tc>svg *):not(.st-mv>svg *):no
     <div id="hikeOut" style="margin-top:11px"></div>
   </div></details>
 
-  <div class="lbl" style="margin:18px 0 9px">화면 색</div>
-  <div class="card tight">
-    <div class="tagrow" id="themeSel" style="margin:0"><button type="button" class="tag" data-v="light">화이트</button><button type="button" class="tag" data-v="dark">블랙</button></div>
-    <div class="meta" style="margin-top:9px">블랙은 검은 바탕이라 밤에 눈이 덜 부셔요 · 이 휴대폰에만 적용</div>
-  </div>
-
-  <div class="lbl" style="margin:18px 0 9px">화면 구성</div>
-  <div class="card tight">
-    <div class="tagrow" id="uiSel" style="margin:0"><button type="button" class="tag" data-v="lite">간략</button><button type="button" class="tag" data-v="full">풀</button></div>
-    <div class="meta" style="margin-top:9px">간략은 자주 안 보는 칸을 제목만 남기고 접어 둬요 · 제목을 누르면 펼쳐져요(펼친 모습은 풀과 같음) · 이 휴대폰에만 적용</div>
+  <!-- v22.76 화면 색 · 화면 구성 한 줄(사용자 선택 3안 — 설명 없음) -->
+  <div class="card tight scr-row">
+    <span>색</span><div class="tagrow" id="themeSel" style="margin:0"><button type="button" class="tag" data-v="light">화이트</button><button type="button" class="tag" data-v="dark">블랙</button></div>
+    <span style="margin-left:auto">구성</span><div class="tagrow" id="uiSel" style="margin:0"><button type="button" class="tag" data-v="lite">간략</button><button type="button" class="tag" data-v="full">풀</button></div>
   </div>
 
   <div class="lbl" style="margin:18px 0 9px">심박 기기</div>
@@ -2757,6 +2751,10 @@ body.has-dock .view.on{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
 .lv-vbox{background:#231634;color:#F5F1FA;border-radius:26px;padding:20px 20px 16px;width:min(340px,100%);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .lv-vbox video{width:100%;max-width:300px;aspect-ratio:1;border-radius:18px;display:block}.lv-vbox b{font-family:Outfit,'Noto Sans KR',sans-serif;letter-spacing:.06em;color:#F2C94C;margin-top:6px}.lv-vbox i{font-style:normal;font-size:12px;color:#CDBFDC}.lv-vbox .btn{margin-top:10px;width:100%}.fold-off{display:none!important}.fold-mk{color:var(--accent);font-weight:900;font-size:.85em;margin-left:3px;white-space:nowrap;line-height:0}[data-fold]{cursor:pointer;-webkit-tap-highlight-color:transparent}.pe-knote{color:var(--accent-ink,var(--accent));font-weight:700}.ft-km{display:inline-flex;align-items:center;gap:4px}.ft-km input{width:52px}
 .ask-body{font-size:14px;line-height:1.7;color:var(--ink)}.ask-body .meta{display:inline-block;margin-top:6px}.btn.danger{background:#C2410C}
+.mi-sum{display:flex;align-items:center;gap:8px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;font:inherit;color:var(--ink);text-align:left;margin:4px 0 14px;cursor:pointer}
+.mi-sum b{font-size:15px;flex:none}.mi-sum span{font-size:12px;color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mi-sum i{font-style:normal;margin-left:auto;color:var(--ink-3);flex:none}
+.mi-sum[aria-expanded="true"]{margin-bottom:8px}.mi-sum[aria-expanded="true"] i{transform:rotate(180deg)}
+.scr-row{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:13px}.scr-row>span{color:var(--ink-2);flex:none}
 .myinfo .mi-hd{display:flex;align-items:baseline;gap:8px;margin:4px 2px 8px}.myinfo .mi-hd b{font-size:16px}.myinfo .mi-hd i{font-style:normal;font-size:12px;color:var(--ink-3)}
 .mi-row{display:flex;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid var(--line);padding:6px 0}.mi-row:last-of-type{border-bottom:none}.mi-row>label{flex:0 0 88px;font-size:13px;font-weight:700;color:var(--ink-2)}.mi-v{flex:1;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mi-v b{font-size:14px}.mi-out{margin-left:auto;flex:none;border:none;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--ink-3);text-decoration:underline;cursor:pointer;padding:4px 2px}
 .mi-acct{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px!important}.mi-on{font-size:11px;font-weight:700;color:var(--ok-ink);background:var(--ok-bg);border-radius:999px;padding:2px 8px;flex:none}
@@ -3081,7 +3079,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.75';
+const APPVER='22.76';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -8131,7 +8129,14 @@ $('vCalc').onclick=()=>{
 };
 /* 프로필이 바뀌면 존·페이스·블록을 전부 다시 만든다 */
 let pRaceD=10000, pRaceK='race', pHRSrc='measured';
+/* v22.76 내 정보 한 줄 요약(사용자 선택 가안) — 별명 · 태어난 해 · 성별 · 체중 · 안정 심박, 누르면 펼침 */
+function miSumPaint(){ try{ const t=$('miSumT'); if(!t)return; const SX={m:'남',f:'여'};
+  const by=PROF.by||(PROF.birth?String(PROF.birth).slice(0,4):'');
+  t.textContent=[PROF.nick||'별명 없음', by?by+'년':'', SX[PROF.sex]||'', PROF.w?PROF.w+'kg':'', PROF.rhr?'안정 '+PROF.rhr:''].filter(Boolean).join(' · ');
+}catch(e){} }
+$('miSum').onclick=()=>{ const b=$('miBody'), on=b.hidden; b.hidden=!on; $('miSum').setAttribute('aria-expanded',on?'true':'false'); };
 function paintProf(){
+  miSumPaint();
   { const n=$('pNick'), ns=$('pNickSet'); if(n)n.textContent=PROF.nick||'아직 없음'; if(ns)ns.hidden=!!PROF.nick; }
   { const y=$('pBy'); if(y){ const Y=+todayStr().slice(0,4); if(!y.options.length)y.innerHTML='<option value="">선택</option>'+Array.from({length:Y-14-1939},(_,i)=>Y-14-i).map(v=>`<option value="${v}">${v}년</option>`).join('');
       y.value=String(PROF.by||(PROF.birth?String(PROF.birth).slice(0,4):'')); } }
