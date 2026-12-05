@@ -828,10 +828,10 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:var(--ink);bac
 .mile-hd{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;font:inherit;color:var(--ink);text-align:left;padding:0;cursor:pointer}.mile-hd .mile-odo{flex:none;gap:4px}.mile-hd .mile-odo>b{font-size:32px}.mile-hd .mile-odo span{font-size:13px}.mile-hd>i{flex:1;min-width:0;font-style:normal;font-size:13px;color:var(--ink-2);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mile-chev{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--panel-2);color:var(--ink-2)}.mile-more{margin-top:12px}.mile-odo>b{font-size:44px;font-weight:700;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}.mile-odo i b{color:var(--ink);font-weight:700}.mile-odo span{font-size:14px;font-weight:700;color:var(--ink-3)}.mile-odo i{flex-basis:100%;font-style:normal;font-size:12px;color:var(--ink-3);font-weight:700;margin-top:2px}
 .mtab{display:flex;gap:6px;margin:0 0 12px}.mtab button{flex:1}
 .ld-host{min-height:120px}.ld-wait,.ld-empty{padding:28px 8px;text-align:center;font-size:13px;color:var(--ink-2)}
-.ld-card{border-radius:16px;overflow:hidden;background:var(--panel-2)}.ld-map{position:relative;height:300px;background:#1D1B22}.ld-map .kmap{width:100%;height:100%}.ld-svg{display:block;width:100%;height:100%}
+.ld-card{border-radius:16px;overflow:hidden;background:var(--panel-2)}.ld-map{position:relative;height:300px;background:#1B1B1B;overflow:hidden}.ld-cv{display:block;width:100%;height:100%;touch-action:none}.ld-zm{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:rgba(20,20,20,.85);border:1px solid rgba(255,255,255,.18)}.ld-zm button{width:34px;height:34px;border:0;background:none;color:#fff;font:700 20px/1 system-ui;padding:0}.ld-zm button+button{border-top:1px solid rgba(255,255,255,.18)}.ld-osm{position:absolute;right:6px;bottom:4px;font-size:10px;line-height:14px;padding:0 4px;background:rgba(0,0,0,.55);color:rgba(255,255,255,.78);pointer-events:none}.ld-map .kmap{width:100%;height:100%}.ld-svg{display:block;width:100%;height:100%}
 .ld-chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 0;scrollbar-width:none}.ld-chips::-webkit-scrollbar{display:none}
 .ld-chips button{flex:none;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700}
-.ld-chips button.on{border:2px solid var(--accent);padding:4px 9px;background:rgba(155,107,224,.14)}
+.ld-chips button.on{border:2px solid var(--ink);padding:4px 9px;background:rgba(155,107,224,.14)}
 .ld-stat{padding:12px 14px}.ld-a{display:flex;align-items:baseline;gap:4px}.ld-a i{font-style:normal;font-size:13px;font-weight:700;color:var(--ink-2)}.ld-a b{margin-left:auto;font-size:24px}.ld-a span{font-size:13px;font-weight:700}
 .ld-s{text-align:right;font-size:12px;color:var(--ink-2);margin-top:2px}.ld-bar{height:6px;border-radius:6px;background:var(--line);margin-top:10px;overflow:hidden}.ld-bar u{display:block;height:100%;background:#9B6BE0}
 .ld-f{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-top:5px}.ld-gif{width:100%;margin-top:12px}
@@ -3106,7 +3106,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.87';
+const APPVER='22.89';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -17944,19 +17944,35 @@ function landRects(cells){ const rows={}; cells.forEach(k=>{ const y=LY(k); (row
     const nx={}; runs.forEach(([a,b])=>{ const id=a+'_'+b, o=open[id]; if(o&&o.y1===y-1){ o.y1=y; nx[id]=o; } else { const r={x0:a,x1:b,y0:y,y1:y}; out.push(r); nx[id]=r; } });
     Object.keys(open).forEach(k=>{ if(!nx[k])delete open[k]; }); Object.assign(open,nx); Object.keys(open).forEach(k=>{ if(!nx[k])delete open[k]; }); });
   return out; }
+/* 칸 → 테두리 고리(바깥 + 구멍) — 지도에는 줄(직사각형) 수백 개가 아니라 이 고리로 그린다.
+   전엔 5m 줄 492개를 한 다각형으로 넘겼더니 폰 카카오 지도에서 줄 사이가 비어 줄무늬로 깨져 보였다(실제 기기 2026-12-05 '뭔지 모르겠음') */
+function landRings(cells){ const S=new Set(cells), E=new Map(); const add=(a,b)=>{ const k=a[0]+','+a[1]; (E.get(k)||E.set(k,[]).get(k)).push(b); };
+  S.forEach(k=>{ const x=LX(k),y=LY(k); if(!S.has(LK(x,y-1)))add([x,y],[x+1,y]); if(!S.has(LK(x+1,y)))add([x+1,y],[x+1,y+1]); if(!S.has(LK(x,y+1)))add([x+1,y+1],[x,y+1]); if(!S.has(LK(x-1,y)))add([x,y+1],[x,y]); });
+  const out=[]; for(const [k0,lst] of E){ while(lst.length){ const st=k0.split(',').map(Number); let cur=lst.pop(), prev=st; const R=[st];
+      for(let n=0;n<200000;n++){ const ck=cur[0]+','+cur[1]; if(cur[0]===st[0]&&cur[1]===st[1])break; R.push(cur); const nx=E.get(ck); if(!nx||!nx.length)break;
+        let j=0; if(nx.length>1){ const dx=cur[0]-prev[0],dy=cur[1]-prev[1]; j=nx.findIndex(q=>(q[0]-cur[0])===-dy&&(q[1]-cur[1])===dx); if(j<0)j=0; }   /* 꼭짓점만 닿은 곳은 왼쪽으로 꺾어 고리를 나눈다 */
+        prev=cur; cur=nx.splice(j,1)[0]; }
+      /* 같은 방향 점 지우고 1칸(5m) 안쪽 계단은 펴서 매끈하게 */
+      const P=R.filter((p,i)=>{ const a=R[(i-1+R.length)%R.length], b=R[(i+1)%R.length]; return (p[0]-a[0])*(b[1]-p[1])!==(p[1]-a[1])*(b[0]-p[0]); });
+      const dp=(A,eps)=>{ if(A.length<3)return A; let mi=0,md=0; const [a,b]=[A[0],A[A.length-1]], L2=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
+        for(let i=1;i<A.length-1;i++){ const d=Math.abs((b[0]-a[0])*(a[1]-A[i][1])-(a[0]-A[i][0])*(b[1]-a[1]))/L2; if(d>md){ md=d; mi=i; } }
+        return md>eps?dp(A.slice(0,mi+1),eps).slice(0,-1).concat(dp(A.slice(mi),eps)):[a,b]; };
+      /* 닫힌 고리는 시작점과 가장 먼 점에서 둘로 나눠 편다 — 끝점이 같으면 직선 기준이 없어 전부 지워졌다 */
+      let Q=P; if(P.length>8){ let m=0,md=-1; P.forEach((p,i)=>{ const d=Math.hypot(p[0]-P[0][0],p[1]-P[0][1]); if(d>md){ md=d; m=i; } });
+        Q=dp(P.slice(0,m+1),1).slice(0,-1).concat(dp(P.slice(m).concat([P[0]]),1).slice(0,-1)); }
+      if(Q.length>=3)out.push(Q); } }
+  return out.map(R=>R.map(([x,y])=>[x-.5,y-.5])); }
 const landKm2=a=>(a/1e6).toFixed(2), landPct=a=>Math.round(a/LAND_YEOUIDO*100), landFields=a=>Math.round(a/LAND_FIELD);
 function landLevelLine(a){ return a<LAND_YEOUIDO?`여의도까지 ${landKm2(LAND_YEOUIDO-a)}km²`:`여의도 ${(a/LAND_YEOUIDO).toFixed(1)}개`; }
 /* 땅 얻은 날 — 같은 날 여러 기록은 한 줄로 · 0.01km² 미만은 목록에 넣지 않는다(+0.00km²로 보여 헷갈림) */
 function landDays(L){ const D={}; L.steps.forEach(s=>{ const d=D[s.d]||(D[s.d]={d:s.d,gain:0,rids:[]}); d.gain+=s.gain; d.rids.push(s.rid); });
   return Object.values(D).filter(x=>x.gain>=1e4).sort((a,b)=>b.d.localeCompare(a.d)); }
-/* 지도 그림(지도 없이도 보이는 바탕) — 넓이는 하나의 path로 칠해 겹친 곳이 진해지지 않게 */
+/* 지도 그림(지도 받기 전 잠깐 보이는 바탕) — 넓이는 하나의 path로 · 흰 테두리 + 옅은 보라(고른 그림 다안) */
 function landSVG(L,box,o){ o=o||{}; const W=o.w||380,H=o.h||300, pad=24;
   const bx0=box.x0-pad,bx1=box.x1+pad,by0=box.y0-pad,by1=box.y1+pad, s=Math.min(W/(bx1-bx0+1),H/(by1-by0+1)), ox=(W-(bx1-bx0+1)*s)/2, oy=(H-(by1-by0+1)*s)/2;
   const X=x=>(ox+(x-bx0)*s).toFixed(1), Y=y=>(H-(oy+(y-by0+1)*s)).toFixed(1);
-  const d=landRects([...L.set]).map(r=>`M${X(r.x0)} ${Y(r.y1)}H${X(r.x1+1)}V${(H-(oy+(r.y0-by0)*s)).toFixed(1)}H${X(r.x0)}Z`).join('');
-  let tr=''; landRuns().forEach(r=>{ const P=r.track.filter((_,i)=>i%3===0).map(p=>landXY(L.O,p)); if(!P.some(([x,y])=>x>=bx0&&x<=bx1&&y>=by0&&y<=by1))return;
-    tr+=`<polyline points="${P.map(([x,y])=>`${(ox+(x-bx0)*s).toFixed(1)},${(H-(oy+(y-by0)*s)).toFixed(1)}`).join(' ')}"/>`; });
-  return `<svg class="ld-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="#B98AE0" stroke-width="1.3" opacity=".4" stroke-linejoin="round">${tr}</g><path d="${d}" fill="#9B6BE0" fill-opacity=".42"/></svg>`; }
+  const Yc=y=>(H-(oy+(y-by0+.5)*s)).toFixed(1), Xc=x=>(ox+(x-bx0+.5)*s).toFixed(1), d=landRings([...L.set]).map(R=>'M'+R.map(([x,y])=>Xc(x)+' '+Yc(y)).join('L')+'Z').join('');
+  return `<svg class="ld-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><path d="${d}" fill="#9B6BE0" fill-opacity=".30" fill-rule="evenodd" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/></svg>`; }
 let LAND_Z=-1;   /* 처음엔 가장 넓은 구역(구역 1)을 크게 — 고른 그림(나안)과 같게 */
 function landTabHTML(){ return `<div id="ldHost" class="ld-host"><div class="ld-wait">땅 계산 중…</div></div>`; }
 async function landRender(){ const host=$('ldHost'); if(!host)return;
@@ -17974,18 +17990,49 @@ async function landRender(){ const host=$('ldHost'); if(!host)return;
     ${days.length?`<section class="mc-sec"><div class="mc-h"><b>땅 얻은 날</b><span>누르면 그날 장면 · 움직이는 이미지</span></div><div class="ld-list">${days.map(x=>{ const R=x.rids.map(id=>RUNS.find(r=>r.rid===id)).filter(Boolean);
       return `<button type="button" class="ld-row" data-ldday="${x.d}"><span class="ld-d">${x.d.slice(5).replace('-','.')} ${DOW[new Date(x.d+'T12:00:00').getDay()]}</span><span class="ld-n">${ESC(R.map(r=>`${tm(r.type)||'달리기'} ${fmtKm1(+r.km||0)}km`).join(' · '))}</span><b>+${landKm2(x.gain)}<span class="unt">km²</span></b><i>›</i></button>`; }).join('')}</div></section>`:''}`;
   host.querySelector('.ld-chips [data-ldz="'+LAND_Z+'"]').classList.add('on');
-  landKakao(L,LAND_Z===0?all:box);
+  landMapView($('ldMap'),L,LAND_Z===0?all:box);
 }
-/* 카카오 지도 위에 겹치기 — 지도가 있으면 손가락으로 확대·축소. 직사각형들을 한 다각형(여러 경로)으로 칠해 겹친 곳이 진해지지 않게 */
-async function landKakao(L,box){ const host=$('ldMap'); if(!host)return; const tok=host._tok=(host._tok||0)+1;
-  const k=await loadKakao(); if(!k||!host.isConnected||host._tok!==tok)return;
-  try{ host.innerHTML=''; const el=document.createElement('div'); el.className='kmap'; host.appendChild(el);
-    const LL=(x,y)=>{ const p=landLL(L.O,x,y); return new k.maps.LatLng(p.lat,p.lon); };
-    const map=new k.maps.Map(el,{center:LL((box.x0+box.x1)/2,(box.y0+box.y1)/2),level:5}); map.setZoomable(true); map.setDraggable(true); host._map=map;
-    const R=landRects([...L.set]), path=R.map(r=>[LL(r.x0-.5,r.y0-.5),LL(r.x1+.5,r.y0-.5),LL(r.x1+.5,r.y1+.5),LL(r.x0-.5,r.y1+.5)]);
-    new k.maps.Polygon({map,path,strokeWeight:0,fillColor:'#7A4CC2',fillOpacity:.42});
-    const fit=b=>{ const bd=new k.maps.LatLngBounds(); bd.extend(LL(b.x0-20,b.y0-20)); bd.extend(LL(b.x1+20,b.y1+20)); map.setBounds(bd); };
-    fit(box); host._fit=fit; }catch(e){} }
+/* 어두운 지도(오픈스트리트맵) — v22.89, 고른 그림 가안 · 카카오는 지도 색을 바꾸지 말라고 해서(카카오 데브톡 2026-11-03·05) 밝은 지도에선 흰 테두리 땅이 묻힘
+   · 움직이는 이미지도 같은 지도 · OSM 타일 정책: 보는 만큼만 받기(미리 받기·저장 없음), '© OpenStreetMap' 표기 · 지도 색은 회색조로 바꿔 어둡게(글자는 밝게) */
+const OSM_T=new Map();
+const MERC=(lat,lon,z)=>{ const n=256*2**z; return [(lon+180)/360*n,(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n]; };
+const MERC_LL=(px,py,z)=>{ const n=256*2**z; return {lat:Math.atan(Math.sinh(Math.PI*(1-2*py/n)))*180/Math.PI,lon:px/n*360-180}; };
+function osmDark(bm){ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); x.drawImage(bm,0,0,256,256);
+  const im=x.getImageData(0,0,256,256), d=im.data; for(let i=0;i<d.length;i+=4){ const g=.299*d[i]+.587*d[i+1]+.114*d[i+2]; const v=g<140?100+(140-g)*.25:Math.max(22,Math.min(72,36+(g-232)*1.5)); d[i]=d[i+1]=d[i+2]=v; }
+  x.putImageData(im,0,0); return c; }
+function osmTile(z,tx,ty){ const n=2**z; if(ty<0||ty>=n)return null; tx=((tx%n)+n)%n; const k=z+'/'+tx+'/'+ty; let t=OSM_T.get(k); if(t)return t;
+  t={img:null}; t.p=fetch(`https://tile.openstreetmap.org/${z}/${tx}/${ty}.png`).then(r=>r.ok?r.blob():null).then(b=>b?createImageBitmap(b):null).then(bm=>(t.img=bm?osmDark(bm):false)).catch(()=>(t.img=false));
+  OSM_T.set(k,t); if(OSM_T.size>400)OSM_T.delete(OSM_T.keys().next().value); return t; }
+/* 내 땅 칠 — 흰 빛 테두리 + 옅은 보라(고른 그림 다안). 그림판 x에 이미 경로를 만든 뒤 부른다 */
+function landInk(x,lw,fill){ x.fillStyle=fill||'rgba(155,107,224,.30)'; x.fill('evenodd'); x.save(); x.lineJoin='round'; x.strokeStyle='#FFFFFF'; x.lineWidth=lw; x.shadowColor='rgba(255,255,255,.75)'; x.shadowBlur=lw*5; x.stroke(); x.shadowBlur=0; x.stroke(); x.restore(); }
+function landMapView(host,L,box){ if(!host)return; host.innerHTML='';
+  const cv=document.createElement('canvas'); cv.className='ld-cv'; host.appendChild(cv);
+  host.insertAdjacentHTML('beforeend','<div class="ld-zm"><button type="button" data-zm="1" aria-label="확대">+</button><button type="button" data-zm="-1" aria-label="축소">−</button></div><div class="ld-osm">© OpenStreetMap</div>');
+  const RG=landRings([...L.set]).map(r=>r.map(([a,b])=>{ const p=landLL(L.O,a+.5,b+.5); return [p.lat,p.lon]; }));
+  const V={z:15,cx:0,cy:0}, W=()=>host.clientWidth||360, H=()=>host.clientHeight||300; let raf=0;
+  const draw=()=>{ if(!raf)raf=requestAnimationFrame(()=>{ raf=0; if(host.isConnected)paint(); }); };
+  function paint(){ const w=W(),h=H(),dpr=Math.min(2,window.devicePixelRatio||1), cw=Math.round(w*dpr), ch=Math.round(h*dpr); if(cv.width!==cw)cv.width=cw; if(cv.height!==ch)cv.height=ch;
+    const x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.fillStyle='#1B1B1B'; x.fillRect(0,0,w,h);
+    const tz=Math.max(3,Math.min(19,Math.round(V.z))), sc=2**(V.z-tz), ox=(V.cx-w/2)/sc, oy=(V.cy-h/2)/sc;
+    for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+h/sc)/256);ty++)for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+w/sc)/256);tx++){ const t=osmTile(tz,tx,ty); if(!t)continue;
+      if(t.img)x.drawImage(t.img,(tx*256-ox)*sc,(ty*256-oy)*sc,256*sc+.6,256*sc+.6); else if(t.img===null&&!t.hook){ t.hook=1; t.p.then(()=>{ t.hook=0; draw(); }); } }
+    x.beginPath(); RG.forEach(r=>{ r.forEach(([la,lo],i)=>{ const q=MERC(la,lo,V.z), a=q[0]-V.cx+w/2, b=q[1]-V.cy+h/2; i?x.lineTo(a,b):x.moveTo(a,b); }); x.closePath(); }); landInk(x,2.5); }
+  const zoomAt=(dz,px,py)=>{ const nz=Math.max(10,Math.min(19,V.z+dz)), f=2**(nz-V.z); if(f===1)return; const dx=px-W()/2, dy=py-H()/2; V.cx=(V.cx+dx)*f-dx; V.cy=(V.cy+dy)*f-dy; V.z=nz; };
+  function fit(b){ const p0=landLL(L.O,b.x0-20,b.y0-20), p1=landLL(L.O,b.x1+20,b.y1+20); let z=18;
+    for(;z>10;z-=.25){ const a=MERC(p0.lat,p0.lon,z), c=MERC(p1.lat,p1.lon,z); if(Math.abs(c[0]-a[0])<=W()*.92&&Math.abs(c[1]-a[1])<=H()*.92)break; }
+    const a=MERC(p0.lat,p0.lon,z), c=MERC(p1.lat,p1.lon,z); V.z=z; V.cx=(a[0]+c[0])/2; V.cy=(a[1]+c[1])/2; draw(); }
+  /* 손가락: 한 손가락 끌기 = 이동, 두 손가락 벌리기 = 확대·축소 · 마우스 휠·두 번 누르기도 */
+  const pts=new Map(); let last=null; cv.style.touchAction='none';
+  const snap=()=>{ const a=[...pts.values()]; if(!a.length)return null; return {n:a.length,c:[a.reduce((s,p)=>s+p[0],0)/a.length,a.reduce((s,p)=>s+p[1],0)/a.length],d:a.length>1?Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]):0}; };
+  const pos=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+  cv.addEventListener('pointerdown',e=>{ try{ cv.setPointerCapture(e.pointerId); }catch(_){} pts.set(e.pointerId,pos(e)); last=snap(); });
+  cv.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId))return; pts.set(e.pointerId,pos(e)); const s=snap();
+    if(last&&s&&s.n===last.n){ V.cx-=s.c[0]-last.c[0]; V.cy-=s.c[1]-last.c[1]; if(s.n>1&&last.d>0&&s.d>0)zoomAt(Math.log2(s.d/last.d),s.c[0],s.c[1]); draw(); } last=s; });
+  const up=e=>{ pts.delete(e.pointerId); last=snap(); }; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); const p=pos(e); zoomAt(-e.deltaY/300,p[0],p[1]); draw(); },{passive:false});
+  cv.addEventListener('dblclick',e=>{ const p=pos(e); zoomAt(1,p[0],p[1]); draw(); });
+  host.querySelectorAll('[data-zm]').forEach(b=>b.onclick=()=>{ zoomAt(+b.dataset.zm,W()/2,H()/2); draw(); });
+  host._fit=fit; fit(box); }
 document.addEventListener('click',e=>{
   const z=e.target.closest('[data-ldz]'); if(z){ LAND_Z=+z.dataset.ldz; const h=$('ldMap'); if(h&&h._fit&&LAND){ const Z=landZones(LAND); const all={x0:Math.min(...Z.map(q=>q.x0)),y0:Math.min(...Z.map(q=>q.y0)),x1:Math.max(...Z.map(q=>q.x1)),y1:Math.max(...Z.map(q=>q.y1))};
       document.querySelectorAll('.ld-chips button').forEach(b=>b.classList.toggle('on',b===z)); h._fit(LAND_Z?Z[LAND_Z-1]:all); } else landRender(); return; }
@@ -18034,19 +18081,18 @@ function landFrame(x,L,o){ const PW=o.PW,PH=o.PH, ML=SNAP_M.l, W=PW-ML-SNAP_M.r,
   const cs=getComputedStyle(document.body), bg=cs.backgroundColor||'#F4EFF8', ink=cs.getPropertyValue('--ink').trim()||'#221A2E', ink2=cs.getPropertyValue('--ink-2').trim()||'#6B6478', line=cs.getPropertyValue('--line').trim()||'#E3DDEB';
   x.fillStyle=bg; x.fillRect(0,SNAP_M.band,PW,PH-SNAP_M.band-SNAP_M.foot);
   const MH=o.mapH, my=top, r=14;
-  x.save(); x.beginPath(); x.roundRect?x.roundRect(ML,my,W,MH,r):x.rect(ML,my,W,MH); x.clip(); x.fillStyle='#1D1B22'; x.fillRect(ML,my,W,MH);
-  x.strokeStyle='#2A2731'; x.lineWidth=4; for(let k=-MH;k<W+MH;k+=46){ x.beginPath(); x.moveTo(ML+k,my); x.lineTo(ML+k+30,my+MH); x.stroke(); }
-  x.lineWidth=3; for(let k=0;k<MH+60;k+=58){ x.beginPath(); x.moveTo(ML,my+k); x.lineTo(ML+W,my+k-20); x.stroke(); }
+  x.save(); x.beginPath(); x.roundRect?x.roundRect(ML,my,W,MH,r):x.rect(ML,my,W,MH); x.clip(); x.fillStyle='#1B1B1B'; x.fillRect(ML,my,W,MH);
   const b=o.box, pad=24, bx0=b.x0-pad,bx1=b.x1+pad,by0=b.y0-pad,by1=b.y1+pad, s=Math.min(W/(bx1-bx0+1),MH/(by1-by0+1)), ox=ML+(W-(bx1-bx0+1)*s)/2, oy=my+MH-(MH-(by1-by0+1)*s)/2;
   const X=v=>ox+(v-bx0)*s, Y=v=>oy-(v-by0)*s;
-  /* 지나간 길(옅게) */
-  x.strokeStyle='rgba(185,138,224,.35)'; x.lineWidth=1.2; (o.trails||[]).forEach(P=>{ x.beginPath(); P.forEach(([px,py],i)=>i?x.lineTo(X(px),Y(py)):x.moveTo(X(px),Y(py))); x.stroke(); });
-  const fillCells=(cells,col)=>{ x.fillStyle=col; x.beginPath(); landRects(cells).forEach(q=>x.rect(X(q.x0)-.4,Y(q.y1+1)-.4,(q.x1-q.x0+1)*s+.8,(q.y1-q.y0+1)*s+.8)); x.fill(); };   /* 0.4px씩 겹쳐 칸 사이 실금이 안 보이게 */
-  if(o.cells.length)fillCells(o.cells,'rgba(155,107,224,.45)');
-  if(o.fresh&&o.fresh.length)fillCells(o.fresh,o.flash?'rgba(231,198,255,.85)':'rgba(201,162,242,.62)');
+  /* 뒤 지도 — 미리 받아 둔 어두운 지도 조각(landGifMap)을 칸 좌표로 맞춰 깐다 */
+  (o.map||[]).forEach(q=>{ const a=landXY(L.O,q.ll0), c=landXY(L.O,q.ll1); x.drawImage(q.img,X(a[0]),Y(c[1]),X(c[0])-X(a[0])+.6,Y(a[1])-Y(c[1])+.6); });
+  /* 내 땅 — 테두리 고리로 칠하고 흰 빛 테두리(고른 그림 다안) · 오늘 넓힌 땅은 번쩍인 뒤 조금 진하게 */
+  const inkL=(cells,fill)=>{ if(!cells||!cells.length)return; x.beginPath(); landRings(cells).forEach(R=>{ R.forEach(([a,b],i)=>i?x.lineTo(X(a+.5),Y(b+.5)):x.moveTo(X(a+.5),Y(b+.5))); x.closePath(); }); landInk(x,3,fill); };
+  inkL(o.cells); if(o.fresh&&o.fresh.length)inkL(o.fresh,o.flash?'rgba(255,255,255,.55)':'rgba(155,107,224,.48)');
   if(o.path&&o.path.length>1){ x.strokeStyle='#FFD166'; x.lineWidth=3; x.lineJoin='round'; x.lineCap='round'; x.beginPath(); o.path.forEach(([px,py],i)=>i?x.lineTo(X(px),Y(py)):x.moveTo(X(px),Y(py))); x.stroke();
     const e=o.path[o.path.length-1]; x.fillStyle='#FFD166'; x.beginPath(); x.arc(X(e[0]),Y(e[1]),6,0,7); x.fill(); x.strokeStyle='#1D1B22'; x.lineWidth=2; x.stroke(); }
   if(o.tag){ x.textAlign='left'; x.font='700 12px '+FK; const tw=x.measureText(o.tag).width+16; x.fillStyle='rgba(18,16,22,.7)'; x.fillRect(ML+10,my+10,tw,24); x.fillStyle='#EDE7F5'; x.textBaseline='middle'; x.fillText(o.tag,ML+18,my+22); x.textBaseline='alphabetic'; }
+  x.save(); x.font='500 10px '+FK; x.textAlign='right'; x.textBaseline='bottom'; const ot='© OpenStreetMap', ow=x.measureText(ot).width; x.fillStyle='rgba(0,0,0,.55)'; x.fillRect(ML+W-ow-12,my+MH-18,ow+8,14); x.fillStyle='rgba(255,255,255,.78)'; x.fillText(ot,ML+W-8,my+MH-5); x.restore();
   x.restore();
   /* 넓이 줄 — 지도 아래 남은 높이를 다 쓴다(빈 곳 없이) */
   /* 넓이 줄 — 바닥 띠 바로 위까지(빈 곳 없이): 큰 수 · 비유 줄 · 막대 · 아래 두 줄 */
@@ -18056,6 +18102,14 @@ function landFrame(x,L,o){ const PW=o.PW,PH=o.PH, ML=SNAP_M.l, W=PW-ML-SNAP_M.r,
   x.font='500 13px '+FK; x.fillStyle=ink2; x.fillText(o.sub,ML+W,yBig+24);
   const by=yBig+38, bh=7; x.fillStyle=line; x.fillRect(ML,by,W,bh); x.fillStyle='#9B6BE0'; x.fillRect(ML,by,W*Math.min(1,o.pct),bh);
   x.textAlign='left'; x.font='500 12px '+FK; x.fillStyle=ink2; x.fillText(o.foot1,ML,yb); x.textAlign='right'; x.fillText(o.foot2,ML+W,yb); x.textAlign='left'; }
+/* 움직이는 이미지 뒤 지도 — landFrame과 같은 맞춤(여백 24칸)으로 보이는 곳만 받는다 · 8초 안에 못 받은 조각은 빈 바탕 */
+async function landGifMap(L,b,W,MH,k){ const pad=24, s=Math.min(W/(b.x1-b.x0+2*pad+1),MH/(b.y1-b.y0+2*pad+1)), mpp=LAND_CELL/s/k;
+  const cx=(b.x0+b.x1)/2, cy=(b.y0+b.y1)/2, hw=W/2/s+2, hh=MH/2/s+2, p0=landLL(L.O,cx-hw,cy-hh), p1=landLL(L.O,cx+hw,cy+hh);
+  const z=Math.max(10,Math.min(18,Math.round(Math.log2(156543*Math.cos(p0.lat*Math.PI/180)/mpp)))), a=MERC(p1.lat,p0.lon,z), c=MERC(p0.lat,p1.lon,z), out=[];
+  const T=[]; for(let ty=Math.floor(a[1]/256);ty<=Math.floor(c[1]/256);ty++)for(let tx=Math.floor(a[0]/256);tx<=Math.floor(c[0]/256);tx++){ const t=osmTile(z,tx,ty); if(t)T.push([t,tx,ty]); }
+  await Promise.race([Promise.all(T.map(q=>q[0].p)),new Promise(r=>setTimeout(r,8000))]);
+  T.forEach(([t,tx,ty])=>{ if(t.img)out.push({img:t.img,ll0:MERC_LL(tx*256,(ty+1)*256,z),ll1:MERC_LL((tx+1)*256,ty*256,z)}); });
+  return out; }
 async function landGif(kind,day){
   const L=await landBuild(); if(!L.set.size)return null;
   const k=1.5, PW=SNAP_M.l+412+SNAP_M.r, PH=Math.round(PW*16/9), cv=document.createElement('canvas'); cv.width=Math.round(PW*k); cv.height=Math.round(PH*k);
@@ -18063,20 +18117,20 @@ async function landGif(kind,day){
   const zoneOf=cells=>{ const c=cells[0]; return Z.find(z=>z.cells.includes(c))||Z[0]; };
   const mapH=PH-SNAP_M.head-SNAP_M.foot-14-74-40-24, frames=[];   /* 지도 = 머리·넓이 줄을 뺀 나머지 전부 */
   const snap=(delay)=>frames.push({data:x.getImageData(0,0,cv.width,cv.height).data,delay});
-  const trailsIn=b=>landRuns().map(r=>r.track.filter((_,i)=>i%4===0).map(p=>landXY(L.O,p))).filter(P=>P.some(([px,py])=>px>=b.x0-40&&px<=b.x1+40&&py>=b.y0-40&&py<=b.y1+40));
+  const MW=PW-SNAP_M.l-SNAP_M.r, maps=new Map(), mapOf=async b=>{ const kk=[b.x0,b.y0,b.x1,b.y1].join(); if(!maps.has(kk))maps.set(kk,await landGifMap(L,b,MW,mapH,k)); return maps.get(kk); };
   if(kind==='all'){
     const acc=[]; let a=0;
     for(let i=0;i<L.steps.length;i++){ const st=L.steps[i]; a+=st.gain; if(st.gain<5000){ st.cells.forEach(c=>acc.push(c)); continue; }   /* 0.01km² 미만은 장면 없이 더하기만(+0.00km²로 보이지 않게) */
       const z=zoneOf(st.cells), zi=Z.indexOf(z);
       for(const fl of [true,false]){
         snapHead(x,PW,'땅따먹기',st.d.replace(/-/g,'.'),medal); snapFoot(x,PW,PH);
-        landFrame(x,L,{PW,PH,mapH,box:z,cells:acc,fresh:st.cells,flash:fl,trails:trailsIn(z),tag:`구역 ${zi+1} · ${st.d.slice(5).replace('-','.')}`,
+        landFrame(x,L,{PW,PH,mapH,box:z,cells:acc,fresh:st.cells,flash:fl,map:await mapOf(z),tag:`구역 ${zi+1} · ${st.d.slice(5).replace('-','.')}`,
           bigLab:'내 땅',bigTxt:landKm2(a),sub:`축구장 ${landFields(a)}개 · 여의도의 ${landPct(a)}%`,pct:a/LAND_YEOUIDO,foot1:`+${landKm2(st.gain)}km²`,foot2:landLevelLine(a)});
         snap(fl?12:22); }
       st.cells.forEach(c=>acc.push(c)); }
     /* 끝 장면 — 가장 넓은 구역, 내 땅 전체 */
     snapHead(x,PW,'땅따먹기',stampAll,medal); snapFoot(x,PW,PH);
-    landFrame(x,L,{PW,PH,mapH,box:Z[0],cells:[...L.set],trails:trailsIn(Z[0]),tag:Z.length>1?`구역 1 · 구역 ${Z.length}개`:'',bigLab:'내 땅',bigTxt:landKm2(L.area),sub:`축구장 ${landFields(L.area)}개 · 여의도의 ${landPct(L.area)}%`,pct:L.area/LAND_YEOUIDO,foot1:`땅 얻은 날 ${landDays(L).length}일`,foot2:landLevelLine(L.area)});
+    landFrame(x,L,{PW,PH,mapH,box:Z[0],cells:[...L.set],map:await mapOf(Z[0]),tag:Z.length>1?`구역 1 · 구역 ${Z.length}개`:'',bigLab:'내 땅',bigTxt:landKm2(L.area),sub:`축구장 ${landFields(L.area)}개 · 여의도의 ${landPct(L.area)}%`,pct:L.area/LAND_YEOUIDO,foot1:`땅 얻은 날 ${landDays(L).length}일`,foot2:landLevelLine(L.area)});
     snap(300);
   } else {
     const S=L.steps.filter(s=>s.d===day); if(!S.length)return null;
@@ -18084,9 +18138,9 @@ async function landGif(kind,day){
     const fresh=[].concat(...S.map(s=>s.cells)), R=S.map(s=>RUNS.find(r=>r.rid===s.rid)).filter(Boolean), paths=R.map(r=>r.track.filter((_,i)=>i%2===0).map(p=>landXY(L.O,p)));
     const z=zoneOf(fresh); let bx={x0:z.x0,y0:z.y0,x1:z.x1,y1:z.y1}; paths.forEach(P=>P.forEach(([px,py])=>{ if(px<bx.x0)bx.x0=px; if(px>bx.x1)bx.x1=px; if(py<bx.y0)bx.y0=py; if(py>bx.y1)bx.y1=py; }));
     const gain=S.reduce((s,q)=>s+q.gain,0), a0=landArea(before), a1=a0+gain, nm=R.map(r=>`${tm(r.type)||'달리기'} ${fmtKm1(+r.km||0)}km`).join(' · '), stamp=day.replace(/-/g,'.');
-    const all=[].concat(...paths), N=14;
+    const all=[].concat(...paths), N=14, dmap=await mapOf(bx);
     const draw=(f,cells,fr,flash,big,col,a)=>{ snapHead(x,PW,'땅따먹기',stamp,medal); snapFoot(x,PW,PH);
-      landFrame(x,L,{PW,PH,mapH,box:bx,cells,fresh:fr,flash,path:all.slice(0,Math.max(2,Math.round(all.length*f))),tag:nm,bigLab:big[0],bigTxt:big[1],bigCol:col,sub:`내 땅 ${landKm2(a)}km² · 여의도의 ${landPct(a)}%`,pct:a/LAND_YEOUIDO,foot1:`축구장 ${landFields(a)}개`,foot2:landLevelLine(a)}); };
+      landFrame(x,L,{PW,PH,mapH,box:bx,map:dmap,cells,fresh:fr,flash,path:all.slice(0,Math.max(2,Math.round(all.length*f))),tag:nm,bigLab:big[0],bigTxt:big[1],bigCol:col,sub:`내 땅 ${landKm2(a)}km² · 여의도의 ${landPct(a)}%`,pct:a/LAND_YEOUIDO,foot1:`축구장 ${landFields(a)}개`,foot2:landLevelLine(a)}); };
     const old=[...before];
     for(let i=1;i<=N;i++){ draw(i/N,old,null,false,['내 땅',landKm2(a0)],null,a0); snap(i===1?60:12); }
     draw(1,old,fresh,true,['오늘 넓힌 땅','+'+landKm2(gain)],'#9B6BE0',a1); snap(25);
