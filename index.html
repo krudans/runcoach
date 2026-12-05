@@ -828,7 +828,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:var(--ink);bac
 .mile-hd{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;font:inherit;color:var(--ink);text-align:left;padding:0;cursor:pointer}.mile-hd .mile-odo{flex:none;gap:4px}.mile-hd .mile-odo>b{font-size:32px}.mile-hd .mile-odo span{font-size:13px}.mile-hd>i{flex:1;min-width:0;font-style:normal;font-size:13px;color:var(--ink-2);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mile-chev{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--panel-2);color:var(--ink-2)}.mile-more{margin-top:12px}.mile-odo>b{font-size:44px;font-weight:700;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}.mile-odo i b{color:var(--ink);font-weight:700}.mile-odo span{font-size:14px;font-weight:700;color:var(--ink-3)}.mile-odo i{flex-basis:100%;font-style:normal;font-size:12px;color:var(--ink-3);font-weight:700;margin-top:2px}
 .mtab{display:flex;gap:6px;margin:0 0 12px}.mtab button{flex:1}
 .ld-host{min-height:120px}.ld-wait,.ld-empty{padding:28px 8px;text-align:center;font-size:13px;color:var(--ink-2)}
-.ld-card{border-radius:16px;overflow:hidden;background:var(--panel-2)}.ld-map{position:relative;height:300px;background:#1B1B1B;overflow:hidden}.ld-cv{display:block;width:100%;height:100%;touch-action:none}.ld-zm{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:rgba(20,20,20,.85);border:1px solid rgba(255,255,255,.18)}.ld-zm button{width:34px;height:34px;border:0;background:none;color:#fff;font:700 20px/1 system-ui;padding:0}.ld-zm button+button{border-top:1px solid rgba(255,255,255,.18)}.ld-osm{position:absolute;right:6px;bottom:4px;font-size:10px;line-height:14px;padding:0 4px;background:rgba(0,0,0,.55);color:rgba(255,255,255,.78);pointer-events:none}.ld-map .kmap{width:100%;height:100%}.ld-svg{display:block;width:100%;height:100%}
+.ld-card{border-radius:16px;overflow:hidden;background:var(--panel-2)}.ld-map{position:relative;height:300px;background:#1B1B1B;overflow:hidden}.ld-cv{display:block;width:100%;height:100%;touch-action:none}.ld-zm{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:rgba(20,20,20,.85);border:1px solid rgba(255,255,255,.18)}.ld-zm button{width:34px;height:34px;border:0;background:none;color:#fff;font:700 20px/1 system-ui;padding:0}.ld-zm button+button{border-top:1px solid rgba(255,255,255,.18)}.ld-tag{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:700;pointer-events:none}.ld-replay{position:absolute;left:10px;bottom:10px;border:0;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.95);color:#4B2D7A;font:inherit;font-size:12px;font-weight:700}.ld-row.on{background:rgba(155,107,224,.18);border-radius:10px;box-shadow:inset 0 0 0 2px var(--ink);padding-left:8px;padding-right:8px}.ld-row.on i{font-size:0}.ld-row.on i::after{content:'●';font-size:12px}.ld-osm{position:absolute;right:6px;bottom:4px;font-size:10px;line-height:14px;padding:0 4px;background:rgba(0,0,0,.55);color:rgba(255,255,255,.78);pointer-events:none}.ld-map .kmap{width:100%;height:100%}.ld-svg{display:block;width:100%;height:100%}
 .ld-chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 0;scrollbar-width:none}.ld-chips::-webkit-scrollbar{display:none}
 .ld-chips button{flex:none;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700}
 .ld-chips button.on{border:2px solid var(--ink);padding:4px 9px;background:rgba(155,107,224,.14)}
@@ -3106,7 +3106,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.91';
+const APPVER='22.92';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -18013,14 +18013,22 @@ function landMapView(host,L,box){ if(!host)return; host.innerHTML='';
   const cv=document.createElement('canvas'); cv.className='ld-cv'; host.appendChild(cv);
   host.insertAdjacentHTML('beforeend','<div class="ld-zm"><button type="button" data-zm="1" aria-label="확대">+</button><button type="button" data-zm="-1" aria-label="축소">−</button></div><div class="ld-osm">© OpenStreetMap</div>');
   const RG=landRings([...L.set]).map(r=>r.map(([a,b])=>{ const p=landLL(L.O,a+.5,b+.5); return [p.lat,p.lon]; }));
-  const ZN=landZones(L), V={z:15,cx:0,cy:0,all:0}, W=()=>host.clientWidth||360, H=()=>host.clientHeight||300; let raf=0;
+  const ZN=landZones(L), V={z:15,cx:0,cy:0,all:0}; let HL=null; const W=()=>host.clientWidth||360, H=()=>host.clientHeight||300; let raf=0;
   const draw=()=>{ if(!raf)raf=requestAnimationFrame(()=>{ raf=0; if(host.isConnected)paint(); }); };
   function paint(){ const w=W(),h=H(),dpr=Math.min(2,window.devicePixelRatio||1), cw=Math.round(w*dpr), ch=Math.round(h*dpr); if(cv.width!==cw)cv.width=cw; if(cv.height!==ch)cv.height=ch;
     const x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.fillStyle='#1B1B1B'; x.fillRect(0,0,w,h);
     const tz=Math.max(3,Math.min(19,Math.round(V.z))), sc=2**(V.z-tz), ox=(V.cx-w/2)/sc, oy=(V.cy-h/2)/sc;
     for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+h/sc)/256);ty++)for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+w/sc)/256);tx++){ const t=osmTile(tz,tx,ty); if(!t)continue;
       if(t.img)x.drawImage(t.img,(tx*256-ox)*sc,(ty*256-oy)*sc,256*sc+.6,256*sc+.6); else if(t.img===null&&!t.hook){ t.hook=1; t.p.then(()=>{ t.hook=0; draw(); }); } }
-    x.beginPath(); RG.forEach(r=>{ r.forEach(([la,lo],i)=>{ const q=MERC(la,lo,V.z), a=q[0]-V.cx+w/2, b=q[1]-V.cy+h/2; i?x.lineTo(a,b):x.moveTo(a,b); }); x.closePath(); }); landInk(x,2.5);
+    const XY=(la,lo)=>{ const q=MERC(la,lo,V.z); return [q[0]-V.cx+w/2,q[1]-V.cy+h/2]; };
+    const rings=RS=>{ x.beginPath(); RS.forEach(r=>{ r.forEach(([la,lo],i)=>{ const [a,b]=XY(la,lo); i?x.lineTo(a,b):x.moveTo(a,b); }); x.closePath(); }); };
+    if(HL){ /* 땅 얻은 날 — 그날 전 땅 + (길 그리기 → 번쩍 → 하얗게 남김) · 고른 그림 나안 */
+      if(HL.t>=1){ rings(RG); landInk(x,2.5); } else if(HL.RO.length){ rings(HL.RO); landInk(x,2.5); }   /* 끝나면 내 땅 전체 위에 그날 땅을 하얗게(고른 그림과 같게) */
+      if(HL.t<1){ const n=Math.max(2,Math.round(HL.P.length*HL.t)), P=HL.P.slice(0,n); x.save(); x.strokeStyle='#FFD166'; x.lineWidth=3; x.lineJoin='round'; x.lineCap='round'; x.beginPath(); P.forEach(([la,lo],i)=>{ const [a,b]=XY(la,lo); i?x.lineTo(a,b):x.moveTo(a,b); }); x.stroke();
+        const [ea,eb]=XY(...P[P.length-1]); x.fillStyle='#FFD166'; x.beginPath(); x.arc(ea,eb,5,0,7); x.fill(); x.restore(); }
+      else { rings(HL.RF); landInk(x,3,HL.flash?'rgba(255,255,255,.85)':'rgba(255,255,255,.55)'); }
+      return; }
+    rings(RG); landInk(x,2.5);
     /* 전체 보기 — 구역마다 번호 핀 + 넓이(작은 땅도 찾게) · 오른쪽 끝이면 넓이 글씨는 핀 왼쪽에 */
     if(V.all&&ZN.length>1)ZN.forEach((z,i)=>{ const p=landLL(L.O,(z.x0+z.x1)/2,(z.y0+z.y1)/2), q=MERC(p.lat,p.lon,V.z), a=q[0]-V.cx+w/2, b=q[1]-V.cy+h/2;
       x.save(); x.fillStyle='#FFFFFF'; x.beginPath(); x.arc(a,b-16,11,0,7); x.fill(); x.beginPath(); x.moveTo(a-6,b-8); x.lineTo(a+6,b-8); x.lineTo(a,b); x.fill();
@@ -18042,15 +18050,30 @@ function landMapView(host,L,box){ if(!host)return; host.innerHTML='';
   cv.addEventListener('wheel',e=>{ e.preventDefault(); const p=pos(e); zoomAt(-e.deltaY/300,p[0],p[1]); draw(); },{passive:false});
   cv.addEventListener('dblclick',e=>{ const p=pos(e); zoomAt(1,p[0],p[1]); draw(); });
   host.querySelectorAll('[data-zm]').forEach(b=>b.onclick=()=>{ zoomAt(+b.dataset.zm,W()/2,H()/2); draw(); });
+  /* 땅 얻은 날 줄을 누르면 — 지도가 그날 땅으로 가서 장면을 한 번 재생하고 멈춘다(▶ 다시 보기) */
+  const LLs=cells=>landRings(cells).map(r=>r.map(([a,b])=>{ const p=landLL(L.O,a+.5,b+.5); return [p.lat,p.lon]; }));
+  host._play=day=>{ const S=L.steps.filter(s=>s.d===day); if(!S.length)return; const fresh=[].concat(...S.map(s=>s.cells)), fs=new Set(fresh);
+    const P=[].concat(...S.map(s=>RUNS.find(r=>r.rid===s.rid)).filter(Boolean).map(r=>r.track.filter((_,i)=>i%2===0).map(p=>[p.lat,p.lon])));
+    const tok=(host._ptok||0)+1; host._ptok=tok; HL={RO:LLs([...L.set].filter(k=>!fs.has(k))),RF:LLs(fresh),P:P.length>1?P:[[0,0],[0,0]],t:0,flash:false};
+    let b={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9}; const ext=(x,y)=>{ if(x<b.x0)b.x0=x; if(x>b.x1)b.x1=x; if(y<b.y0)b.y0=y; if(y>b.y1)b.y1=y; };
+    fresh.forEach(k=>ext(LX(k),LY(k))); P.forEach(([la,lo])=>{ const q=landXY(L.O,{lat:la,lon:lo}); ext(q[0],q[1]); }); fit(b);
+    const g=S.reduce((a,s)=>a+s.gain,0), DOW='일월화수목금토';
+    let tg=host.querySelector('.ld-tag'); if(!tg){ tg=document.createElement('div'); tg.className='ld-tag'; host.appendChild(tg); } tg.textContent=`${day.slice(5).replace('-','.')} ${DOW[new Date(day+'T12:00:00').getDay()]} · +${landKm2(g)}km²`;
+    let rp=host.querySelector('.ld-replay'); if(!rp){ rp=document.createElement('button'); rp.type='button'; rp.className='ld-replay'; rp.textContent='▶ 다시 보기'; host.appendChild(rp); } rp.onclick=()=>host._play(day);
+    const t0=performance.now(), D=2400; const step=now=>{ if(host._ptok!==tok||!HL)return; const e=now-t0;
+      if(e<D){ HL.t=e/D; draw(); requestAnimationFrame(step); } else if(e<D+300){ HL.t=1; HL.flash=true; draw(); requestAnimationFrame(step); } else { HL.t=1; HL.flash=false; draw(); } };
+    requestAnimationFrame(step); };
+  host._clear=()=>{ HL=null; host._ptok=(host._ptok||0)+1; host.querySelectorAll('.ld-tag,.ld-replay').forEach(e=>e.remove()); };
   host._fit=fit; fit(box); }
 document.addEventListener('click',e=>{
-  const z=e.target.closest('[data-ldz]'); if(z){ LAND_Z=+z.dataset.ldz; const h=$('ldMap'); if(h&&h._fit&&LAND){ const Z=landZones(LAND); const all={all:1,x0:Math.min(...Z.map(q=>q.x0)),y0:Math.min(...Z.map(q=>q.y0)),x1:Math.max(...Z.map(q=>q.x1)),y1:Math.max(...Z.map(q=>q.y1))};
+  const z=e.target.closest('[data-ldz]'); if(z){ LAND_Z=+z.dataset.ldz; const h=$('ldMap'); document.querySelectorAll('.ld-row.on').forEach(r=>r.classList.remove('on')); if(h&&h._clear)h._clear(); if(h&&h._fit&&LAND){ const Z=landZones(LAND); const all={all:1,x0:Math.min(...Z.map(q=>q.x0)),y0:Math.min(...Z.map(q=>q.y0)),x1:Math.max(...Z.map(q=>q.x1)),y1:Math.max(...Z.map(q=>q.y1))};
       document.querySelectorAll('.ld-chips button').forEach(b=>b.classList.toggle('on',b===z)); h._fit(LAND_Z?Z[LAND_Z-1]:all); } else landRender(); return; }
   const t=e.target.closest('[data-mtab]'); if(t){ const b=$('tileBody'); if(!b)return; b.querySelectorAll('[data-mtab]').forEach(x=>x.classList.toggle('on',x===t));
     b.querySelector('[data-mpane="dist"]').hidden=t.dataset.mtab!=='dist'; b.querySelector('[data-mpane="land"]').hidden=t.dataset.mtab!=='land';
     if(t.dataset.mtab==='land')landRender(); return; }
-  const d=e.target.closest('[data-ldday]'); if(d)return landScene(d.dataset.ldday);
-  const gf=e.target.closest('[data-ldgif]'); if(gf)return landGifSave(gf.dataset.ldgif);
+  const d=e.target.closest('[data-ldday]'); if(d){ const h=$('ldMap'); if(!h||!h._play)return landScene(d.dataset.ldday);   /* 목록은 그대로 두고 위 지도에서 그날 장면(고른 그림 나안) */
+    document.querySelectorAll('.ld-row.on').forEach(r=>r.classList.remove('on')); d.classList.add('on'); document.querySelectorAll('.ld-chips button').forEach(b=>b.classList.remove('on')); h._play(d.dataset.ldday); return; }
+  const gf=e.target.closest('[data-ldgif]'); if(gf){ const sel=document.querySelector('.ld-row.on'); return sel?landGifSave('day',sel.dataset.ldday):landGifSave(gf.dataset.ldgif); }   /* 날을 골라 둔 상태면 그날 장면을 저장 */
 });
 
 /* ── 땅따먹기 움직이는 이미지(GIF) — 저장 이미지 규칙 그대로: 9:16 쪽 · 머리 띠(라안: 레벨 동전·레벨 이름·마일리지, 오른쪽 로고·제목·날짜) · 바닥 띠(슬로건)
