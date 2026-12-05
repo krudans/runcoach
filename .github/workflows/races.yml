@@ -21,4 +21,5 @@ jobs:
           git config user.email "gajirun-bot@users.noreply.github.com"
           git add races.json
           git diff --cached --quiet || git commit -m "대회 일정 갱신"
+          git pull --rebase origin main   # 저장 직전 최신 상태를 받아 합침 — 앱 업로드와 시간이 겹치면 저장이 거절됐다(2026-12-05)
           git push
