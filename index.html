@@ -3106,7 +3106,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.89';
+const APPVER='22.90';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -5146,6 +5146,10 @@ async function appBack(){
   /* '가지런을 닫을까요?' 창이 떠 있을 때 뒤로 키를 한 번 더 — 기다리지 않고 바로 닫는다('한 번 더 누르면 종료'와 같은 손버릇) */
   if(EXIT_ASK){ const b=$('askSheet')&&$('askSheet').querySelector('[data-ask="1"]'); if(b)b.click(); return; }
   { const mf=$('mapFull'); if(mf&&!mf.hidden&&mf._close){ mf._close(); return; } }
+  /* 땅 얻은 날 장면 창(마일리지 창 위에 뜸) — 그 창부터 닫는다. 전엔 아래 마일리지 창이 먼저 닫혀 장면 창만 홈 위에 남았다 */
+  { const sc=$('ldScene'); if(sc&&!sc.hidden){ const x=sc.querySelector('.ld-x'); if(x)x.click(); else sc.hidden=true; return; } }
+  /* 마일리지 창의 땅따먹기 칸 — 뒤로 한 번은 거리 칸으로(고른 그림 가안), 한 번 더 누르면 창이 닫힌다 */
+  { const ts=$('tileSheet'), lt=ts&&!ts.hidden&&ts.querySelector('[data-mtab="land"].on'); if(lt){ const d=ts.querySelector('[data-mtab="dist"]'); if(d){ d.click(); return; } } }
   /* 안드로이드 뒤로 가기 — 아래에서 올라온 창이 열려 있으면 그 창부터 닫는다(전엔 창이 남은 채 화면만 바뀌거나 아무 일도 없었다) */
   { const open=[...document.querySelectorAll('.msheet')].filter(x=>!x.hidden); const sh=open[open.length-1];
     if(sh){ const x=sh.querySelector('[aria-label="닫기"],.ms-hd button'); if(x)x.click(); else sh.dispatchEvent(new MouseEvent('click',{bubbles:true}));
