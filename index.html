@@ -1199,7 +1199,8 @@ body.mf-on{overflow:hidden}
 .per,.flt{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .flt.ym{margin-top:6px}.flt.ym.mo{margin-top:4px}.flt.ym.mo button{font-size:11px;padding:4px 9px;background:var(--panel-2);border-color:transparent}.flt.ym.mo button.on{background:var(--inv);color:#fff}
 .per button,.flt button{font:inherit;font-size:11px;font-weight:700;padding:5px 11px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--ink-2)}
-.per button.on{border-color:var(--ink);color:var(--ink)}.flt button.on{background:var(--inv);color:#fff;border-color:var(--inv)}
+.per button.on{border-color:var(--ink);color:var(--ink)}
+.per+.per{margin-top:6px}.sec-hd .per-nav{font:inherit;font-size:12px;background:none;border:0;color:var(--ink-2);padding:2px 9px;margin:-2px 0;cursor:pointer}.sec-hd .per-nav:disabled{opacity:.25}.flt button.on{background:var(--inv);color:#fff;border-color:var(--inv)}
 .light{display:flex;gap:11px;align-items:center;background:linear-gradient(135deg,#E3F5EC,#CBEBDD);border-radius:20px;padding:12px;margin-top:10px}
 .light .dot{width:44px;height:44px;border-radius:50%;background:#2E9E6A;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:700;box-shadow:0 0 0 6px rgba(46,158,106,.18)}
 .light.warn{background:linear-gradient(135deg,#FFF1DE,#FCE0C2);cursor:pointer}.light.warn .dot{background:#E8A33D;box-shadow:0 0 0 6px rgba(232,163,61,.2)}
@@ -3106,7 +3107,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.98';
+const APPVER='22.99';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -14383,7 +14384,7 @@ function openTimeDec(){
 /* ══════════ 러닝 일지 — 한눈에 · 몸 상태 · 실력 · 제안 · 목록 ══════════
    모든 비교는 '평소 범위'로. 그래프마다 몇 번의 기록으로 본 것인지 붙인다.
    기록이 모자라면 결론 대신 "N번 더 뛰면 보여요". */
-let LOGN=20, LOGTAB='list', LOGPER='r10', LOGFLT='all', CALOFF=0, LOGY='', LOGM='';   /* 목록: 연도·월 선택 ('' = 전체) */
+let LOGN=20, LOGTAB='list', LOGPER='r7', PEROFF=0, LOGFLT='all', CALOFF=0, LOGY='', LOGM='';   /* 목록: 연도·월 선택 ('' = 전체) */
 var MILE_OPEN=false;   /* 마일리지 카드 펼침 — 기본은 한 줄 */
 const LTABS=[['list','목록'],['sum','한눈에'],['body','몸 상태'],['skill','실력']];   /* '제안' 탭(호흡 실험·시간대·케이던스)은 실력 탭 아래로 */
 const TCOL=new Proxy({},{get:(o,k)=>typeof k==='string'&&(TYPES[k]||LOOK[k])?typeCol(k):undefined});   /* 종류 색 = typeCol 하나 */
@@ -14404,7 +14405,8 @@ function renderLog(){
 }
 function wireLog(host){
   host.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{ LOGSEG=b.dataset.lt; renderLog(); });
-  host.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{ LOGPER=b.dataset.per; LOGN=20; renderLog(); });
+  host.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{ LOGPER=b.dataset.per; PEROFF=0; LOGN=20; renderLog(); });
+  host.querySelectorAll('[data-poff]').forEach(b=>b.onclick=()=>{ if(b.disabled)return; PEROFF=Math.min(0,PEROFF+(+b.dataset.poff)); LOGN=20; renderLog(); });
   host.querySelectorAll('[data-logmore]').forEach(b=>b.onclick=()=>{ const y=scrollY; LOGN+=20; renderLog(); scrollTo(0,y); });
   host.querySelectorAll('[data-calm]').forEach(b=>b.onclick=()=>{ const v=b.dataset.calm; CALOFF=v==='0'?0:CALOFF+(+v); renderLog(); });
   host.querySelectorAll('[data-flt]').forEach(b=>b.onclick=()=>{ LOGFLT=b.dataset.flt; LOGN=20; renderLog(); });
@@ -14419,11 +14421,23 @@ function wireLog(host){
 }
 
 /* ── 한눈에 ── */
+/* v22.99 기간 — 최근(오늘까지 거꾸로 7·30·365일) / 주별·월별·연별(달력 한 칸, PEROFF로 앞으로 넘김 · 0 = 지금 칸). 전엔 '월간'이 이번 달 1일부터라 달 초엔 주간보다 짧게 나오고, 지난달을 볼 방법이 없었다(사용자 2026-12-05) */
+function perWeekLab(m){ const h=addDays(m,3), n=Math.floor((+h.slice(8,10)-1)/7)+1; return `${+h.slice(5,7)}월 ${n}째 주`; }
+function perCal(t,k,o){ /* 달력 칸 [첫날, 끝날(오늘 넘지 않음), 이름] */
+  if(k==='week'){ const m=addDays(weekMonday(t),7*o), e=addDays(m,6); return [m,e<t?e:t,perWeekLab(m)]; }
+  if(k==='month'){ const d=new Date(+t.slice(0,4),+t.slice(5,7)-1+o,1), y=d.getFullYear(), mo=d.getMonth()+1, a=y+'-'+pad(mo)+'-01', e=addDays(new Date(y,mo,1).getFullYear()+'-'+pad(new Date(y,mo,1).getMonth()+1)+'-01',-1); return [a,e<t?e:t,(y===+t.slice(0,4)?'':y+'년 ')+mo+'월']; }
+  const y=+t.slice(0,4)+o; return [y+'-01-01',y+'-12-31'<t?y+'-12-31':t,y+'년']; }
+function perChips(){ const B=(k,l)=>`<button class="${LOGPER===k?'on':''}" data-per="${k}">${l}</button>`;
+  return `<div class="per">${[['r7','최근 1주'],['r30','최근 1달'],['r365','최근 1년'],['all','전체']].map(p=>B(...p)).join('')}</div><div class="per">${[['week','주별'],['month','월별'],['year','연별']].map(p=>B(...p)).join('')}</div>`; }
+function perLabel(){ const lab=perRange()[2]; if(!['week','month','year'].includes(LOGPER))return lab;
+  const t=todayStr(), first=(RUNS.filter(isRun).map(r=>ldate(r.date).slice(0,10)).sort()[0])||t, canP=perCal(t,LOGPER,PEROFF-1)[1]>=first, canN=PEROFF<0;
+  return `<button class="per-nav" data-poff="-1" ${canP?'':'disabled'} aria-label="앞 칸">◀</button>${lab}<button class="per-nav" data-poff="1" ${canN?'':'disabled'} aria-label="다음 칸">▶</button>`; }
 function perRange(){ const t=todayStr();
-  if(LOGPER==='week')return [weekMonday(t),t,'이번 주'];
-  if(LOGPER==='month')return [t.slice(0,8)+'01',t,`${+t.slice(5,7)}월`];
+  if(['week','month','year'].includes(LOGPER))return perCal(t,LOGPER,PEROFF);
+  if(LOGPER==='r7')return [addDays(t,-6),t,'최근 1주'];
+  if(LOGPER==='r30')return [addDays(t,-29),t,'최근 1달'];
+  if(LOGPER==='r365')return [addDays(t,-364),t,'최근 1년'];
   if(LOGPER==='r10')return [addDays(t,-9),t,'최근 10일'];
-  if(LOGPER==='year')return [t.slice(0,4)+'-01-01',t,`${+t.slice(0,4)}년`];
   if(LOGPER==='3m')return [addDays(t,-90),t,'최근 3달'];
   return ['2000-01-01',t,'전체']; }
 function bodyLight(){
@@ -14720,14 +14734,14 @@ function logPage(){
   const RA=R.filter(isAppRun), km=RA.reduce((s,r)=>s+appKmOf(r),0), sec=RA.reduce((s,r)=>s+r.sec,0), easyKm=RA.filter(r=>!isHardT(r.type)).reduce((s,r)=>s+appKmOf(r),0);
   /* 실행 = 계획한 날 뛰었거나, 쉬는 날 쉬었거나. 안 뛴 날에 '건너뛰기·옮기기'를 고르기만 한 날(missedOk)은 실행이 아니다 — 전엔 그것도 실행으로 셌다(사용자 결정 2026-12-02) */
   let kept=0,tot=0; for(let d=a<'2020'?logAllFrom(b):a; d<=b; d=addDays(d,1)){ const st=dayStatus(d); if(['none','future','free','today','todayRest'].includes(st))continue; tot++; if(['kept','over','under','restKept'].includes(st))kept++; if(tot>400)break; }
-  const per=`<div class="per">${[['r10','최근 10일'],['week','주간'],['month','월간'],['year','연간'],['all','전체']].map(p=>`<button class="${LOGPER===p[0]?'on':''}" data-per="${p[0]}">${p[1]}</button>`).join('')}</div>`;
+  const per=perChips();
   const nums=`<div class="nums3"><div><i>달린 거리</i><b class="num">${fmtKm1(Math.floor(km*10+1e-6)/10)}<small>km</small></b></div>
       <div><i>계획한 날 실행</i><b class="num">${kept}<small>일 / ${tot}일</small></b><em>쉬는 날 포함</em></div>
       <div><i>달린 시간</i><b class="num">${logHM(sec)}</b></div></div>`;
   let ana=''; try{ ana=calCard()+weekBars()+(R.length?`<div class="small">쉬운 날 ${km?Math.round(easyKm/km*100):0}% — 쉬운 날 80% 원칙 ${GRB('B')}</div>`:'')+logSkill()+logTips(); }catch(e){}
   /* v22.69 '기록 | 분석' 두 칸(사용자 선택 가안) — 기간 고르기는 두 칸이 같이 쓴다 */
   const seg=`<div class="per lseg">${[['rec','기록'],['ana','분석']].map(p=>`<button class="${LOGSEG===p[0]?'on':''}" data-lt="${p[0]}">${p[1]}</button>`).join('')}</div>`;
-  return LOGSEG==='ana'?`${seg}${per}<div class="sec log-ana">${ana}</div>`:`${seg}${per}${SEC('train','달린 양',(perRange()[2]||''),nums)}${logList()}`;
+  return LOGSEG==='ana'?`${seg}${per}<div class="sec log-ana">${ana}</div>`:`${seg}${per}${SEC('train','달린 양',perLabel(),nums)}${logList()}`;
 }
 function logSum(){
   const [a,b,lab]=perRange();
@@ -14743,7 +14757,7 @@ function logSum(){
   const pkm=RUNS.filter(r=>isAppRun(r)&&ldate(r.date).slice(0,10)>=pa&&ldate(r.date).slice(0,10)<=pb).reduce((s,r)=>s+appKmOf(r),0);
   const easyKm=RA.filter(r=>!isHardT(r.type)).reduce((s,r)=>s+appKmOf(r),0);
   return `${SEC('rec','러닝 마일리지','가지런 기록',mileCard())}
-    <div class="per">${[['r10','최근 10일'],['week','주간'],['month','월간'],['year','연간'],['all','전체']].map(p=>`<button class="${LOGPER===p[0]?'on':''}" data-per="${p[0]}">${p[1]}</button>`).join('')}</div>
+    ${perChips()}
     ${SEC('body','몸 상태','',bodyLight())}
     ${SEC('train','달린 양',(perRange()[2]||''),`<div class="nums3"><div><i>달린 거리</i><b class="num">${Math.floor(km+1e-6)}<small>km</small></b><em>${LOGPER!=='all'&&pkm>0?`${pLab} ${km>=pkm?'+':''}${Math.round((km-pkm)/pkm*100)}%`:''}</em></div>
       <div><i>약속 지킴</i><b class="num">${kept}<small>일 / ${tot}일</small></b><em>쉬는 날 포함</em></div>
