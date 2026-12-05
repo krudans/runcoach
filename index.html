@@ -3106,7 +3106,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.96';
+const APPVER='22.97';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -17875,7 +17875,7 @@ const LAND_FIELD=7140, LAND_YEOUIDO=2.9e6;   /* 축구장 105m×68m(서울월드
 const LK=(x,y)=>(x+1048576)*2097152+(y+1048576), LX=k=>Math.floor(k/2097152)-1048576, LY=k=>k%2097152-1048576;
 let LAND=null;
 function landRuns(){ return RUNS.filter(r=>isAppRun(r)&&Array.isArray(r.track)&&r.track.length>=20).sort((a,b)=>String(a.date).localeCompare(String(b.date))); }
-function landSig(R){ let h=0; const s=R.map(r=>(r.rid||r.date)+':'+r.track.length).join('|'); for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0; return R.length+'_'+h; }
+function landSig(R){ let h=0; const s=R.map(r=>(r.rid||r.date)+':'+(r._tl||r.track.length)).join('|'); for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0; return R.length+'_'+h; }
 function landOrigin(R){ const p=R[0].track[0]; return {lat:Math.round(p.lat*100)/100,lon:Math.round(p.lon*100)/100}; }
 function landXY(O,p){ const kx=Math.cos(O.lat*Math.PI/180)*111320; return [(p.lon-O.lon)*kx/LAND_CELL,(p.lat-O.lat)*110574/LAND_CELL]; }
 function landLL(O,x,y){ const kx=Math.cos(O.lat*Math.PI/180)*111320; return {lat:O.lat+y*LAND_CELL/110574,lon:O.lon+x*LAND_CELL/kx}; }
@@ -17923,13 +17923,16 @@ async function landBuild(onStep){
   const R=landRuns(); if(!R.length){ LAND={O:null,set:new Set(),steps:[],area:0}; return LAND; }
   const sig=landSig(R); if(LAND&&LAND.sig===sig)return LAND;
   const c=DEV.store.get('land2',null);
-  if(c&&c.sig===sig&&c.v===1){ const set=new Set(c.cells); LAND={sig,O:c.O,set,steps:c.steps,area:landArea(set)}; return LAND; }
+  if(c&&c.sig===sig&&c.v===2){ const set=new Set(c.cells); LAND={sig,O:c.O,set,steps:c.steps,area:landArea(set)}; return LAND; }
+  /* 기록의 전체 경로(기기 저장소)로 센다 — 목록에 들고 있는 경로는 미리보기용으로 줄인 것(10km에 59점)이라 직선으로 이어져 없는 고리가 생겼다(v22.97) */
+  let FM=new Map(); try{ if(typeof TRK!=='undefined'&&TRK.getMany){ const ids=R.filter(r=>r._idb).map(r=>r.rid); if(ids.length)FM=await TRK.getMany(ids); } }catch(e){}
+  const full=r=>{ const t=FM.get(r.rid); return Array.isArray(t)&&t.length===r._tl?t:r.track; };
   const O=landOrigin(R), set=new Set(), steps=[];
-  for(let i=0;i<R.length;i++){ const r=R[i]; let res; try{ res=landRun(O,set,r.track); }catch(e){ res={cells:[]}; }
+  for(let i=0;i<R.length;i++){ const r=R[i]; let res; try{ res=landRun(O,set,full(r)); }catch(e){ res={cells:[]}; }
     if(res.cells.length){ const a0=landArea(set); res.cells.forEach(k=>set.add(k)); steps.push({rid:r.rid,d:ldate(r.date).slice(0,10),cells:res.cells,gain:landArea(set)-a0}); }
     if(onStep)onStep(i+1,R.length); if(i%3===2)await new Promise(z=>setTimeout(z,0)); }
   LAND={sig,O,set,steps,area:landArea(set)};
-  try{ DEV.store.set('land2',{v:1,sig,O,cells:[...set],steps}); }catch(e){}
+  try{ DEV.store.set('land2',{v:2,sig,O,cells:[...set],steps}); }catch(e){}
   return LAND; }
 /* 구역 — 붙은 칸 덩어리를 1.5km 안이면 한 구역으로 묶고 넓은 순으로 '구역 1·2·3' */
 function landZones(L){ const set=L.set, seen=new Set(), comps=[];
@@ -18097,7 +18100,7 @@ function landMapView(host,L,box){ if(!host)return; host.innerHTML='';
     let b={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9}; const ext=(x,y)=>{ if(x<b.x0)b.x0=x; if(x>b.x1)b.x1=x; if(y<b.y0)b.y0=y; if(y>b.y1)b.y1=y; };
     fresh.forEach(k=>ext(LX(k),LY(k))); P.forEach(([la,lo])=>{ const q=landXY(L.O,{lat:la,lon:lo}); ext(q[0],q[1]); }); fit(b);
     const g=S.reduce((a,s)=>a+s.gain,0), DOW='일월화수목금토';
-    let tg=host.querySelector('.ld-tag'); if(!tg){ tg=document.createElement('div'); tg.className='ld-tag'; host.appendChild(tg); } tg.textContent=`${day.slice(5).replace('-','.')} ${DOW[new Date(day+'T12:00:00').getDay()]} · +${landKm2(g)}km²`;
+    let tg=host.querySelector('.ld-tag'); if(!tg){ tg=document.createElement('div'); tg.className='ld-tag'; host.appendChild(tg); } tg.textContent=`${day.slice(5).replace('-','.')} ${DOW[new Date(day+'T12:00:00').getDay()]} · +${g>=1e4?landKm2(g):(g/1e6).toFixed(3)}km²`;   /* 목록 줄과 같은 자릿수 */
     let rp=host.querySelector('.ld-replay'); if(!rp){ rp=document.createElement('button'); rp.type='button'; rp.className='ld-replay'; rp.textContent='▶ 다시 보기'; host.appendChild(rp); } rp.onclick=()=>host._play(day);
     const t0=performance.now(), D=2400; const step=now=>{ if(host._ptok!==tok||!HL)return; const e=now-t0;
       if(e<D){ HL.t=e/D; draw(); requestAnimationFrame(step); } else if(e<D+300){ HL.t=1; HL.flash=true; draw(); requestAnimationFrame(step); } else { HL.t=1; HL.flash=false; draw(); } };
