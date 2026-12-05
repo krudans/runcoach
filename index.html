@@ -3106,7 +3106,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.97';
+const APPVER='22.98';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -17969,7 +17969,7 @@ function landRings(cells){ const S=new Set(cells), E=new Map(); const add=(a,b)=
         Q=dp(P.slice(0,m+1),1).slice(0,-1).concat(dp(P.slice(m).concat([P[0]]),1).slice(0,-1)); }
       if(Q.length>=3)out.push(Q); } }
   return out.map(R=>R.map(([x,y])=>[x-.5,y-.5])); }
-const landKm2=a=>(a/1e6).toFixed(2), landPct=a=>Math.round(a/LAND_YEOUIDO*100), landFields=a=>Math.round(a/LAND_FIELD);
+const landKm2=a=>(a/1e6).toFixed(2), landKm2s=a=>a>=1e4?landKm2(a):(a/1e6).toFixed(3), landPct=a=>Math.round(a/LAND_YEOUIDO*100), landFields=a=>Math.round(a/LAND_FIELD);
 function landLevelLine(a){ return a<LAND_YEOUIDO?`여의도까지 ${landKm2(LAND_YEOUIDO-a)}km²`:`여의도 ${(a/LAND_YEOUIDO).toFixed(1)}개`; }
 /* 땅 얻은 날 — 같은 날 여러 기록은 한 줄로 · 0.01km² 미만은 목록에 넣지 않는다(+0.00km²로 보여 헷갈림) */
 function landDays(L){ const D={}; L.steps.forEach(s=>{ const d=D[s.d]||(D[s.d]={d:s.d,gain:0,rids:[]}); d.gain+=s.gain; d.rids.push(s.rid); });
@@ -17980,18 +17980,21 @@ function landSVG(L,box,o){ o=o||{}; const W=o.w||380,H=o.h||300, pad=24;
   const X=x=>(ox+(x-bx0)*s).toFixed(1), Y=y=>(H-(oy+(y-by0+1)*s)).toFixed(1);
   const Yc=y=>(H-(oy+(y-by0+.5)*s)).toFixed(1), Xc=x=>(ox+(x-bx0+.5)*s).toFixed(1), d=landRings([...L.set]).map(R=>'M'+R.map(([x,y])=>Xc(x)+' '+Yc(y)).join('L')+'Z').join('');
   return `<svg class="ld-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><path d="${d}" fill="#9B6BE0" fill-opacity=".30" fill-rule="evenodd" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/></svg>`; }
-let LAND_G=-1, LAND_Z=0, LAND_SORT='날짜';   /* v22.93 고른 그림 나안: 전체(한반도) → 권역 칩 → 구역 칩(권역 안 번호) · LAND_G -1 = 전체, LAND_Z 0 = 권역 전체 */
-/* 권역 — 통계청 지역 구분 6개(수도권·강원권·충청권·전라권·경상권·제주권). 시도 이름은 카카오 좌표→행정구역(coord2RegionCode)으로 한 번 찾고 기기에 저장 */
-function landKwon(s){ s=s||''; if(/서울|인천|경기/.test(s))return '수도권'; if(/강원/.test(s))return '강원권'; if(/대전|세종|충청|충북|충남/.test(s))return '충청권';
-  if(/광주|전라|전북|전남/.test(s))return '전라권'; if(/부산|대구|울산|경상|경북|경남/.test(s))return '경상권'; if(/제주/.test(s))return '제주권'; return ''; }
-async function landRegions(L,Z){ const C=DEV.store.get('landReg',{})||{}, keyOf=z=>{ const p=landLL(L.O,(z.x0+z.x1)/2,(z.y0+z.y1)/2); return [p.lat.toFixed(3)+','+p.lon.toFixed(3),p]; };
-  const need=Z.map(keyOf).filter(([k])=>!C[k]);
+let LAND_G=-1, LAND_Z=0, LAND_SORT='날짜';   /* v22.98 고른 그림 다안: 전체(한반도) → 시·도 칩 → 구 칩 · LAND_G -1 = 전체, LAND_Z 0 = 시·도 전체 */
+/* 지역 이름 — 카카오 좌표→행정구역(coord2RegionCode)으로 한 번 찾고 저장: [시·도, 시·군·구, 읍·면·동] */
+function landSido(s){ s=s||''; const M={'서울':'서울','부산':'부산','대구':'대구','인천':'인천','광주':'광주','대전':'대전','울산':'울산','세종':'세종','경기':'경기','강원':'강원','충청북':'충북','충북':'충북','충청남':'충남','충남':'충남','전라북':'전북','전북':'전북','전라남':'전남','전남':'전남','경상북':'경북','경북':'경북','경상남':'경남','경남':'경남','제주':'제주'};
+  const k=Object.keys(M).find(q=>s.startsWith(q)); return k?M[k]:s; }
+function landGu(c){ if(!c)return ''; const t=String(c[1]||'').trim().split(/\s+/).pop(); return t||String(c[2]||'').trim(); }   /* 성남시 분당구 → 분당구 · 세종처럼 구가 없으면 동 */
+async function landRegFill(L,Z,C){ const keyOf=z=>{ const p=landLL(L.O,(z.x0+z.x1)/2,(z.y0+z.y1)/2); return [p.lat.toFixed(3)+','+p.lon.toFixed(3),p]; };
+  const need=Z.map(keyOf).filter(([k])=>!C[k]); let got=false;
   if(need.length){ try{ const k=await loadKakao(); if(k&&k.maps.services){ const gc=new k.maps.services.Geocoder(), OK=k.maps.services.Status.OK;
-      await Promise.race([Promise.all(need.map(([key,p])=>new Promise(res=>gc.coord2RegionCode(p.lon,p.lat,(r,st)=>{ if(st===OK&&r&&r.length)C[key]=r[0].region_1depth_name; res(); })))),new Promise(r=>setTimeout(r,5000))]);
-      DEV.store.set('landReg',C); } }catch(e){} }
-  return Z.map(z=>landKwon(C[keyOf(z)[0]])||'지역 확인 전'); }
-/* 권역별 묶음 — 넓은 권역부터, 권역 안 구역은 넓은 순 번호(수도권 1, 2…) · z.name에 이름을 붙인다 */
-function landGroups(Z,K){ const G=[]; Z.forEach((z,i)=>{ let g=G.find(q=>q.k===K[i]); if(!g)G.push(g={k:K[i],zones:[],area:0}); g.zones.push(z); g.area+=z.area; z.name=K[i]+' '+g.zones.length; }); return G.sort((a,b)=>b.area-a.area); }
+      await Promise.race([Promise.all(need.map(([key,p])=>new Promise(res=>gc.coord2RegionCode(p.lon,p.lat,(r,st)=>{ if(st===OK&&r&&r.length){ C[key]=[r[0].region_1depth_name,r[0].region_2depth_name,r[0].region_3depth_name]; got=true; } res(); })))),new Promise(r=>setTimeout(r,5000))]); } }catch(e){} }
+  return {got,K:Z.map(z=>{ const c=C[keyOf(z)[0]]; return c?{sd:landSido(c[0]),gu:landGu(c)}:{sd:'지역 확인 전',gu:''}; })}; }
+async function landRegions(L,Z){ const C=DEV.store.get('landReg2',{})||{}, r=await landRegFill(L,Z,C); if(r.got)DEV.store.set('landReg2',C); return r.K; }
+/* 시·도별 묶음 — 넓은 시·도부터, 그 안 구역은 넓은 순 · z.name = 구 이름(같은 구에 두 곳 이상이면 부평구 1, 부평구 2) */
+function landGroups(Z,K){ const G=[]; Z.forEach((z,i)=>{ let g=G.find(q=>q.k===K[i].sd); if(!g)G.push(g={k:K[i].sd,zones:[],area:0}); g.zones.push(z); g.area+=z.area; z.sd=K[i].sd; z.gu=K[i].gu; });
+  G.forEach(g=>{ g.zones.sort((a,b)=>b.area-a.area); const n={}, m={}; g.zones.forEach(z=>n[z.gu]=(n[z.gu]||0)+1); g.zones.forEach(z=>{ const nm=z.gu||g.k; z.name=n[z.gu]>1?nm+' '+(m[z.gu]=(m[z.gu]||0)+1):nm; }); });
+  return G.sort((a,b)=>b.area-a.area); }
 const landBox=zs=>({x0:Math.min(...zs.map(z=>z.x0)),y0:Math.min(...zs.map(z=>z.y0)),x1:Math.max(...zs.map(z=>z.x1)),y1:Math.max(...zs.map(z=>z.y1))});
 const landCtr=(L,z)=>landLL(L.O,(z.x0+z.x1)/2,(z.y0+z.y1)/2);
 function landTabHTML(){ return `<div id="ldHost" class="ld-host"><div class="ld-wait">땅 계산 중…</div></div>`; }
@@ -18007,17 +18010,17 @@ async function landRender(){ const host=$('ldHost'); if(!host)return;
   /* 지도에 보일 곳 — 전체는 한반도(권역 묶음 표시), 권역은 그 권역(번호 핀), 구역은 그 구역 */
   let box;
   if(!g){ const p=landXY(L.O,{lat:33.0,lon:124.6}), q=landXY(L.O,{lat:38.65,lon:130.0}); box={x0:p[0],y0:p[1],x1:q[0],y1:q[1],pad:0,
-      pins:G.map((q,gi)=>{ const c=landCtr(L,q.zones[0]); return {g:gi,lat:c.lat,lon:c.lon,bub:1,n:q.zones.length,t:`${q.k} · ${q.zones.length}곳 · ${landKm2(q.area)}km²`}; })}; }
-  else if(!LAND_Z){ box=Object.assign(landBox(g.zones),{pins:g.zones.map((z,i)=>{ const c=landCtr(L,z); return {g:LAND_G,z:i+1,lat:c.lat,lon:c.lon,n:i+1,t:`${landKm2(z.area)}km²`}; })}); }
+      pins:G.map((q,gi)=>{ const c=landCtr(L,q.zones[0]); return {g:gi,lat:c.lat,lon:c.lon,bub:1,n:q.zones.length,t:`${q.k} · ${q.zones.length}곳 · ${landKm2s(q.area)}km²`}; })}; }
+  else if(!LAND_Z){ box=Object.assign(landBox(g.zones),{pins:g.zones.map((z,i)=>{ const c=landCtr(L,z); return {g:LAND_G,z:i+1,lat:c.lat,lon:c.lon,n:i+1,t:`${landKm2s(z.area)}km²`}; })}); }
   else { /* 구역 안 땅 덩어리마다 번호(1-1, 1-2…) — 누르면 그 덩어리로 확대 · v22.96 고른 그림 나안 */
     const z=g.zones[LAND_Z-1], S=new Set(z.cells), seen=new Set(), P=[];
     z.cells.forEach(k0=>{ if(seen.has(k0))return; const st=[k0], c=[]; seen.add(k0); while(st.length){ const k=st.pop(); c.push(k); const x=LX(k),y=LY(k); [LK(x-1,y),LK(x+1,y),LK(x,y-1),LK(x,y+1)].forEach(j=>{ if(S.has(j)&&!seen.has(j)){ seen.add(j); st.push(j); } }); } P.push(c); });
     P.sort((a,b)=>b.length-a.length);
     const pins=P.length>1?P.filter(c=>c.length>=40).map((c,i)=>{ let sx=0,sy=0,b={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9}; c.forEach(k=>{ const x=LX(k),y=LY(k); sx+=x; sy+=y; if(x<b.x0)b.x0=x; if(x>b.x1)b.x1=x; if(y<b.y0)b.y0=y; if(y>b.y1)b.y1=y; });
-      const p=landLL(L.O,sx/c.length,sy/c.length); return {lat:p.lat,lon:p.lon,n:LAND_Z+'-'+(i+1),t:`${landKm2(landArea(new Set(c)))}km²`,box:b}; }):null;
+      const p=landLL(L.O,sx/c.length,sy/c.length); return {lat:p.lat,lon:p.lon,n:LAND_Z+'-'+(i+1),t:`${landKm2s(landArea(new Set(c)))}km²`,box:b}; }):null;
     box=Object.assign({},z,{pins}); }
-  const chips=`<div class="ld-chips"><button type="button" class="${g?'':'on'}" data-ldg="-1">전체 ${landKm2(a)}km²</button>${G.map((q,i)=>`<button type="button" class="${i===LAND_G?'on':''}" data-ldg="${i}">${q.k} ${landKm2(q.area)}km²</button>`).join('')}</div>`
-    +(g?`<div class="ld-chips ld-chips2">${g.zones.map((z,i)=>`<button type="button" class="${i+1===LAND_Z?'on':''}" data-ldz="${i+1}">${z.name} · ${landKm2(z.area)}km²</button>`).join('')}</div>`:`<div class="ld-hint">권역을 누르면 그 안의 구역 번호가 아래 줄에 나와요</div>`);
+  const chips=`<div class="ld-chips"><button type="button" class="${g?'':'on'}" data-ldg="-1">전체 ${landKm2(a)}km²</button>${G.map((q,i)=>`<button type="button" class="${i===LAND_G?'on':''}" data-ldg="${i}">${q.k} ${landKm2s(q.area)}km²</button>`).join('')}</div>`
+    +(g?`<div class="ld-chips ld-chips2">${g.zones.map((z,i)=>`<button type="button" class="${i+1===LAND_Z?'on':''}" data-ldz="${i+1}">${ESC(z.name)} · ${landKm2s(z.area)}km²</button>`).join('')}</div>`:`<div class="ld-hint">시·도를 누르면 그 안의 구가 아래 줄에 나와요</div>`);
   host.innerHTML=`<section class="mc-sec"><div class="mc-h"><b>땅따먹기</b><span>한 바퀴 돌면 내 땅</span></div>
     <div class="ld-card"><div class="ld-map" id="ldMap">${landSVG(L,g?landBox(LAND_Z?[g.zones[LAND_Z-1]]:g.zones):landBox(Z))}</div>${chips}
       <div class="ld-stat"><div class="ld-a"><i>내 땅</i><b class="num">${landKm2(a)}</b><span>km²</span></div><div class="ld-s">축구장 ${landFields(a)}개 · 여의도의 ${landPct(a)}%</div>
@@ -18025,9 +18028,10 @@ async function landRender(){ const host=$('ldHost'); if(!host)return;
       <button type="button" class="btn ld-gif" data-ldgif="all">움직이는 이미지로 저장</button></div></div></section>
     ${REC.length?`<section class="mc-sec"><div class="mc-h"><b>땅 얻은 기록</b><span class="ld-sort">${['날짜','지역','거리'].map(t=>`<button type="button" data-ldsort="${t}" class="${t===LAND_SORT?'on':''}">${t}</button>`).join('')}</span></div><div class="ld-list">${landListHTML(REC)}</div></section>`:''}`;
   host._rec=REC;
-  landMapView($('ldMap'),L,box);
+  const ZS=g&&LAND_Z?g.zones[LAND_Z-1]:null;
+  landMapView($('ldMap'),L,box); const mh=$('ldMap'); if(mh)mh._zone=ZS;
 }
-function landListHTML(REC){ const DOW='일월화수목금토', g=x=>x>=1e4?(x/1e6).toFixed(2):(x/1e6).toFixed(3);   /* 0.01km² 미만은 소수 셋째 자리(+0.00km²로 보이지 않게) */
+function landListHTML(REC){ const DOW='일월화수목금토', g=landKm2s;   /* 0.01km² 미만은 소수 셋째 자리(+0.00km²로 보이지 않게) */
   const R=REC.slice(); if(LAND_SORT==='거리')R.sort((a,b)=>b.km-a.km||b.d.localeCompare(a.d)); else if(LAND_SORT==='지역')R.sort((a,b)=>a.zi-b.zi||b.d.localeCompare(a.d)); else R.sort((a,b)=>b.d.localeCompare(a.d));
   let h='', last=null; R.forEach(x=>{ if(LAND_SORT==='지역'&&x.z!==last){ h+=`<div class="ld-gh">${ESC(x.z)}</div>`; last=x.z; }
     h+=`<button type="button" class="ld-row" data-ldday="${x.d}"><span class="ld-d">${x.d.slice(5).replace('-','.')} ${DOW[new Date(x.d+'T12:00:00').getDay()]}</span>${x.z?`<span class="ld-zt">${ESC(x.z)}</span>`:''}<span class="ld-n">${ESC(x.nm)}</span><b>+${g(x.g)}<span class="unt">km²</span></b><i>›</i></button>`; });
@@ -18088,7 +18092,7 @@ function landMapView(host,L,box){ if(!host)return; host.innerHTML='';
     if(last&&s&&s.n===last.n){ V.cx-=s.c[0]-last.c[0]; V.cy-=s.c[1]-last.c[1]; if(s.n>1&&last.d>0&&s.d>0)zoomAt(Math.log2(s.d/last.d),s.c[0],s.c[1]); draw(); } last=s; });
   const up=e=>{ const p=pos(e); pts.delete(e.pointerId); last=snap();
     /* 번호 핀·권역 묶음을 누르면(끌지 않고) 그 권역·구역으로 — 칩을 누른 것과 같다 */
-    if(tap&&e.type==='pointerup'&&Math.hypot(p[0]-tap[0],p[1]-tap[1])<8&&V.hits){ const h=V.hits.find(q=>Math.hypot(q.x-p[0],q.y-p[1])<22); if(h){ if(h.pn.box){ const pins=V.pins; fit(Object.assign({},h.pn.box,{pins})); } else { LAND_G=h.pn.g; LAND_Z=h.pn.z||0; landRender(); } } } tap=null; }; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+    if(tap&&e.type==='pointerup'&&Math.hypot(p[0]-tap[0],p[1]-tap[1])<8&&V.hits){ const h=V.hits.find(q=>Math.hypot(q.x-p[0],q.y-p[1])<22); if(h){ if(h.pn.box){ const pins=V.pins; fit(Object.assign({},h.pn.box,{pins})); } else { LAND_G=h.pn.g; LAND_Z=h.pn.z||0; landRender().then(()=>{ const m=$('ldMap'); if(LAND_Z&&m&&m._zone&&m._playZone)m._playZone(m._zone); }); } }   /* 구 번호 핀도 칩과 같이 재생 */ } tap=null; }; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{ e.preventDefault(); const p=pos(e); zoomAt(-e.deltaY/300,p[0],p[1]); draw(); },{passive:false});
   cv.addEventListener('dblclick',e=>{ const p=pos(e); zoomAt(1,p[0],p[1]); draw(); });
   host.querySelectorAll('[data-zm]').forEach(b=>b.onclick=()=>{ zoomAt(+b.dataset.zm,W()/2,H()/2); draw(); });
@@ -18100,17 +18104,29 @@ function landMapView(host,L,box){ if(!host)return; host.innerHTML='';
     let b={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9}; const ext=(x,y)=>{ if(x<b.x0)b.x0=x; if(x>b.x1)b.x1=x; if(y<b.y0)b.y0=y; if(y>b.y1)b.y1=y; };
     fresh.forEach(k=>ext(LX(k),LY(k))); P.forEach(([la,lo])=>{ const q=landXY(L.O,{lat:la,lon:lo}); ext(q[0],q[1]); }); fit(b);
     const g=S.reduce((a,s)=>a+s.gain,0), DOW='일월화수목금토';
-    let tg=host.querySelector('.ld-tag'); if(!tg){ tg=document.createElement('div'); tg.className='ld-tag'; host.appendChild(tg); } tg.textContent=`${day.slice(5).replace('-','.')} ${DOW[new Date(day+'T12:00:00').getDay()]} · +${g>=1e4?landKm2(g):(g/1e6).toFixed(3)}km²`;   /* 목록 줄과 같은 자릿수 */
+    let tg=host.querySelector('.ld-tag'); if(!tg){ tg=document.createElement('div'); tg.className='ld-tag'; host.appendChild(tg); } tg.textContent=`${day.slice(5).replace('-','.')} ${DOW[new Date(day+'T12:00:00').getDay()]} · +${landKm2s(g)}km²`;   /* 목록 줄과 같은 자릿수 */
     let rp=host.querySelector('.ld-replay'); if(!rp){ rp=document.createElement('button'); rp.type='button'; rp.className='ld-replay'; rp.textContent='▶ 다시 보기'; host.appendChild(rp); } rp.onclick=()=>host._play(day);
     const t0=performance.now(), D=2400; const step=now=>{ if(host._ptok!==tok||!HL)return; const e=now-t0;
       if(e<D){ HL.t=e/D; draw(); requestAnimationFrame(step); } else if(e<D+300){ HL.t=1; HL.flash=true; draw(); requestAnimationFrame(step); } else { HL.t=1; HL.flash=false; draw(); } };
+    requestAnimationFrame(step); };
+  host._playZone=z=>{ const S0=new Set(z.cells), S=L.steps.filter(s=>s.cells.length&&S0.has(s.cells[0])); if(!S.length)return;
+    const tok=(host._ptok||0)+1; host._ptok=tok; fit(z); const out=[...L.set].filter(k=>!S0.has(k)), DOW='일월화수목금토';
+    let tg=host.querySelector('.ld-tag'); if(!tg){ tg=document.createElement('div'); tg.className='ld-tag'; host.appendChild(tg); }
+    let rp=host.querySelector('.ld-replay'); if(!rp){ rp=document.createElement('button'); rp.type='button'; rp.className='ld-replay'; rp.textContent='▶ 다시 보기'; host.appendChild(rp); } rp.onclick=()=>host._playZone(z);
+    const D=Math.max(700,Math.min(1500,7000/S.length)); let i=0, acc=[], t0=0;
+    const begin=()=>{ const s=S[i], r=RUNS.find(q=>q.rid===s.rid), P=r&&r.track?r.track.filter((_,j)=>j%2===0).map(p=>[p.lat,p.lon]):[];
+      HL={RO:LLs(out.concat(acc)),RF:LLs(s.cells),P:P.length>1?P:[[0,0],[0,0]],t:0,flash:false}; tg.textContent=`${z.name} · ${s.d.slice(5).replace('-','.')} ${DOW[new Date(s.d+'T12:00:00').getDay()]} · +${landKm2s(s.gain)}km²`; t0=performance.now(); };
+    begin(); const step=now=>{ if(host._ptok!==tok||!HL)return; const e=now-t0;
+      if(e<D){ HL.t=e/D; draw(); return requestAnimationFrame(step); } if(e<D+300){ HL.t=1; HL.flash=true; draw(); return requestAnimationFrame(step); }
+      acc=acc.concat(S[i].cells); i++; if(i<S.length){ begin(); return requestAnimationFrame(step); }
+      HL.t=1; HL.flash=false; draw(); tg.textContent=`${z.name} · ${landKm2s(z.area)}km²`; };
     requestAnimationFrame(step); };
   host._clear=()=>{ HL=null; host._ptok=(host._ptok||0)+1; host.querySelectorAll('.ld-tag,.ld-replay').forEach(e=>e.remove()); };
   host._fit=fit; fit(box); }
 document.addEventListener('click',e=>{
   const so=e.target.closest('[data-ldsort]'); if(so){ LAND_SORT=so.dataset.ldsort; const h=$('ldHost'), li=h&&h.querySelector('.ld-list'); if(li&&h._rec){ li.innerHTML=landListHTML(h._rec); h.querySelectorAll('[data-ldsort]').forEach(b=>b.classList.toggle('on',b===so)); } return; }   /* 정렬 — 목록만 다시 그린다 */
   const gz=e.target.closest('[data-ldg]'); if(gz){ LAND_G=+gz.dataset.ldg; LAND_Z=0; return landRender(); }   /* 권역 칩 */
-  const z=e.target.closest('[data-ldz]'); if(z){ LAND_Z=+z.dataset.ldz; return landRender(); }   /* 구역 칩(권역 안 번호) */
+  const z=e.target.closest('[data-ldz]'); if(z){ LAND_Z=+z.dataset.ldz; return landRender().then(()=>{ const h=$('ldMap'); if(h&&h._playZone&&h._zone)h._playZone(h._zone); }); }   /* 구 칩 — 누르면 그 구역 땅이 넓어지는 모습을 바로 재생(v22.98) */
   const t=e.target.closest('[data-mtab]'); if(t){ const b=$('tileBody'); if(!b)return; b.querySelectorAll('[data-mtab]').forEach(x=>x.classList.toggle('on',x===t));
     b.querySelector('[data-mpane="dist"]').hidden=t.dataset.mtab!=='dist'; b.querySelector('[data-mpane="land"]').hidden=t.dataset.mtab!=='land';
     if(t.dataset.mtab==='land')landRender(); return; }
