@@ -3109,7 +3109,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.06';
+const APPVER='23.07';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -18118,7 +18118,7 @@ function landMapView(host,L,box){ if(!host)return; if(host._ml){ try{ host._ml.r
     const XY=(la,lo)=>{ const q=MERC(la,lo,V.z); return [q[0]-V.cx+w/2,q[1]-V.cy+h/2]; };
     const rings=RS=>{ x.beginPath(); RS.forEach(r=>{ r.forEach(([la,lo],i)=>{ const [a,b]=XY(la,lo); i?x.lineTo(a,b):x.moveTo(a,b); }); x.closePath(); }); };
     if(HL){ /* 땅 얻은 날 — 그날 전 땅 + (길 그리기 → 번쩍 → 하얗게 남김) · 고른 그림 나안 */
-      if(HL.t>=1){ rings(RG); landInk(x,2.5); } else if(HL.RO.length){ rings(HL.RO); landInk(x,2.5); }   /* 끝나면 내 땅 전체 위에 그날 땅을 하얗게(고른 그림과 같게) */
+      if(HL.t>=1&&!HL.only){ rings(RG); landInk(x,2.5); } else if(HL.RO.length){ rings(HL.RO); landInk(x,2.5); }   /* 끝나면 내 땅 전체 위에 그날 땅을 하얗게(고른 그림과 같게) */
       if(HL.t<1){ const n=Math.max(2,Math.round(HL.P.length*HL.t)), P=HL.P.slice(0,n); x.save(); x.strokeStyle='#FFD166'; x.lineWidth=3; x.lineJoin='round'; x.lineCap='round'; x.beginPath(); P.forEach(([la,lo],i)=>{ const [a,b]=XY(la,lo); i?x.lineTo(a,b):x.moveTo(a,b); }); x.stroke();
         const [ea,eb]=XY(...P[P.length-1]); x.fillStyle='#FFD166'; x.beginPath(); x.arc(ea,eb,5,0,7); x.fill(); x.restore(); }
       else { rings(HL.RF); landInk(x,3,HL.flash?'rgba(255,255,255,.85)':'rgba(255,255,255,.55)'); }
@@ -18176,6 +18176,20 @@ function landMapView(host,L,box){ if(!host)return; if(host._ml){ try{ host._ml.r
       acc=acc.concat(S[i].cells); i++; if(i<S.length){ begin(); return requestAnimationFrame(step); }
       HL.t=1; HL.flash=false; draw(); tg.textContent=`${z.name} · ${landKm2s(z.area)}km²`; };
     requestAnimationFrame(step); };
+  /* v23.07 요약 재생 — 첫 땅부터 날짜 순서대로 하루씩 하얗게 칠한다(앞날 땅은 보라). 날 수는 '땅 얻은 날'과 같은 기준(landDays)
+     지도는 내 땅 전체가 보이게 맞추고, 끝나면 그 배율 그대로 번호 핀 + '전체 ○km² · ○일' + ▶ 다시 보기 (사용자 2026-12-06 '내가 딴 영역 전체를 순서대로' · 고른 그림 가안) */
+  host._playAll=()=>{ const D=landDays(L).map(x=>x.d).reverse(), n=D.length; if(n<2)return; const DOW='일월화수목금토';
+    const tok=(host._ptok||0)+1; host._ptok=tok;
+    { const b={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9,pins:V.pins}; L.set.forEach(k=>{ const x=LX(k), y=LY(k); if(x<b.x0)b.x0=x; if(x>b.x1)b.x1=x; if(y<b.y0)b.y0=y; if(y>b.y1)b.y1=y; }); fit(b); }   /* 내 땅 전체가 보이게 맞춘다(핀은 그대로) */
+    const F=D.map(d=>{ const old=[].concat(...L.steps.filter(x=>x.d<d).map(x=>x.cells)), fr=[].concat(...L.steps.filter(x=>x.d===d).map(x=>x.cells)), tot=L.steps.filter(x=>x.d<=d).reduce((a,x)=>a+x.gain,0); return {d,RO:LLs(old),RF:LLs(fr),tot}; });
+    let tg=host.querySelector('.ld-tag'); if(!tg){ tg=document.createElement('div'); tg.className='ld-tag'; host.appendChild(tg); }
+    const old=host.querySelector('.ld-replay'); if(old)old.remove();
+    const per=Math.max(500,Math.min(1200,6000/n)), t0=performance.now(); let shown=-1;
+    const step=now=>{ if(host._ptok!==tok)return; const k=Math.floor((now-t0)/per);
+      if(k<n){ if(k!==shown){ shown=k; const f=F[k]; HL={RO:f.RO,RF:f.RF,P:[[0,0],[0,0]],t:1,flash:false,only:1}; tg.textContent=`${f.d.slice(5).replace('-','.')} ${DOW[new Date(f.d+'T12:00:00').getDay()]} · ${k+1}/${n}일 · 누적 ${landKm2s(f.tot)}km²`; draw(); } return requestAnimationFrame(step); }
+      HL=null; draw(); tg.textContent=`전체 ${landKm2s(L.area)}km² · ${n}일`;
+      let rp=host.querySelector('.ld-replay'); if(!rp){ rp=document.createElement('button'); rp.type='button'; rp.className='ld-replay'; rp.textContent='▶ 다시 보기'; host.appendChild(rp); } rp.onclick=()=>host._playAll(); };
+    requestAnimationFrame(step); };
   host._clear=()=>{ HL=null; host._ptok=(host._ptok||0)+1; host.querySelectorAll('.ld-tag,.ld-replay').forEach(e=>e.remove()); };
   host._fit=fit; fit(box); }
 document.addEventListener('click',e=>{
@@ -18184,7 +18198,8 @@ document.addEventListener('click',e=>{
   const z=e.target.closest('[data-ldz]'); if(z){ LAND_Z=+z.dataset.ldz; return landRender().then(()=>{ const h=$('ldMap'); if(h&&h._playZone&&h._zone)h._playZone(h._zone); }); }   /* 구 칩 — 누르면 그 구역 땅이 넓어지는 모습을 바로 재생(v22.98) */
   const t=e.target.closest('[data-mtab]'); if(t){ const b=$('tileBody'); if(!b)return; b.querySelectorAll('[data-mtab]').forEach(x=>x.classList.toggle('on',x===t));
     b.querySelector('[data-mpane="dist"]').hidden=t.dataset.mtab!=='dist'; b.querySelector('[data-mpane="land"]').hidden=t.dataset.mtab!=='land';
-    if(t.dataset.mtab==='land')landRender(); return; }
+    if(t.dataset.mtab==='land')landRender().then(()=>{ const m=$('ldMap'); if(m&&m._playAll)m._playAll(); });   /* v23.07 탭을 열면 요약 한 번 */
+    return; }
   const d=e.target.closest('[data-ldday]'); if(d){ const h=$('ldMap'); if(!h||!h._play)return landScene(d.dataset.ldday);   /* 목록은 그대로 두고 위 지도에서 그날 장면(고른 그림 나안) */
     document.querySelectorAll('.ld-row.on').forEach(r=>r.classList.remove('on')); d.classList.add('on'); document.querySelectorAll('.ld-chips button').forEach(b=>b.classList.remove('on')); h._play(d.dataset.ldday); return; }
   const gf=e.target.closest('[data-ldgif]'); if(gf){ const sel=document.querySelector('.ld-row.on'); return sel?landGifSave('day',sel.dataset.ldday):landGifSave(gf.dataset.ldgif); }   /* 날을 골라 둔 상태면 그날 장면을 저장 */
