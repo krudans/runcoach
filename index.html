@@ -3107,7 +3107,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='22.99';
+const APPVER='23.00';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -14957,7 +14957,7 @@ function runTitle(r){ const T=TYPES[r&&r.type]||{}; let t=String(termify((r&&r.t
 function logList(){
   const F=[['all','전체'],['run','달리기'],['plan','훈련만'],['free','프리런'],['walk','걷기'],['bike','자전거'],['hike','등산']];
   let items=RUNS.map(r=>({r,k:'run'})).concat(ACTS.map(a=>({r:a,k:a.act})));
-  Object.keys(RESTLOG).forEach(d=>{ const m=RESTLOG[d].m||{}; if(Object.values(m).some(Boolean))items.push({r:{date:d+'T23:00:00',rest:true,m},k:'rest'}); });
+  Object.keys(RESTLOG).forEach(d=>{ const m=RESTLOG[d].m||{}; if(Object.values(m).some(Boolean)&&!planOn(d))items.push({r:{date:d+'T23:00:00',rest:true,m},k:'rest'}); });   /* v23.00 — 지금 일정이 있는 날(훈련을 옮겨 온 날 등)은 쉬는 날이 아니다. 전엔 쉬는 날일 때 체크해 둔 할 일만 보고 '쉬는 날'로 적어, 이지런을 옮겨 와 뛴 12/3이 홈·플랜은 '✓ 이지', 일지는 '쉬는 날'이었다(사용자 2026-12-06) */
   items=items.filter(x=>LOGFLT==='all'||(LOGFLT==='run'&&x.k==='run')||(LOGFLT==='plan'&&x.k==='run'&&(x.r.type!=='free'||(x.r.race&&x.r.race.m)))||(LOGFLT==='free'&&x.k==='run'&&x.r.type==='free'&&!(x.r.race&&x.r.race.m))||x.k===LOGFLT)
     .sort((a,b)=>Date.parse(b.r.date)-Date.parse(a.r.date));
   /* 기록이 아무리 많아도 — 위에서 고른 기간(이번 주·이번 달·3달·전체)의 기록만, 20개씩 '더 보기' */
@@ -14966,7 +14966,8 @@ function logList(){
   const rows=items.slice(0,shown).map(({r,k})=>{
     const d=lwhen(r.date), when=`${d.getMonth()+1}/${d.getDate()} ${dowOf(ldate(r.date).slice(0,10))}`;
     if(k==='rest') return `<div class="li"><div class="map rest">☾</div><div class="m"><b>쉬는 날</b> <span class="s">· ${when}</span><div class="tg"><span class="tchip3" style="background:#9C8AD8">${tm('off')}</span>${r.m.norun?'<span class="chip g">참음 ✓</span>':''}</div>
-      <div class="s">${MIS_ALL().filter(x=>r.m[x.k]).map(x=>x.s).join(' · ')}</div></div></div>`;
+      ${(()=>{ const ds=ldate(r.date).slice(0,10), mv=((PLAN&&PLAN.sessions)||[]).find(x=>x.moved&&String(x.moved).slice(0,10)===ds&&x.d.slice(0,10)!==ds&&x.type!=='off'); if(!mv)return ''; const nd=mv.d.slice(0,10); return `<div class="s">${ESC(String(mv.t||tm(mv.type)).split(' · ')[0])} → ${+nd.slice(5,7)}.${+nd.slice(8,10)} ${dowOf(nd)} 옮김</div>`; })()}
+      <div class="s">${MIS_ALL().filter(x=>r.m[x.k]).map(x=>x.s).join(' · ')}</div></div></div>`;   /* 훈련을 옮겨 간 쉬는 날 — 플랜 화면과 같은 말로 어디로 갔는지 적는다(v23.00) */
     if(k!=='run'){ const a=ACTK[k]||ACTK.walk;
       return `<div class="li" data-rid="${r.rid}"><div class="map" data-maprid="${ESC(r.rid||'')}">${routeSVG(r.track,null,{w:52,h:52,pad:5,sw:3,marks:false,ends:false,mono:'#8C6D46'})}</div>
         <div class="m"><b>${ESC(actTitle(r))}</b> <span class="s">· ${when}</span><div class="tg"><span class="tchip3" style="background:#8C6D46">${a.nm}</span><span class="chip n">판정 없음</span></div>
