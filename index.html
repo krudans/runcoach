@@ -3109,7 +3109,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.15';
+const APPVER='23.16';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -18157,7 +18157,11 @@ function landMapView(host,L,box){ if(!host)return; if(host._ml){ try{ host._ml.r
       return; }
     rings(RG); landInk(x,2.5);
     /* 전체 = 권역 묶음 동그라미(○곳 · 넓이), 권역 = 구역 번호 핀 + 넓이 · 오른쪽 끝이면 글씨는 왼쪽에 */
-    V.hits=[]; (V.pins||[]).forEach(pn=>{ const [a,b]=XY(pn.lat,pn.lon); V.hits.push({x:a,y:pn.bub?b:b-16,pn}); x.save(); x.textBaseline='middle';
+    /* v23.16 겹치는 숫자 핀 묶기 — 지금 배율에서 36px 안의 핀은 '○개' 동그라미 하나로(번호·넓이 합), 확대하면 다시 펼쳐짐(고른 그림 다안) */
+    const PINS=V.cpins?(()=>{ const G=[]; V.cpins.forEach(p=>{ const [a,b]=XY(p.lat,p.lon), g=G.find(g=>Math.hypot(g.x-a,g.y-b)<36); if(g)g.m.push(p); else G.push({x:a,y:b,m:[p]}); });
+      return G.map(g=>{ if(g.m.length<2)return g.m[0]; const bx={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9}; g.m.forEach(p=>{ bx.x0=Math.min(bx.x0,p.box.x0); bx.y0=Math.min(bx.y0,p.box.y0); bx.x1=Math.max(bx.x1,p.box.x1); bx.y1=Math.max(bx.y1,p.box.y1); });
+        return {lat:g.m[0].lat,lon:g.m[0].lon,bub:1,n:g.m.length,t:`${g.m.map(p=>p.n).join('·')}번 · ${landKm2s(g.m.reduce((a,p)=>a+p.g,0))}km²`,box:bx}; }); })():(V.pins||[]);
+    V.hits=[]; PINS.forEach(pn=>{ const [a,b]=XY(pn.lat,pn.lon); V.hits.push({x:a,y:pn.bub?b:b-16,pn}); x.save(); x.textBaseline='middle';
       if(pn.bub){ x.fillStyle='rgba(155,107,224,.9)'; x.strokeStyle='#fff'; x.lineWidth=2.5; x.shadowColor='rgba(255,255,255,.8)'; x.shadowBlur=10; x.beginPath(); x.arc(a,b,17,0,7); x.fill(); x.stroke(); x.shadowBlur=0;
         x.fillStyle='#fff'; x.font='700 14px "Noto Sans KR",system-ui'; x.textAlign='center'; x.fillText(String(pn.n),a,b);
         x.font='700 12px "Noto Sans KR",system-ui'; const tw=x.measureText(pn.t).width+12, lx=a+22+tw>w-6?a-22-tw:a+22; x.fillStyle='rgba(0,0,0,.75)'; x.fillRect(lx,b-10,tw,20); x.fillStyle='#fff'; x.textAlign='left'; x.fillText(pn.t,lx+6,b+1); }
@@ -18167,7 +18171,7 @@ function landMapView(host,L,box){ if(!host)return; if(host._ml){ try{ host._ml.r
         x.font='700 11px "Noto Sans KR",system-ui'; const tw=x.measureText(pn.t).width+10, lx=a+hw+3+tw>w-6?a-hw-3-tw:a+hw+3; x.fillStyle='rgba(0,0,0,.7)'; x.fillRect(lx,b-24,tw,17); x.fillStyle='#fff'; x.textAlign='left'; x.fillText(pn.t,lx+5,b-15); }
       x.restore(); }); }
   const zoomAt=(dz,px,py)=>{ const nz=Math.max(5,Math.min(19,V.z+dz)), f=2**(nz-V.z); if(f===1)return; const dx=px-W()/2, dy=py-H()/2; V.cx=(V.cx+dx)*f-dx; V.cy=(V.cy+dy)*f-dy; V.z=nz; };
-  function fit(b){ V.pins=b.pins||null; const pd=b.pad===0?0:Math.max(20,Math.round(Math.max(b.x1-b.x0,b.y1-b.y0)*.12)), p0=landLL(L.O,b.x0-pd,b.y0-pd), p1=landLL(L.O,b.x1+pd,b.y1+pd); let z=18;   /* 둘레 여백 12%(최소 100m) — 핀·넓이 글씨가 가장자리에서 잘리지 않게 */
+  function fit(b){ V.pins=b.pins||null; V.cpins=b.cp||null; const pd=b.pad===0?0:Math.max(20,Math.round(Math.max(b.x1-b.x0,b.y1-b.y0)*.12)), p0=landLL(L.O,b.x0-pd,b.y0-pd), p1=landLL(L.O,b.x1+pd,b.y1+pd); let z=18;   /* 둘레 여백 12%(최소 100m) — 핀·넓이 글씨가 가장자리에서 잘리지 않게 */
     for(;z>5;z-=.25){ const a=MERC(p0.lat,p0.lon,z), c=MERC(p1.lat,p1.lon,z); if(Math.abs(c[0]-a[0])<=W()*.92&&Math.abs(c[1]-a[1])<=H()*.92)break; }
     const a=MERC(p0.lat,p0.lon,z), c=MERC(p1.lat,p1.lon,z); V.z=z; V.cx=(a[0]+c[0])/2; V.cy=(a[1]+c[1])/2; draw(); }
   /* 손가락: 한 손가락 끌기 = 이동, 두 손가락 벌리기 = 확대·축소 · 마우스 휠·두 번 누르기도 */
@@ -18179,7 +18183,7 @@ function landMapView(host,L,box){ if(!host)return; if(host._ml){ try{ host._ml.r
     if(last&&s&&s.n===last.n){ V.cx-=s.c[0]-last.c[0]; V.cy-=s.c[1]-last.c[1]; if(s.n>1&&last.d>0&&s.d>0)zoomAt(Math.log2(s.d/last.d),s.c[0],s.c[1]); draw(); } last=s; });
   const up=e=>{ const p=pos(e); pts.delete(e.pointerId); last=snap();
     /* 번호 핀·권역 묶음을 누르면(끌지 않고) 그 권역·구역으로 — 칩을 누른 것과 같다 */
-    if(tap&&e.type==='pointerup'&&Math.hypot(p[0]-tap[0],p[1]-tap[1])<8&&V.hits){ const h=V.hits.find(q=>Math.hypot(q.x-p[0],q.y-p[1])<22); if(h){ if(h.pn.box){ const pins=V.pins; fit(Object.assign({},h.pn.box,{pins})); } else { LAND_G=h.pn.g; LAND_Z=h.pn.z||0; landRender().then(()=>{ const m=$('ldMap'); if(LAND_Z&&m&&m._zone&&m._playZone)m._playZone(m._zone); }); } }   /* 구 번호 핀도 칩과 같이 재생 */ } tap=null; }; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+    if(tap&&e.type==='pointerup'&&Math.hypot(p[0]-tap[0],p[1]-tap[1])<8&&V.hits){ const h=V.hits.find(q=>Math.hypot(q.x-p[0],q.y-p[1])<22); if(h){ if(h.pn.box){ const pins=V.pins; fit(Object.assign({},h.pn.box,{pins,cp:V.cpins})); } else { LAND_G=h.pn.g; LAND_Z=h.pn.z||0; landRender().then(()=>{ const m=$('ldMap'); if(LAND_Z&&m&&m._zone&&m._playZone)m._playZone(m._zone); }); } }   /* 구 번호 핀도 칩과 같이 재생 */ } tap=null; }; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{ e.preventDefault(); const p=pos(e); zoomAt(-e.deltaY/300,p[0],p[1]); draw(); },{passive:false});
   cv.addEventListener('dblclick',e=>{ const p=pos(e); zoomAt(1,p[0],p[1]); draw(); });
   host.querySelectorAll('[data-zm]').forEach(b=>b.onclick=()=>{ zoomAt(+b.dataset.zm,W()/2,H()/2); draw(); });
@@ -18222,7 +18226,7 @@ function landMapView(host,L,box){ if(!host)return; if(host._ml){ try{ host._ml.r
       const C=comps(s.cells).map(c=>{ const Bc=new Set(c); let last=-1; PX.forEach(([x,y],j)=>{ const X=Math.round(x),Y=Math.round(y); for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(Bc.has(LK(X+dx,Y+dy))){ last=j; return; } }); return {c,RF:LLs(c),at:PX.length>1&&last>=0?last/(PX.length-1):1}; });   /* 길이 그 땅에 마지막으로 닿은 곳 = 그 땅을 닫은 때 */
       const b=B0(); s.cells.forEach(k=>ext(b,LX(k),LY(k))); PX.forEach(([x,y])=>ext(b,x,y));
       const m=C[0].c; let sx=0,sy=0; m.forEach(k=>{ sx+=LX(k); sy+=LY(k); }); const p=landLL(L.O,sx/m.length+.5,sy/m.length+.5);
-      return {s,P:P.length>1?P:[[0,0],[0,0]],C,b,RO:LLs([].concat(...S.slice(0,i).map(x=>x.cells))),pin:{lat:p.lat,lon:p.lon,n:i+1,t:`+${landKm2s(s.gain)}km²`,box:b}}; });
+      return {s,P:P.length>1?P:[[0,0],[0,0]],C,b,RO:LLs([].concat(...S.slice(0,i).map(x=>x.cells))),pin:{g:s.gain,lat:p.lat,lon:p.lon,n:i+1,t:`+${landKm2s(s.gain)}km²`,box:b}}; });
     let tg=host.querySelector('.ld-tag'); if(!tg){ tg=document.createElement('div'); tg.className='ld-tag'; host.appendChild(tg); }
     const old=host.querySelector('.ld-replay'); if(old)old.remove();
     const tot=`전체 ${landKm2s(L.area)}km² · 달리기 ${n}번`, alive=()=>host._ptok===tok&&host.isConnected;
@@ -18238,7 +18242,7 @@ function landMapView(host,L,box){ if(!host)return; if(host._ml){ try{ host._ml.r
         tg.textContent=`${k+1}/${n} · ${f.s.d.slice(5).replace('-','.')} ${DOW[new Date(f.s.d+'T12:00:00').getDay()]} · +${landKm2s(f.s.gain)}km²`;
         if(!await fly(f.b,900))return; if(!await runPath(f))return; }
       HL={RO:LLs([...L.set]),RF:[],P:[[0,0],[0,0]],t:1,flash:false,only:1}; tg.textContent=tot; if(!await fly(all,900))return;   /* ③ 다시 전체 + 숫자 핀 */
-      HL=null; fit(Object.assign({},all,{pins:F.map(f=>f.pin)}));
+      HL=null; fit(Object.assign({},all,{pins:null,cp:F.map(f=>f.pin)}));
       let rp=host.querySelector('.ld-replay'); if(!rp){ rp=document.createElement('button'); rp.type='button'; rp.className='ld-replay'; rp.textContent='▶ 다시 보기'; host.appendChild(rp); } rp.onclick=()=>host._playAll(); })(); };
   host._clear=()=>{ HL=null; host._ptok=(host._ptok||0)+1; host.querySelectorAll('.ld-tag,.ld-replay').forEach(e=>e.remove()); };
   host._fit=fit; fit(box); }
