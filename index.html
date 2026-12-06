@@ -3107,7 +3107,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.00';
+const APPVER='23.01';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -14973,7 +14973,8 @@ function logList(){
         <div class="m"><b>${ESC(actTitle(r))}</b> <span class="s">· ${when}</span><div class="tg"><span class="tchip3" style="background:#8C6D46">${a.nm}</span><span class="chip n">판정 없음</span></div>
         <div class="s">${fmtClock(r.sec)} · ${r.manual&&!(r.km>0)?'시간만 입력':k==='hike'?'오르막 +'+(r.asc||0)+'m':r.km.toFixed(1)+'km'}</div></div></div>`; }
     const T=TYPES[r.type]||{}, v=runPass(r), pr=promiseRows(r,{dist:r.planKm||(r.distRatio?r.km/r.distRatio:0),ceiling:r.ceiling});
-    const chip=r.contOf?'<span class="chip n">이어서 뛴 조각 · 앞 기록과 합쳐 판정</span>':r.cont?`<span class="chip n">${r.cont.rids.length+1}번에 나눠 · 합계 ${contTotal(r).toFixed(2)}km</span>`+(runPass(r)===true?'<span class="chip g">약속 지킴</span>':''):r.manual?'<span class="chip n">직접 입력</span>':r.race&&r.race.m?((+r.km*1000)>=r.race.m*0.95?'<span class="chip g">대회 완주</span>':'<span class="chip y">대회 · 덜 뜀</span>'):r.type==='free'?'<span class="chip n">판정 없음</span>':v===true?'<span class="chip g">약속 지킴</span>':v===false?`<span class="chip y">${(VERD[pr.kind]||['어긋남'])[0].replace(/습니다$/,'음')}</span>`:'';
+    const chip=r.contOf?'<span class="chip n">이어서 뛴 조각 · 앞 기록과 합쳐 판정</span>':r.cont?`<span class="chip n">${r.cont.rids.length+1}번에 나눠 · 합계 ${contTotal(r).toFixed(2)}km</span>`+(runPass(r)===true?'<span class="chip g">약속 지킴</span>':''):r.manual?'<span class="chip n">직접 입력</span>':r.race&&r.race.m?((+r.km*1000)>=r.race.m*0.95?'<span class="chip g">대회 완주</span>':'<span class="chip y">대회 · 덜 뜀</span>'):r.type==='free'?((b=>b?`<span class="chip g">${ESC(String(b.t||tm(b.type)).split(' · ')[0])} 대신 ✓</span>`:'<span class="chip n">판정 없음</span>')(r.instead&&runSessOf(r))):v===true?'<span class="chip g">약속 지킴</span>':v===false?`<span class="chip y">${(VERD[pr.kind]||['어긋남'])[0].replace(/습니다$/,'음')}</span>`:'';
+    /* v23.01 — 훈련을 대신한 프리런은 플랜·홈과 같은 뜻으로 '이지런 6km 대신 ✓'. 전엔 대신하기를 눌러 플랜은 '이지런 ✓', 홈은 '✓ 이지'인데 일지만 '판정 없음'이었다(사용자 2026-12-06 · 고른 그림 가안). 점수 규칙은 그대로(프리런은 점수 없음) */
     const sp=paceBars(r);
     return `<div class="li" data-rid="${r.rid}"><div class="map" data-maprid="${ESC(r.rid||'')}">${routeSVG(r.track,r.segments,{w:52,h:52,pad:5,sw:3,marks:false,ends:false,mono:TCOL[r.type]||'#2E9E6A'})}</div>
       <div class="m"><b>${ESC(runTitle(r))}</b> <span class="s">· ${when} ${pad(d.getHours())}:${pad(d.getMinutes())}</span><div class="tg">${r.race&&r.race.m?(/대회/.test(runTitle(r))?'':`<span class="tchip3" style="background:${TCOL.race||TCOL[r.type]||'#5F7A6E'}">대회</span>`):runTitle(r).startsWith(T.nm||'@')?'':`<span class="tchip3" style="background:${TCOL[r.type]||'#5F7A6E'}">${T.nm||''}</span>`}${chip}${r.breath&&r.breath.length?'<span class="chip p">호흡 실험</span>':''}</div>
