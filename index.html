@@ -3109,7 +3109,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.07';
+const APPVER='23.08';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -5149,6 +5149,8 @@ async function appBack(){
   /* '가지런을 닫을까요?' 창이 떠 있을 때 뒤로 키를 한 번 더 — 기다리지 않고 바로 닫는다('한 번 더 누르면 종료'와 같은 손버릇) */
   if(EXIT_ASK){ const b=$('askSheet')&&$('askSheet').querySelector('[data-ask="1"]'); if(b)b.click(); return; }
   { const mf=$('mapFull'); if(mf&&!mf.hidden&&mf._close){ mf._close(); return; } }
+  /* v23.08 크리스탈 영상 창 · 레벨 전체 창(마일리지 창 위에 뜸) — 그 창부터 닫는다. 전엔 아래 마일리지 창이 먼저 닫히고, 레벨 창이 '가지런을 닫을까요?'를 가려 뒤로 세 번째에 앱이 꺼졌다(사용자 2026-12-06) */
+  { const v=$('lvVid'); if(v){ v.remove(); return; } const l=$('lvSheet'); if(l){ l.remove(); return; } }
   /* 땅 얻은 날 장면 창(마일리지 창 위에 뜸) — 그 창부터 닫는다. 전엔 아래 마일리지 창이 먼저 닫혀 장면 창만 홈 위에 남았다 */
   { const sc=$('ldScene'); if(sc&&!sc.hidden){ const x=sc.querySelector('.ld-x'); if(x)x.click(); else sc.hidden=true; return; } }
   /* 마일리지 창의 땅따먹기 칸 — 뒤로 한 번은 거리 칸으로(고른 그림 가안), 한 번 더 누르면 창이 닫힌다 */
@@ -18004,7 +18006,9 @@ const landKm2=a=>(a/1e6).toFixed(2), landKm2s=a=>a>=1e4?landKm2(a):(a/1e6).toFix
 function landLevelLine(a){ return a<LAND_YEOUIDO?`여의도까지 ${landKm2(LAND_YEOUIDO-a)}km²`:`여의도 ${(a/LAND_YEOUIDO).toFixed(1)}개`; }
 /* 땅 얻은 날 — 같은 날 여러 기록은 한 줄로 · 0.01km² 미만은 목록에 넣지 않는다(+0.00km²로 보여 헷갈림) */
 function landDays(L){ const D={}; L.steps.forEach(s=>{ const d=D[s.d]||(D[s.d]={d:s.d,gain:0,rids:[]}); d.gain+=s.gain; d.rids.push(s.rid); });
-  return Object.values(D).filter(x=>x.gain>=1e4).sort((a,b)=>b.d.localeCompare(a.d)); }
+  return Object.values(D).filter(x=>x.gain>0).sort((a,b)=>b.d.localeCompare(a.d)); }   /* v23.08 0.01km² 미만인 날도 센다 — 목록엔 +0.009km²로 나오는데 날 수에서만 빠져 '5일'인데 6줄이었다(사용자 2026-12-06 · 고른 그림 다안) */
+/* 땅 얻은 달리기 수 — 목록 줄 수와 같은 기준(땅이 생긴 기록 하나 = 한 줄) */
+function landRunN(L){ return L.steps.filter(s=>s.cells.length).length; }
 /* 지도 그림(지도 받기 전 잠깐 보이는 바탕) — 넓이는 하나의 path로 · 흰 테두리 + 옅은 보라(고른 그림 다안) */
 function landSVG(L,box,o){ o=o||{}; const W=o.w||380,H=o.h||300, pad=24;
   const bx0=box.x0-pad,bx1=box.x1+pad,by0=box.y0-pad,by1=box.y1+pad, s=Math.min(W/(bx1-bx0+1),H/(by1-by0+1)), ox=(W-(bx1-bx0+1)*s)/2, oy=(H-(by1-by0+1)*s)/2;
@@ -18055,7 +18059,7 @@ async function landRender(){ const host=$('ldHost'); if(!host)return;
   host.innerHTML=`<section class="mc-sec"><div class="mc-h"><b>땅따먹기</b><span>한 바퀴 돌면 내 땅</span></div>
     <div class="ld-card"><div class="ld-map" id="ldMap">${landSVG(L,g?landBox(LAND_Z?[g.zones[LAND_Z-1]]:g.zones):landBox(Z))}</div>${chips}
       <div class="ld-stat"><div class="ld-a"><i>내 땅</i><b class="num">${landKm2(a)}</b><span>km²</span></div><div class="ld-s">축구장 ${landFields(a)}개 · 여의도의 ${landPct(a)}%</div>
-      <div class="ld-bar"><u style="width:${Math.min(100,a/LAND_YEOUIDO*100).toFixed(1)}%"></u></div><div class="ld-f"><span>땅 얻은 날 ${days.length}일</span><span>${landLevelLine(a)}</span></div>
+      <div class="ld-bar"><u style="width:${Math.min(100,a/LAND_YEOUIDO*100).toFixed(1)}%"></u></div><div class="ld-f"><span>땅 얻은 날 ${days.length}일 · 달리기 ${landRunN(L)}번</span><span>${landLevelLine(a)}</span></div>
       <button type="button" class="btn ld-gif" data-ldgif="all">움직이는 이미지로 저장</button></div></div></section>
     ${REC.length?`<section class="mc-sec"><div class="mc-h"><b>땅 얻은 기록</b><span class="ld-sort">${['날짜','지역','거리'].map(t=>`<button type="button" data-ldsort="${t}" class="${t===LAND_SORT?'on':''}">${t}</button>`).join('')}</span></div><div class="ld-list">${landListHTML(REC)}</div></section>`:''}`;
   host._rec=REC;
@@ -18293,7 +18297,7 @@ async function landGif(kind,day){
       st.cells.forEach(c=>acc.push(c)); }
     /* 끝 장면 — 가장 넓은 구역, 내 땅 전체 */
     snapHead(x,PW,'땅따먹기',stampAll,medal); snapFoot(x,PW,PH);
-    landFrame(x,L,{PW,PH,mapH,box:Z[0],cells:[...L.set],map:await mapOf(Z[0]),tag:Z.length>1?`${Z[0].name} · 전체 ${Z.length}곳`:Z[0].name,bigLab:'내 땅',bigTxt:landKm2(L.area),sub:`축구장 ${landFields(L.area)}개 · 여의도의 ${landPct(L.area)}%`,pct:L.area/LAND_YEOUIDO,foot1:`땅 얻은 날 ${landDays(L).length}일`,foot2:landLevelLine(L.area)});
+    landFrame(x,L,{PW,PH,mapH,box:Z[0],cells:[...L.set],map:await mapOf(Z[0]),tag:Z.length>1?`${Z[0].name} · 전체 ${Z.length}곳`:Z[0].name,bigLab:'내 땅',bigTxt:landKm2(L.area),sub:`축구장 ${landFields(L.area)}개 · 여의도의 ${landPct(L.area)}%`,pct:L.area/LAND_YEOUIDO,foot1:`땅 얻은 날 ${landDays(L).length}일 · 달리기 ${landRunN(L)}번`,foot2:landLevelLine(L.area)});
     snap(300);
   } else {
     const S=L.steps.filter(s=>s.d===day); if(!S.length)return null;
