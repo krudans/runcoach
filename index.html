@@ -3109,7 +3109,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.12';
+const APPVER='23.13';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -18135,6 +18135,7 @@ function landMapView(host,L,box){ if(!host)return; if(host._ml){ try{ host._ml.r
     const rings=RS=>{ x.beginPath(); RS.forEach(r=>{ r.forEach(([la,lo],i)=>{ const [a,b]=XY(la,lo); i?x.lineTo(a,b):x.moveTo(a,b); }); x.closePath(); }); };
     if(HL){ /* 땅 얻은 날 — 그날 전 땅 + (길 그리기 → 번쩍 → 하얗게 남김) · 고른 그림 나안 */
       if(HL.t>=1&&!HL.only){ rings(RG); landInk(x,2.5); } else if(HL.RO.length){ rings(HL.RO); landInk(x,2.5); }   /* 끝나면 내 땅 전체 위에 그날 땅을 하얗게(고른 그림과 같게) */
+      if(HL.RF2&&HL.RF2.length){ rings(HL.RF2); landInk(x,3,'rgba(255,255,255,.22)'); }   /* v23.13 길이 닫은 땅부터 하나씩 */
       if(HL.t<1){ const n=Math.max(2,Math.round(HL.P.length*HL.t)), P=HL.P.slice(0,n); x.save(); x.strokeStyle='#FFD166'; x.lineWidth=3; x.lineJoin='round'; x.lineCap='round'; x.beginPath(); P.forEach(([la,lo],i)=>{ const [a,b]=XY(la,lo); i?x.lineTo(a,b):x.moveTo(a,b); }); x.stroke();
         const [ea,eb]=XY(...P[P.length-1]); x.fillStyle='#FFD166'; x.beginPath(); x.arc(ea,eb,5,0,7); x.fill(); x.restore(); }
       else { rings(HL.RF); landInk(x,3,HL.flash?'rgba(255,255,255,.85)':'rgba(255,255,255,.22)'); }
@@ -18192,20 +18193,36 @@ function landMapView(host,L,box){ if(!host)return; if(host._ml){ try{ host._ml.r
       acc=acc.concat(S[i].cells); i++; if(i<S.length){ begin(); return requestAnimationFrame(step); }
       HL.t=1; HL.flash=false; draw(); tg.textContent=`${z.name} · ${landKm2s(z.area)}km²`; };
     requestAnimationFrame(step); };
-  /* v23.07 요약 재생 — 첫 땅부터 날짜 순서대로 하루씩 하얗게 칠한다(앞날 땅은 보라). 날 수는 '땅 얻은 날'과 같은 기준(landDays)
-     지도는 내 땅 전체가 보이게 맞추고, 끝나면 그 배율 그대로 번호 핀 + '전체 ○km² · ○일' + ▶ 다시 보기 (사용자 2026-12-06 '내가 딴 영역 전체를 순서대로' · 고른 그림 가안) */
-  host._playAll=()=>{ const D=landDays(L).map(x=>x.d).reverse(), n=D.length; if(n<2)return; const DOW='일월화수목금토';
-    const tok=(host._ptok||0)+1; host._ptok=tok;
-    { const b={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9,pins:V.pins}; L.set.forEach(k=>{ const x=LX(k), y=LY(k); if(x<b.x0)b.x0=x; if(x>b.x1)b.x1=x; if(y<b.y0)b.y0=y; if(y>b.y1)b.y1=y; }); fit(b); }   /* 내 땅 전체가 보이게 맞춘다(핀은 그대로) */
-    const F=D.map(d=>{ const old=[].concat(...L.steps.filter(x=>x.d<d).map(x=>x.cells)), fr=[].concat(...L.steps.filter(x=>x.d===d).map(x=>x.cells)), tot=L.steps.filter(x=>x.d<=d).reduce((a,x)=>a+x.gain,0); return {d,RO:LLs(old),RF:LLs(fr),tot}; });
+  /* v23.13 첫 화면 움직임 — ① 전체 ② 달리기 1번부터 차례로 그 땅으로 확대해 길을 그리고, 땅은 길이 그 땅을 닫은 순서대로 하나씩 칠함
+     ③ 다시 전체 + 달리기마다 숫자 핀(+넓이) (사용자 2026-12-06 '전체 → 확대하며 1번부터 차례로 → 숫자 핀으로 마무리' · '따로 뛰었는데 동시가 말이 안 됨' · 고른 그림 가안)
+     번호 = 땅이 생긴 달리기 순서(목록 줄·'달리기 ○번'과 같은 기준) */
+  host._playAll=()=>{ const S=L.steps.filter(s=>s.cells.length), n=S.length; if(!n)return;
+    const tok=(host._ptok||0)+1; host._ptok=tok; const DOW='일월화수목금토', pins0=V.pins;
+    const ext=(b,x,y)=>{ if(x<b.x0)b.x0=x; if(x>b.x1)b.x1=x; if(y<b.y0)b.y0=y; if(y>b.y1)b.y1=y; }, B0=()=>({x0:1e9,y0:1e9,x1:-1e9,y1:-1e9});
+    const all=B0(); L.set.forEach(k=>ext(all,LX(k),LY(k)));
+    const comps=cells=>{ const Sx=new Set(cells), seen=new Set(), out=[]; cells.forEach(k0=>{ if(seen.has(k0))return; const q=[k0], c=[]; seen.add(k0); while(q.length){ const k=q.pop(); c.push(k); const x=LX(k),y=LY(k); [LK(x-1,y),LK(x+1,y),LK(x,y-1),LK(x,y+1)].forEach(j=>{ if(Sx.has(j)&&!seen.has(j)){ seen.add(j); q.push(j); } }); } out.push(c); }); return out.sort((a,b)=>b.length-a.length); };
+    const F=S.map((s,i)=>{ const r=RUNS.find(q=>q.rid===s.rid), P=r&&r.track?r.track.filter((_,j)=>j%2===0).map(p=>[p.lat,p.lon]):[], PX=P.map(([la,lo])=>landXY(L.O,{lat:la,lon:lo}));
+      const C=comps(s.cells).map(c=>{ const Bc=new Set(c); let last=-1; PX.forEach(([x,y],j)=>{ const X=Math.round(x),Y=Math.round(y); for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(Bc.has(LK(X+dx,Y+dy))){ last=j; return; } }); return {c,RF:LLs(c),at:PX.length>1&&last>=0?last/(PX.length-1):1}; });   /* 길이 그 땅에 마지막으로 닿은 곳 = 그 땅을 닫은 때 */
+      const b=B0(); s.cells.forEach(k=>ext(b,LX(k),LY(k))); PX.forEach(([x,y])=>ext(b,x,y));
+      const m=C[0].c; let sx=0,sy=0; m.forEach(k=>{ sx+=LX(k); sy+=LY(k); }); const p=landLL(L.O,sx/m.length+.5,sy/m.length+.5);
+      return {s,P:P.length>1?P:[[0,0],[0,0]],C,b,RO:LLs([].concat(...S.slice(0,i).map(x=>x.cells))),pin:{lat:p.lat,lon:p.lon,n:i+1,t:`+${landKm2s(s.gain)}km²`,box:b}}; });
     let tg=host.querySelector('.ld-tag'); if(!tg){ tg=document.createElement('div'); tg.className='ld-tag'; host.appendChild(tg); }
     const old=host.querySelector('.ld-replay'); if(old)old.remove();
-    const per=Math.max(500,Math.min(1200,6000/n)), t0=performance.now(); let shown=-1;
-    const step=now=>{ if(host._ptok!==tok)return; const k=Math.floor((now-t0)/per);
-      if(k<n){ if(k!==shown){ shown=k; const f=F[k]; HL={RO:f.RO,RF:f.RF,P:[[0,0],[0,0]],t:1,flash:false,only:1}; tg.textContent=`${f.d.slice(5).replace('-','.')} ${DOW[new Date(f.d+'T12:00:00').getDay()]} · ${k+1}/${n}일 · 누적 ${landKm2s(f.tot)}km²`; draw(); } return requestAnimationFrame(step); }
-      HL=null; draw(); tg.textContent=`전체 ${landKm2s(L.area)}km² · ${n}일`;
-      let rp=host.querySelector('.ld-replay'); if(!rp){ rp=document.createElement('button'); rp.type='button'; rp.className='ld-replay'; rp.textContent='▶ 다시 보기'; host.appendChild(rp); } rp.onclick=()=>host._playAll(); };
-    requestAnimationFrame(step); };
+    const tot=`전체 ${landKm2s(L.area)}km² · 달리기 ${n}번`, alive=()=>host._ptok===tok&&host.isConnected;
+    const wait=ms=>new Promise(r=>setTimeout(r,ms)), ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+    /* 부드럽게 옮겨 가기(사용자 2026-12-06 '딱딱 끊어지면 안 됨') — 지금 보이는 곳에서 목표까지 배율·가운데를 0.9초에 걸쳐 이어서 바꾼다 */
+    const fly=(b,ms)=>new Promise(res=>{ const z0=V.z, c0=MERC_LL(V.cx,V.cy,V.z), sv={z:V.z,cx:V.cx,cy:V.cy}; fit(Object.assign({},b,{pins:null})); const z1=V.z, c1=MERC_LL(V.cx,V.cy,V.z); V.z=sv.z; V.cx=sv.cx; V.cy=sv.cy;
+      const t0=performance.now(); const fr=now=>{ if(!alive())return res(false); const u=Math.min(1,(now-t0)/ms), e=ease(u), z=z0+(z1-z0)*e, q=MERC(c0.lat+(c1.lat-c0.lat)*e,c0.lon+(c1.lon-c0.lon)*e,z); V.z=z; V.cx=q[0]; V.cy=q[1]; draw(); if(u<1)requestAnimationFrame(fr); else res(true); }; requestAnimationFrame(fr); });
+    const runPath=f=>new Promise(res=>{ const t0=performance.now(), D=2000, HOLD=500; const fr=now=>{ if(!alive())return res(false); const e=now-t0, t=Math.min(1,e/D);
+      HL={RO:f.RO,RF:[],RF2:[].concat(...f.C.filter(c=>c.at<=t).map(c=>c.RF)),P:f.P,t:t<1?t:.999,flash:false,only:1}; draw(); if(e<D+HOLD)requestAnimationFrame(fr); else res(true); }; requestAnimationFrame(fr); });
+    (async()=>{ HL=null; fit(Object.assign({},all,{pins:null})); tg.textContent=tot;   /* ① 전체 */
+      await wait(1200); if(!alive())return;
+      for(let k=0;k<n;k++){ const f=F[k]; HL={RO:f.RO,RF:[],P:[[0,0],[0,0]],t:1,flash:false,only:1};
+        tg.textContent=`${k+1}/${n} · ${f.s.d.slice(5).replace('-','.')} ${DOW[new Date(f.s.d+'T12:00:00').getDay()]} · +${landKm2s(f.s.gain)}km²`;
+        if(!await fly(f.b,900))return; if(!await runPath(f))return; }
+      HL={RO:LLs([...L.set]),RF:[],P:[[0,0],[0,0]],t:1,flash:false,only:1}; tg.textContent=tot; if(!await fly(all,900))return;   /* ③ 다시 전체 + 숫자 핀 */
+      HL=null; fit(Object.assign({},all,{pins:F.map(f=>f.pin)}));
+      let rp=host.querySelector('.ld-replay'); if(!rp){ rp=document.createElement('button'); rp.type='button'; rp.className='ld-replay'; rp.textContent='▶ 다시 보기'; host.appendChild(rp); } rp.onclick=()=>host._playAll(); })(); };
   host._clear=()=>{ HL=null; host._ptok=(host._ptok||0)+1; host.querySelectorAll('.ld-tag,.ld-replay').forEach(e=>e.remove()); };
   host._fit=fit; fit(box); }
 document.addEventListener('click',e=>{
