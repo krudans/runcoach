@@ -3109,7 +3109,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.17';
+const APPVER='23.18';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -14616,22 +14616,24 @@ let LV_VIEW=0;
 function lvNavHTML(ctr){ const km=mileage().total, i=lvIx(km);
   const it=j=>{ const X=LV[j], got=j<=i;
     return `<button type="button" class="c6i${got?'':' dim'}" data-lvc="${j}" data-k="${j}" style="--lvc:${LV_TC[X.m]}" aria-label="${X.ko} ${X.en} ${j===0?0:kmc(X.km)}km"><span class="tg"${j===i?'':' style="visibility:hidden"'}>지금</span><span class="c6c"><span class="c6r">${j===i?coin3D(j,64):coinSVG(j,64,{dim:!got})}</span></span><span class="c6t"><b>${X.ko}</b><u>${X.en}</u><s>${j===0?'0km':kmc(X.km)+'km'}</s></span></button>`; };
-  return `<div class="c6sc"><div class="c6pad"></div>${LV.map((_,j)=>it(j)).join('')}<div class="c6pad"></div></div><div id="lvInfo">${lvInfoHTML(ctr)}</div>`; }
+  /* v23.18 끝없이 이어짐(사용자 2026-12-06 '처음과 끝 빈자리 어색' · 고른 그림 다안) — 같은 11개를 세 벌 이어 두고, 멈춘 곳이 앞·뒤 벌이면 가운데 벌 같은 동전으로 보이지 않게 옮김 */
+  const all=[-1,0,1].map(cp=>LV.map((_,j)=>it(j).replace('<button type="button" class="c6i','<button type="button" data-cp="'+cp+'" class="c6i')).join('')).join('');
+  return `<div class="c6sc">${all}</div><div id="lvInfo">${lvInfoHTML(ctr)}</div>`; }
 function lvInfoHTML(ctr){ const km=mileage().total, i=lvIx(km), X=LV[ctr];
   return `<div class="l3-dots">${LV.map((_,j)=>`<i class="${j<i?'got':''}${j===i?' now':''}"></i>`).join('')}</div>
     ${ctr!==i?`<div class="l3-hint l3-hint2">${ctr<i?`${X.ko} 받음 ✓`:`${X.ko}까지 ${kmc(Math.max(0,X.km-kmF(km)))}km 남음`}</div><button type="button" class="l3-back" data-lvnow="1">↺ 지금 단계로</button>`:'<div class="l3-hint">← 옆으로 밀어 다른 단계 보기 →</div>'}`; }
 /* 지금 밀린 자리에 맞춰 동전 크기·회전·글씨 크기를 바꾼다(칸 크기는 그대로라 줄이 흔들리지 않음) */
 function lvNavFx(){ const sc=document.querySelector('#lvNav .c6sc'); if(!sc)return; const its=sc.querySelectorAll('.c6i'); if(!its.length)return; const sw=its[0].offsetWidth||1, R0=sc.getBoundingClientRect(), mid=R0.left+R0.width/2;
-  const r=sc.scrollLeft/sw, rot=(r-Math.round(r))*360;
   its.forEach(el=>{ const Q=el.getBoundingClientRect(), d=Q.left+Q.width/2-mid, t=Math.min(1,Math.abs(d)/sw), k=1-.375*t;
-    el.querySelector('.c6c').style.transform=`scale(${k.toFixed(3)})`; el.querySelector('.c6r').style.transform=`rotate(${rot.toFixed(1)}deg)`;
-    const tx=el.querySelector('.c6t'); tx.style.transform=`scale(${(1-.32*t).toFixed(3)})`; tx.querySelector('u').style.opacity=(1-t).toFixed(2); el.classList.toggle('on',t<.5); }); }
-function lvNavTo(c,smooth){ const sc=document.querySelector('#lvNav .c6sc'); if(!sc)return; const el=sc.querySelector(`.c6i[data-k="${c}"]`); if(!el)return; const R0=sc.getBoundingClientRect(), Q=el.getBoundingClientRect(), left=sc.scrollLeft+(Q.left+Q.width/2)-(R0.left+R0.width/2);
+    const px=(Math.sign(d)*t*14).toFixed(1); el.querySelector('.c6c').style.transform=`translateX(${px}px) scale(${k.toFixed(3)})`; el.querySelector('.tg').style.transform=`translateX(${px}px)`;
+    const tx=el.querySelector('.c6t'); tx.style.transform=`translateX(${px}px) scale(${(1-.32*t).toFixed(3)})`; tx.querySelector('u').style.opacity=(1-t).toFixed(2); el.classList.toggle('on',t<.5); }); }
+function lvNavTo(c,smooth){ const sc=document.querySelector('#lvNav .c6sc'); if(!sc)return; const el=sc.querySelector(`.c6i[data-cp="0"][data-k="${c}"]`); if(!el)return; const R0=sc.getBoundingClientRect(), Q=el.getBoundingClientRect(), left=sc.scrollLeft+(Q.left+Q.width/2)-(R0.left+R0.width/2);
   if(smooth&&sc.scrollTo)sc.scrollTo({left,behavior:'smooth'}); else { sc.scrollLeft=left; lvNavFx(); } }
 function lvNavGo(c){ const i=lvIx(mileage().total); if(c==null)c=i; c=Math.max(0,Math.min(LV.length-1,c)); lvNavTo(c,true); }
 function lvNavInit(){ const sc=document.querySelector('#lvNav .c6sc'); if(!sc||sc._on)return; sc._on=1; lvNavTo(LV_VIEW,false);
   let raf=0, tm=0; sc.addEventListener('scroll',()=>{ if(!raf)raf=requestAnimationFrame(()=>{ raf=0; lvNavFx(); }); window.__lvSwT=Date.now();
-    clearTimeout(tm); tm=setTimeout(()=>{ const its=[...sc.querySelectorAll('.c6i')], R0=sc.getBoundingClientRect(), mid=R0.left+R0.width/2; let best=0,bd=1e9; its.forEach(el=>{ const Q=el.getBoundingClientRect(), d=Math.abs(Q.left+Q.width/2-mid); if(d<bd){ bd=d; best=+el.dataset.k; } });
+    clearTimeout(tm); tm=setTimeout(()=>{ const its=[...sc.querySelectorAll('.c6i')], R0=sc.getBoundingClientRect(), mid=R0.left+R0.width/2; let best=0,bd=1e9,bcp=0; its.forEach(el=>{ const Q=el.getBoundingClientRect(), d=Math.abs(Q.left+Q.width/2-mid); if(d<bd){ bd=d; best=+el.dataset.k; bcp=+el.dataset.cp; } });
+      if(bcp){ const sw=its[0].offsetWidth; sc.style.scrollSnapType='none'; sc.scrollLeft-=bcp*LV.length*sw; sc.style.scrollSnapType=''; lvNavFx(); }
       if(best!==LV_VIEW){ LV_VIEW=best; const inf=document.getElementById('lvInfo'); if(inf)inf.innerHTML=lvInfoHTML(best); } },140); },{passive:true}); }
 { const mo=new MutationObserver(()=>{ if(document.querySelector('#lvNav .c6sc:not([data-x])')){ const sc=document.querySelector('#lvNav .c6sc'); sc.dataset.x=1; requestAnimationFrame(lvNavInit); } });
   document.addEventListener('DOMContentLoaded',()=>mo.observe(document.body,{childList:true,subtree:true})); if(document.body)mo.observe(document.body,{childList:true,subtree:true});
