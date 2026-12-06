@@ -3107,7 +3107,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.01';
+const APPVER='23.02';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -13783,7 +13783,8 @@ function renderResult(host,r,s,opt){
   /* 잘한 점은 위 약속↔결과 줄과 겹치므로 주의할 점만 */
   const pts=rows?'':((P.bad.length||P.good.length)?`<ul class="db-pts rv-pts">${P.bad.map(x=>prow(x,'bad')).join('')}${P.good.map(x=>prow(x,'ok')).join('')}</ul>`:'');
   const sc=runScore(r,s);
-  const verd=vd||rows||r.type==='free'?`<div class="rv-verd" style="--vc:${vc}"><div class="rv-vh"><b>${vd?vd[0]:r.race&&r.race.m?'대회 기록':r.type==='free'?'그냥 뛰기 — 판정 없음':r.type==='tt'?'TT 기록':'약속 ↔ 결과'}</b>${sc?`<span class="rv-sc num">${sc.score}<small>점</small></span>`:''}</div>${sc?`<div class="rv-parts">${sc.parts.map(x=>`${x[0]} <b>${x[1]}</b>/${x[2]}`).join(' · ')}${sc.scaleK!=null?`<br>약속 거리의 ${Math.round(sc.ratio*100)}%만 뛰어 거리 외 점수도 ${Math.round(sc.scaleK*100)}%만 (${Math.round(sc.thDist*100)}% 뛰면 전부) — 지킨 것은 ✓ 그대로`:''}</div>`:''}${rows?`<ul class="rv-rows">${rows}</ul>`:''}</div>`:'';
+  /* v23.02 — 훈련을 대신한 프리런은 맨 위에 일지와 같은 '이지런 6km 대신 ✓'와 어디서 옮겨 왔는지 한 줄. 전엔 이 화면만 '그냥 뛰기 — 판정 없음'뿐이라 일지·플랜의 ✓와 달랐다(사용자 2026-12-06 · 고른 그림 나안: 아래 '판정 없음'은 그대로) */
+  const verd=vd||rows||r.type==='free'?`<div class="rv-verd" style="--vc:${vc}">${((b=>b?`<div style="font-weight:700;color:#3FBF83;margin:0 0 6px">${ESC(String(b.t||tm(b.type)).split(' · ')[0])} 대신 ✓${b.moved?` <span style="font-weight:400;opacity:.75">· ${+String(b.moved).slice(5,7)}.${+String(b.moved).slice(8,10)} ${dowOf(String(b.moved).slice(0,10))}에서 옮겨 옴</span>`:''}</div>`:'')(r.type==='free'&&r.instead&&runSessOf(r)))}<div class="rv-vh"><b>${vd?vd[0]:r.race&&r.race.m?'대회 기록':r.type==='free'?'그냥 뛰기 — 판정 없음':r.type==='tt'?'TT 기록':'약속 ↔ 결과'}</b>${sc?`<span class="rv-sc num">${sc.score}<small>점</small></span>`:''}</div>${sc?`<div class="rv-parts">${sc.parts.map(x=>`${x[0]} <b>${x[1]}</b>/${x[2]}`).join(' · ')}${sc.scaleK!=null?`<br>약속 거리의 ${Math.round(sc.ratio*100)}%만 뛰어 거리 외 점수도 ${Math.round(sc.scaleK*100)}%만 (${Math.round(sc.thDist*100)}% 뛰면 전부) — 지킨 것은 ✓ 그대로`:''}</div>`:''}${rows?`<ul class="rv-rows">${rows}</ul>`:''}</div>`:'';
   /* 순서: 숫자(사실) → 판정(해석) */
   const hero=`<div class="rnum"><div class="r1"><div><b class="num">${r.km.toFixed(2)}</b><i>km</i></div><div><b class="num">${fmtClock(r.sec)}</b><i>시간</i></div><div><b class="num">${fmtPace(r.paceAvg)}</b><i>평균 /km</i></div></div>
       <div class="r2"><div><b class="num">${hrAvgOf(r)?hrAvgOf(r)+'<span class="unt">bpm</span>':'—'}</b><i>심박${r.hrMax?`·최고${r.hrMax}`:''}</i></div><div><b class="num">${r.cadAvg?r.cadAvg+'<span class="unt">spm</span>':'—'}</b><i>${r.cadAvg||!r.cadWhy?tm('cad'):r.cadWhy==='off'?'케이던스 꺼짐':r.cadWhy==='nosig'?'걸음 신호 없음':`걸음 ${r.cadWhy.valid||0}초뿐`}</i></div><div><b class="num">${isFinite(r.asc)&&r.asc!=null?'+'+r.asc+'m':'—'}</b><i>오르막</i></div><div><b class="num">${r.cal||'—'}</b><i>kcal</i></div></div></div>${verd}${pts}`;
