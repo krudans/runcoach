@@ -3107,7 +3107,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.04';
+const APPVER='23.05';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -11309,7 +11309,7 @@ function rlogPB(){ const pb={}; RLOG.filter(x=>x.kind!=='solo').forEach(x=>{ con
    예전 '러닝일지 › 실력'에 있던 전망 그래프를 최고 기록 화면 맨 위로 되살림.
    점 = 검증된 기록(TT·대회)으로 잰 그때의 예상 범위, 진한 점 = 지금, 띠 = 대회일까지 오를 수 있는 범위(Daniels 4~6주에 1점, C).
    예상 범위는 목표 카드와 같은 계산(predRange) — 같은 숫자가 화면마다 다르게 나오지 않게 */
-function outlookChart(){
+function outlookChart(o){   /* o.h — 낮춘 그래프 높이(저장 이미지 자리가 모자랄 때 · 설명 줄은 뺀다) */
   const g=(PLAN&&PLAN.goal)||GOAL||{}, m=g.m||42195, gs=g.final||g.sec||null, lab=gdLabel(m);
   const pts=fitPoints().map(x=>({d:x.d.slice(0,10),P:predRange(x.v,m)}));
   const fp=fitPoints(), lastV=fp.length?fp[fp.length-1].v:null;
@@ -11323,7 +11323,7 @@ function outlookChart(){
   const gd=g.date?String(g.date).slice(0,10):addDays(todayStr(),84), wks=Math.max(1,daysLeft(gd)/7);
   const fut={d:gd,lo:predRange(VDOT+RATE_HI*wks,m).lo,hi:predRange(VDOT+RATE_LO*wks,m).hi};
   const t=d=>Date.parse(d+'T12:00:00')/864e5, d0=Math.min(t(pts[0].d),t(todayStr())-14), d1=Math.max(t(gd),t(todayStr())+7);
-  const W=340,H=210,PL=52,PR=14,PT=16,PB=30, X=d=>PL+(t(d)-d0)/(d1-d0)*(W-PL-PR);
+  const W=340,H=(o&&o.h)||210,PL=52,PR=14,PT=16,PB=30, X=d=>PL+(t(d)-d0)/(d1-d0)*(W-PL-PR);
   const vals=[fut.lo,fut.hi].concat(pts.flatMap(p=>[p.P.lo,p.P.hi])).concat(gs?[gs]:[]);
   const mn=Math.min(...vals)-90, mx=Math.max(...vals)+90, Y=v=>PT+(v-mn)/(mx-mn)*(H-PT-PB);   /* 빠를수록 위 */
   const tk=[mn+90,(mn+mx)/2,mx-90];
@@ -11344,7 +11344,7 @@ function outlookChart(){
     <div class="ol-now"><div><i>지금 예상</i><b class="num">${predText(nowP.P)}</b></div><div><i>${g.date?'대회일':'12주 뒤'} 예상</i><b class="num">${fmtHMr(fut.lo)}~${fmtHMr(fut.hi)}</b>${reach?`<em class="${reach}">${reach==='ok'?'목표 안':reach==='mid'?'목표 가능권':'목표 밖'}</em>`:''}</div></div>
     ${svg}
     <div class="ol-leg"><span><i class="d"></i>검증된 기록(TT·대회)</span><span><i class="b"></i>오를 수 있는 범위 ${GRB('C')}</span></div>
-    <p class="ol-note">세로선 = 그 기록으로 본 예상 범위 · 띠 = 4~6주에 실력 점수 1점씩 오를 때(Daniels) · 검증된 기록 ${fitPoints().length}개</p></section>`;
+    ${o&&o.h?'':`<p class="ol-note">세로선 = 그 기록으로 본 예상 범위 · 띠 = 4~6주에 실력 점수 1점씩 오를 때(Daniels) · 검증된 기록 ${fitPoints().length}개</p>`}</section>`;
 }
 function rlogCard(){ /* 홈 — 거리별 최고 기록 네 칸 + 마지막 대회 */
   const pb=rlogPB(), last=RLOG.filter(x=>x.kind!=='solo').slice(-1)[0];
@@ -17801,11 +17801,20 @@ async function snapCard(el,name,title){
     /* 그래프 칸(gp-opt)은 하나씩 넣어 보고 쪽을 넘기면 그 칸만 뺀다 — 뒤에서부터 통째로 빼면 들어갈 수 있는 작은 칸까지 빠졌다 */
     const ga=a.querySelector('.gp'), gb=b.querySelector('.gp'), ex=[...a.querySelectorAll('.gp-opt')].map(x=>x.outerHTML);
     a.querySelectorAll('.gp-opt').forEach(x=>x.remove()); b.querySelectorAll('.gp-opt').forEach(x=>x.remove());
-    let hh=oS.offsetHeight-h0;
+    let hh=oS.offsetHeight-h0; const left=[];   /* v23.05 이 쪽에 못 들어간 칸 — 다음 쪽으로 */
     if(ga&&gb)for(const h of ex){ ga.insertAdjacentHTML('beforeend',h); const n2=oS.offsetHeight-h0;
-      if(n2>CHw-4){ ga.lastElementChild.remove(); continue; } gb.insertAdjacentHTML('beforeend',h); hh=n2; }
+      if(n2>CHw-4){ ga.lastElementChild.remove();
+        /* v23.05 전망 그래프는 낮춰(210→130 · 설명 줄 빼고) 같은 쪽에 다시 넣어 본다 — 휴대폰에선 위 칸이 높아 원래 크기 그래프가 빠졌다(사용자 2026-12-06 · 고른 그림 다안) */
+        if(/ol-card/.test(h)){ let c=''; try{ c='<div class="gp-opt">'+outlookChart({h:130}).replace(/<div class="ol-now">[\s\S]*?<\/div>\s*(?=<svg)/,'')+'</div>'; }catch(e){}
+          if(c){ ga.insertAdjacentHTML('beforeend',c); const n3=oS.offsetHeight-h0; if(n3<=CHw-4){ gb.insertAdjacentHTML('beforeend',c); hh=n3; continue; } ga.lastElementChild.remove(); } }
+        left.push(h); continue; } gb.insertAdjacentHTML('beforeend',h); hh=n2; }
     if(hh>0&&hh<=CHw-4){ oC.appendChild(b); kFix(a); pairs.push([a,b]); best.cuts[best.cuts.length-1]=h0; best.cuts.push(h0+hh); best.h=h0+hh; }
-    else a.remove(); }
+    else a.remove();
+    /* v23.05 못 들어간 칸은 한 쪽 더 — 같은 머리(내 목표와 지금)로, 들어가는 것만 하나씩 */
+    if(left.length&&ga&&gb){ const hd=(gb.querySelector('.gp-hd')||{}).outerHTML||''; const mk2=()=>{ const d=document.createElement('div'); d.className='snap-fill gp-wrap'; d.innerHTML='<section class="gp">'+hd+'</section>'; return d; };
+      const c=mk2(), c2=mk2(), h1=oS.offsetHeight; oS.appendChild(c); const s1=c.querySelector('.gp'), s2=c2.querySelector('.gp'); let n=0;
+      for(const h of left){ s1.insertAdjacentHTML('beforeend',h); if(oS.offsetHeight-h1>CHw-4){ s1.lastElementChild.remove(); continue; } s2.insertAdjacentHTML('beforeend',h); n++; }
+      const h3=oS.offsetHeight-h1; if(n&&h3<=CHw-4){ oC.appendChild(c2); kFix(c); pairs.push([c,c2]); best.cuts.push(h1+h3); best.h=h1+h3; } else c.remove(); } }
   snapInline(src,clone); pairs.forEach(([a,b])=>snapInline(a,b)); clone.style.margin='0'; clone.style.width=W+'px'; if(oC!==clone){ oC.style.width=W+'px'; oC.style.background=getComputedStyle(document.body).backgroundColor; }
   const h2=best.h; probe.remove();
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h2}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">${new XMLSerializer().serializeToString(oC)}</div></foreignObject></svg>`;
