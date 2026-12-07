@@ -352,7 +352,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:var(--ink);bac
 .note.red{background:var(--bad-bg);border-color:#F0C4C2;color:var(--bad-ink)}
 .stgo-row{display:flex;gap:8px;margin-top:8px}
 .past-tg{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);background:var(--panel,#fff);border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:13px;color:var(--ink-2)}.past-tg b{color:var(--ink);font-weight:700}.past-tg i{font-style:normal;color:var(--ink-3)}.past-tg em{font-style:normal;font-size:12px;color:var(--accent);font-weight:700}.past-tr td{padding:4px 0}.gl-sd{display:inline-flex;align-items:center;gap:4px}.gl-sd input{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 4px;background:var(--panel,#fff);color:var(--ink)}
-.upr-f{display:grid;gap:10px}.upr-f label{display:grid;gap:4px;font-size:13px;font-weight:600}.upr-f label small{font-weight:400;color:var(--mute,#888)}.upr-f input,.upr-f select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;min-width:0}.upr-lab{font-size:13px;font-weight:600;margin-bottom:-6px}.upr-lab small{font-weight:400;color:var(--ink-3)}.upr-hms{display:flex;align-items:center;gap:6px}.upr-hms input{flex:1;width:0;text-align:center}.upr-hms span{font-size:13px;color:var(--ink-3);flex:none;margin-right:4px}
+.upr-f{display:grid;gap:10px}.upr-f label{display:grid;gap:4px;font-size:13px;font-weight:600}.upr-f label small{font-weight:400;color:var(--mute,#888)}.upr-f input,.upr-f select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;min-width:0}.upr-lab{font-size:13px;font-weight:600;margin-bottom:-6px}.upr-lab small{font-weight:400;color:var(--ink-3)}.upr-ch{display:flex;gap:6px}.upr-ch button{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel-2);color:var(--ink-2);border-radius:10px;padding:12px 0;font:inherit;font-size:13px;font-weight:700;white-space:nowrap}.upr-ch button.on{border:2px solid var(--ink);color:var(--ink)}.upr-hms[hidden]{display:none}.upr-hms{display:flex;align-items:center;gap:6px}.upr-hms input{flex:1;width:0;text-align:center}.upr-hms span{font-size:13px;color:var(--ink-3);flex:none;margin-right:4px}
 .upr-note{font-size:13px;line-height:1.55;padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
 .gl-box{margin-top:10px;padding-top:4px;border-top:1px solid var(--line)}.gl-hd{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.gl-hd b{font-size:14px;font-weight:700}.gl-hd i{font-style:normal;font-size:11px;color:var(--ink-3)}
 .wk-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}.wk-nav b{font-size:14px;text-align:center}.wk-nav b i{display:block;font-style:normal;font-size:11px;color:var(--ink-3);font-weight:600}.wk-nav button{border:1px solid var(--line);background:var(--card,#fff);border-radius:10px;padding:8px 10px;font-weight:700;font-size:12px;color:var(--ink)}.wk-nav button:disabled{opacity:.35}.stgo-row .btn{flex:1;margin:0}
@@ -3109,7 +3109,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.20';
+const APPVER='23.21';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -3908,6 +3908,8 @@ let RC_HOST=null;
 let RACES=null, RCF={c:'',a:'',open:false,st:'',y:'',reg:'',q:'',n:40,x:null};
 const RC_CAP=['서울','경기','인천'];
 const RC_DIST={'풀':42195,'하프':21097,'10km':10000,'5km':5000};
+/* v23.21 코스 이름 → 거리(m) — 정해진 이름 + '32 km'처럼 숫자 km (전엔 모르는 이름이라 빠지고 하프가 들어갔음) */
+const rcM=c=>RC_DIST[String(c).replace(/코스$/,'')]||RC_DIST[c]||(/^\d+(\.\d+)?\s*km$/i.test(String(c).trim())?Math.round(parseFloat(c)*1000):0);
 /* ═══ 관리자 콘텐츠(공지·대회 추가/숨김)와 의견 보내기 — 로그인 없이 Firestore REST로 ═══ */
 const FSR=`https://firestore.googleapis.com/v1/projects/runcoach-120ff/databases/(default)/documents`, FSKEY='AIzaSyDlSwvduhTI3Locdls_wYFn70OtTkPoK8g';
 function fsDec(v){ if(!v)return null; if('stringValue' in v)return v.stringValue; if('integerValue' in v)return +v.integerValue; if('doubleValue' in v)return v.doubleValue; if('booleanValue' in v)return v.booleanValue;
@@ -4026,14 +4028,14 @@ async function renderRaces(host){
     const dd=Math.round((Date.parse(r.date)-Date.parse(t))/864e5), open=RCF.x===r.id, mine=goalD&&goalD.slice(0,10)===r.date;
     /* 신청한 대회 표시(v21.90) — 전엔 '신청한 대회에 추가'를 눌러도 이 목록엔 표시가 없어, 넣었는지 알 수 없었다(2026-11-22 인천 K마라톤).
        찾은 대회에서 넣은 것은 rc(대회 id)로, 예전에 넣은 것은 같은 날 + 이 대회 코스 안의 거리로 맞춘다 */
-    const reg=(()=>{ try{ const ms=r.courses.map(c=>RC_DIST[c.replace(/코스$/,'')]||RC_DIST[c]).filter(Boolean); return uprAll().find(u=>u.rc===r.id||(!u.rc&&u.date===r.date&&(u.name===r.name||ms.includes(+u.m)))); }catch(e){ return null; } })();
+    const reg=(()=>{ try{ const ms=r.courses.map(rcM).filter(Boolean); return uprAll().find(u=>u.rc===r.id||(!u.rc&&u.date===r.date&&(u.name===r.name||ms.includes(+u.m)))); }catch(e){ return null; } })();
     h+=`<div class="rc-it" data-rcx="${ESC(r.id)}"${mine?' style="outline:2px solid var(--accent)"':reg?' style="outline:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel))"':''}><div class="rc-d"><b class="num">${+r.date.slice(8)}</b><i>${dowOf(r.date)} · D-${dd}</i></div>
       <div class="rc-t"><b>${ESC(r.name)}</b><span>${ESC(r.place)}${r.area?' · '+ESC(r.area):''}</span>
         <div class="rc-cs">${r.courses.map(c=>`<em>${ESC(c)}</em>`).join('')}${r.open?'<em class="op">접수중</em>':rcClosed(r,t)?'<em class="cl">접수 마감</em>':''}${REGNEW&&REGNEW.has(r.id)?'<em class="dd">새 접수</em>':''}${mine?'<em class="dd">목표일</em>':''}${reg?`<em class="dd">신청함 · ${UPR_NM(reg.m)} · ${(UPR_TAG[uprRole(reg)]||['',''])[0]}</em>`:''}</div></div>
       ${open?`<div class="rc-x">${r.host?`주최 ${ESC(r.host)}`:''}${r.tel?` · ☎ ${ESC(r.tel)}`:''}
         <div class="rc-b">${r.view?`<a href="${ESC(r.view)}" target="_blank" rel="noopener">대회 정보(원본)</a>`:''}${r.home?`<a href="${ESC(r.home)}" target="_blank" rel="noopener">홈페이지</a>`:''}
         ${r.courses.filter(c=>RC_DIST[c.replace(/코스$/,'')]||RC_DIST[c]).map(c=>`<button type="button" class="go" data-rcg="${ESC(r.id)}" data-rcm="${RC_DIST[c.replace(/코스$/,'')]||RC_DIST[c]}">${c==='풀'?'풀코스':ESC(c)}로 목표 설정</button>`).join('')}
-        ${(()=>{ const ms=r.courses.map(c=>RC_DIST[c.replace(/코스$/,'')]||RC_DIST[c]).filter(Boolean); return reg?`<button type="button" class="go" disabled>신청한 대회에 있음 ✓</button>`:ms.length?`<button type="button" class="go" data-rcu="${ESC(r.id)}" data-rcm="${Math.max(...ms)}">신청한 대회에 추가</button>`:''; })()}</div></div>`:''}</div>`; });
+        ${(()=>{ const ms=r.courses.map(rcM).filter(Boolean); return reg?`<button type="button" class="go" disabled>신청한 대회에 있음 ✓</button>`:ms.length?`<button type="button" class="go" data-rcu="${ESC(r.id)}" data-rcm="${Math.max(...ms)}">신청한 대회에 추가</button>`:''; })()}</div></div>`:''}</div>`; });
   if(L.length>RCF.n) h+=`<button type="button" class="btn sm ghost" data-rcmore="1" style="margin:6px 0 0">더 보기 (${L.length-RCF.n}개)</button>`;
   el.innerHTML=h;
   const ar=el.querySelector('#rcArea'); if(ar)ar.onchange=()=>{ RCF.a=ar.value; RCF.n=40; renderRaces(); };
@@ -10564,7 +10566,7 @@ var UPR;
 function uprAll(){ if(!Array.isArray(UPR)){ try{ UPR=DEV.store.get('myraces',[])||[]; }catch(e){ UPR=[]; } if(!Array.isArray(UPR))UPR=[]; } return UPR; }
 function uprSave(){ DEV.store.set('myraces',uprAll()); }
 const UPR_D=m=>m>=42000?'M':m>=21000?'H':m>=10000?'T10':'T5';
-const UPR_NM=m=>m>=42000?'풀코스':m>=21000?'하프':m>=10000?'10km':'5km';
+const UPR_NM=m=>m===42195?'풀코스':m===21097?'하프':m===10000?'10km':m===5000?'5km':`${+(m/1000).toFixed(3)}km`;   /* v23.21 직접 넣은 거리는 그 km로 — 일정 규칙(회복·LSD)은 UPR_D 거리 묶음 그대로 */
 const UPR_REC={M:{rest:3,win:14},H:{rest:2,win:7},T10:{rest:1,win:3},T5:{rest:1,win:2}};
 const uprGap=(a,b)=>Math.round((Date.parse(String(b).slice(0,10)+'T00:00:00')-Date.parse(String(a).slice(0,10)+'T00:00:00'))/864e5);
 function uprMain(){ const g=(typeof GOAL!=='undefined'&&GOAL)||(PLAN&&PLAN.goal); return g&&g.date&&g.m&&(g.kind==='race'||g.kind==='finish')&&String(g.date).slice(0,10)>=todayStr()?{m:g.m,date:String(g.date).slice(0,10),g}:null; }
@@ -10702,17 +10704,21 @@ async function uprAddSheet(pre){ const t=todayStr(), v=pre||{}, ed=v.editId||nul
   const ok=await askSheet({title:ed?'대회 고치기':'대회 추가',yes:ed?'저장':'추가',no:'취소',html:`<div class="upr-f">
     <label>대회 이름<input type="text" id="uprNm" maxlength="30" placeholder="예: 인천 K마라톤" value="${ESC(v.name||'')}"></label>
     <label>대회 날짜<input type="date" id="uprDt" min="${t}" value="${ESC(v.date||'')}"></label>
-    <label>거리<select id="uprM">${[[5000,'5km'],[10000,'10km'],[21097,'하프'],[42195,'풀코스']].map(o=>`<option value="${o[0]}" ${(+v.m||42195)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
+    ${(()=>{ const M0=+v.m||42195, STD=[[5000,'5km'],[10000,'10km'],[21097,'하프'],[42195,'풀코스']], cu=!STD.some(o=>o[0]===M0);
+      /* v23.21 거리 버튼 5개 — 정해진 4가지 + 직접 입력(사용자 2026-12-07 '32.195인데 직접 입력이 없음' · 고른 그림 나안) */
+      return `<div class="upr-lab" style="margin-bottom:0">거리</div><input type="hidden" id="uprM" value="${M0}"><div class="upr-ch">${STD.map(o=>`<button type="button" data-uprm="${o[0]}" class="${!cu&&M0===o[0]?'on':''}">${o[1]}</button>`).join('')}<button type="button" data-uprm="c" class="${cu?'on':''}">직접 입력</button></div>
+      <div class="upr-hms" id="uprCw"${cu?'':' hidden'}><input type="text" id="uprKm" inputmode="decimal" maxlength="7" placeholder="32.195" aria-label="거리 km" value="${cu?+(M0/1000).toFixed(3):''}" style="text-align:right"><span>km</span></div>`; })()}
     <div class="upr-lab">목표 기록 <small>비우면 완주 목표</small></div>
     <div class="upr-hms"><input type="text" id="uprH" inputmode="numeric" maxlength="2" placeholder="0" aria-label="시간" value="${ESC(v.h||'')}"><span>시간</span><input type="text" id="uprMi" inputmode="numeric" maxlength="2" placeholder="00" aria-label="분" value="${ESC(v.mi||'')}"><span>분</span><input type="text" id="uprS" inputmode="numeric" maxlength="2" placeholder="00" aria-label="초" value="${ESC(v.s||'')}"><span>초</span></div>
     <div class="upr-note" id="uprNote"></div></div>`});
   const gv=id=>String(($(id)||{}).value||'').replace(/[^0-9]/g,''), th=gv('uprH'), tmi=gv('uprMi'), ts=gv('uprS');
-  const name=String(($('uprNm')||{}).value||'').trim(), date=($('uprDt')||{}).value||'', m=+(($('uprM')||{}).value||42195), st=th+tmi+ts;
+  const name=String(($('uprNm')||{}).value||'').trim(), date=($('uprDt')||{}).value||'', m=+(($('uprM')||{}).value||42195)||0, st=th+tmi+ts;
   if(!ok)return false;
   let sec=null, err=null;
   /* 목표 기록은 시간·분·초 칸으로 — 한 칸에 3:59:00을 적게 했더니 숫자 자판에 ':'가 없어 적을 수 없었다(2026-11-11 실제 폰) */
   if(st){ sec=(+th||0)*3600+(+tmi||0)*60+(+ts||0); if((+tmi||0)>59||(+ts||0)>59)err='분·초는 0~59로 적어요'; else if(!isFinite(sec)||sec<600||sec>12*3600)err='목표 기록을 다시 확인해요 (예: 3시간 59분 00초)'; }
-  if(!date)err='대회 날짜를 골라요'; else if(date<t)err='지난 날짜예요';
+  if(!(m>=1000&&m<=200000))err='거리를 km로 적어요 (예: 32.195)';
+  else if(!date)err='대회 날짜를 골라요'; else if(date<t)err='지난 날짜예요';
   else if(uprMain()&&uprMain().date===date)err='지금 목표와 같은 날이에요';
   else if(uprAll().some(r=>r.date===date&&r.id!==ed))err='같은 날 대회가 이미 있어요';
   if(err){ toast(err); return uprAddSheet({name,date,m,h:th,mi:tmi,s:ts,editId:ed}); }
@@ -10723,7 +10729,14 @@ async function uprAddSheet(pre){ const t=todayStr(), v=pre||{}, ed=v.editId||nul
   uprAll().push(r); uprSave(); const ro=uprRole(r); uprApply();
   toast(ro==='next'?`대회 추가 — 지금 목표가 끝나면 이어서 준비`:`대회 추가 — ${UPR_TAG[ro][0]} · 일정에 반영`);
   return true; }
-document.addEventListener('input',e=>{ if(e.target&&(e.target.id==='uprDt'||e.target.id==='uprM'))uprNote(); });
+document.addEventListener('input',e=>{ if(e.target&&(e.target.id==='uprDt'||e.target.id==='uprM'))uprNote();
+  if(e.target&&e.target.id==='uprKm'){ const v=parseFloat(String(e.target.value).replace(',','.')), h=$('uprM'); if(h)h.value=isFinite(v)?Math.round(v*1000):0; uprNote(); } });
+/* v23.21 거리 버튼 — 고르면 숨은 값(m)을 바꾸고, '직접 입력'이면 km 칸을 연다 */
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-uprm]'); if(!b)return; const h=$('uprM'), cw=$('uprCw'), k=$('uprKm'); if(!h)return;
+  b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  if(b.dataset.uprm==='c'){ if(cw)cw.hidden=false; const v=parseFloat(String(k&&k.value||'').replace(',','.')); h.value=isFinite(v)?Math.round(v*1000):0; if(k)setTimeout(()=>k.focus(),30); }
+  else { if(cw)cw.hidden=true; h.value=b.dataset.uprm; }
+  uprNote(); });
 document.addEventListener('change',e=>{ if(e.target&&(e.target.id==='uprDt'||e.target.id==='uprM'))uprNote(); });
 document.addEventListener('click',async e=>{ const q=k=>e.target.closest('[data-'+k+']');
   if(q('upradd')){ const pr=uprAddSheet(); setTimeout(uprNote,30); await pr; return; }
