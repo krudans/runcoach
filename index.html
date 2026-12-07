@@ -3109,7 +3109,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.25';
+const APPVER='23.26';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -3857,6 +3857,40 @@ async function nvGradCheck(){ if(NV_ASKING)return; try{
     try{ renderHome(); }catch(e){} try{ renderPlan(); }catch(e){} toast(`${md} ${tt.ttKm||2}km TT를 넣고 대회 일정을 짰어요`); }
   else toast('다음 4주 일정을 짤 때 TT를 넣어요');
   }catch(e){ console.warn('nvGrad',e); } NV_ASKING=false; }
+/* v23.26 한 계정 = 기기 1대(사용자 2026-12-08 나안) — 쓰는 기기를 users/{uid}/meta/device 한 문서에 적는다(iid·기기 종류·마지막 사용).
+   다른 기기가 적혀 있으면 로그인 직후 '이 기기로 옮길까요?' → 옮기면 이 기기를 적고, 예전 기기는 그 문서가 바뀌는 것을 보고 로그아웃한다.
+   관리자(krudans@gmail.com)는 PC·폰을 함께 써야 해서 빼고, 인터넷이 안 되면 막지 않는다(기록은 계속 남고 다음 동기화 때 다시 확인) */
+const DEV_ADMIN='krudans@gmail.com';
+const devEsc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const devName=()=>{ const u=navigator.userAgent||''; return /Android/i.test(u)?'Android 폰':/iPhone|iPad/i.test(u)?'iPhone':/Windows/i.test(u)?'Windows PC':/Macintosh|Mac OS/i.test(u)?'Mac':'다른 기기'; };
+const devIid=()=>{ try{ let id=localStorage.getItem('rc_iid'); if(!id){ id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2)).replace(/-/g,''); localStorage.setItem('rc_iid',id); } return id; }catch(e){ return ''; } };   /* 사용 현황과 같은 기기 번호 — 아직 없으면 같은 방식으로 만든다 */
+const devAgo=t=>{ const m=Math.max(0,Math.round((Date.now()-(+t||0))/60000)); return m<1?'방금':m<60?`${m}분 전`:m<1440?`${Math.round(m/60)}시간 전`:`${Math.round(m/1440)}일 전`; };
+function devRef(u){ return firebase.firestore().collection('users').doc(u.uid).collection('meta').doc('device'); }
+function devGate(u){ if(!u||u.email===DEV_ADMIN||!devIid())return Promise.resolve(true);
+  if(FB._dg===u.uid)return Promise.resolve(true);
+  if(FB._dgP&&FB._dgU===u.uid)return FB._dgP;
+  FB._dgU=u.uid; FB._dgP=(async()=>{ const me=devIid(); let d=null;
+    try{ const s=await devRef(u).get(); d=s.exists?(s.data()||{}):null; }catch(e){ FB._dg=u.uid; return true; }   /* 인터넷이 안 되면 막지 않는다 */
+    if(d&&d.iid&&d.iid!==me){
+      const P='<p style="margin:0 0 8px;line-height:1.7">';
+      const y=await askSheet({title:'이미 다른 기기에서 쓰고 있어요',html:`${P}이 계정(${devEsc(u.email||'')})은 <b>${devEsc(d.dev||'다른 기기')}</b>에서 쓰고 있어요 · 마지막 사용 ${devAgo(d.at)}</p>${P}한 계정은 기기 1대에서만 써요 → 이 기기로 옮기면 그 기기는 로그아웃돼요. 옮길까요?</p><p style="margin:0;font-size:12px;color:var(--ink-3)">기록·일정은 계정에 있어서 옮겨도 그대로예요</p>`,yes:'이 기기로 옮기기',no:'취소'});
+      if(!y){ FB._dgP=null; try{ await FB.signOut(); }catch(e){} try{ show('intro'); }catch(e){} return false; } }
+    try{ await devRef(u).set({iid:me,dev:devName(),at:Date.now(),email:u.email||null}); }catch(e){}
+    FB._dg=u.uid; FB._dgP=null; devWatch(u); return true; })();
+  return FB._dgP; }
+/* 예전 기기 — 쓰는 기기가 바뀌면 남은 기록을 올린 뒤 로그아웃. 달리는 중이면 끝난 뒤(다음 동기화 때) */
+function devWatch(u){ try{ if(FB._devUn){ FB._devUn(); FB._devUn=null; } }catch(e){}
+  try{ FB._devUn=devRef(u).onSnapshot(s=>{ const d=s.exists?(s.data()||{}):null; FB._devD=d; if(d&&d.iid&&d.iid!==devIid())devKicked(d); },()=>{}); }catch(e){} }
+async function devKicked(d){ if(FB._kick||(typeof S!=='undefined'&&S.running))return; FB._kick=true;
+  try{ await FB.sync(); }catch(e){}
+  try{ if(FB._devUn){ FB._devUn(); FB._devUn=null; } }catch(e){} FB._dg=null;
+  try{ await FB.signOut(); }catch(e){} try{ show('intro'); }catch(e){}
+  const P='<p style="margin:0 0 8px;line-height:1.7">', t=new Date(+d.at||Date.now()), hm=`${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
+  const y=await askSheet({title:'다른 기기에서 로그인했어요',html:`${P}이 계정이 <b>${devEsc(d.dev||'다른 기기')}</b>에서 로그인해서 이 기기는 로그아웃됐어요 · ${hm}</p>${P}한 계정은 기기 1대에서만 써요 → 이 기기에서 계속 쓰려면 다시 로그인하세요(그 기기가 로그아웃돼요)</p><p style="margin:0;font-size:12px;color:var(--ink-3)">기록·일정은 계정에 있어서 그대로예요</p>`,yes:'이 기기에서 다시 로그인',no:'닫기'});
+  FB._kick=false; if(y){ try{ $('introGoogle').click(); }catch(e){} } }
+/* 쓰는 중 표시 — 동기화할 때 마지막 사용 시각을 고친다(5분에 한 번까지) */
+function devBeat(u){ try{ const d=FB._devD; if(!u||u.email===DEV_ADMIN||!d||d.iid!==devIid())return; if(Date.now()-(+d.at||0)<5*60000)return;
+  devRef(u).set({at:Date.now()},{merge:true}).catch(()=>{}); }catch(e){} }
 function daysLeft(ds){ return Math.round((Date.parse(String(ds).slice(0,10)+'T00:00:00')-Date.parse(todayStr()+'T00:00:00'))/864e5); }
 function feasible(g){
   if(!g||!g.m||!g.sec) return null;
@@ -8618,6 +8652,9 @@ const FB={
     try{ const pv=(DEV.store.get('syncst',null)||{}).uid, u=FB.user;
       if(pv&&pv!==u.uid&&FB._swOk!==u.uid&&(RUNS.length||ACTS.length||DEV.store.get('plan',null)||DEV.store.get('goal',null))){
         if(!FB._swAsk){ FB._swAsk=true; acctSwitchAsk(u); } return Promise.resolve(0); } }catch(e){}
+    /* v23.26 한 계정 = 기기 1대 — 이 기기가 쓰는 기기로 확인되기 전에는 올리지도 받지도 않는다 */
+    if(FB.user.email!==DEV_ADMIN&&FB._dg!==FB.user.uid)return devGate(FB.user).then(ok=>ok&&FB.user?FB.sync():0);
+    devBeat(FB.user);
     if(FB._p)return FB._p;
     FB.busy=true; paintFb();
     FB._p=(async()=>{
@@ -9121,7 +9158,7 @@ $('introGoogle').onclick=async()=>{
 const consentNeeded=()=>{ const c=DEV.store.get('consent',null); return !c||c.ver!==CONSENT_VER; };
 async function afterLogin(){
   const er=$('introErr');
-  try{ await FB.sync(); }
+  try{ await FB.sync(); if(!FB.user)return; }   /* v23.26 '취소'(다른 기기에서 쓰는 중) → 로그아웃, 첫 화면 그대로 */
   catch(e){
     if(er){ const c=String((e&&e.message)||e);   /* 클라우드 오류 원문(영어)을 그대로 보여 주던 것 → 할 일로 */
       er.textContent=/offline|network|unavailable|fetch|timeout/i.test(c)?'기록을 불러오지 못했어요 · 인터넷 연결을 확인하고 다시 눌러 주세요':'기록을 불러오지 못했어요 · 잠시 뒤 다시 눌러 주세요 ('+c.slice(0,60)+')';
