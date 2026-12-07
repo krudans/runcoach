@@ -3109,7 +3109,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.23';
+const APPVER='23.24';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -3819,8 +3819,8 @@ function nvBox(g,ctx){ const nv=nvInfo(); if(!nv||!longNeedMin(g))return '';
   const tt=needTest(), need=longNeedMin(g), P='margin:6px 0 0';
   return `<div class="note green" style="margin:0 0 12px;line-height:1.7;font-size:14px"><b style="font-size:15px">초보자 일정으로 짰어요</b>
     <p style="margin:8px 0 0"><b>이유</b> — ${nv.why}</p>
-    ${tt?`<p style="${P}"><b>그래서</b> — 첫날 힘껏 뛰기(TT)는 빼요. 30분을 쉬지 않고 달린 뒤에 실력을 재요.</p><p style="${P}">주말에 길게 뛰는 날은 최장 ${fmtHM(need*60)}까지 천천히 늘려 가요.</p>`
-        :`<p style="${P}"><b>그래서</b> — 주말에 길게 뛰는 날은 최장 ${fmtHM(need*60)}까지 천천히 늘려 가요.</p>`}
+    ${tt?`<p style="${P}"><b>그래서</b> — 첫날 힘껏 뛰기(TT)와 빠른 달리기(인터벌·템포)는 빼요. 30분을 쉬지 않고 달린 뒤에 실력을 재고 빠른 날도 넣어요.</p><p style="${P}">주말에 길게 뛰는 날은 최장 ${fmtHM(need*60)}까지 천천히 늘려 가요.</p>`
+        :`<p style="${P}"><b>그래서</b> — 빠른 달리기(인터벌·템포)는 30분을 쉬지 않고 달린 뒤에 넣어요. 주말에 길게 뛰는 날은 최장 ${fmtHM(need*60)}까지 천천히 늘려 가요.</p>`}
     <label style="display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-weight:700;cursor:pointer"><input type="checkbox" data-nvoff="${ctx}" style="flex:none;width:22px;height:22px;accent-color:var(--accent)">초보자가 아니에요 — 일반 훈련 일정으로 짜기</label></div>`; }
 /* 주말 시간이 목표에 모자라면 — 이유 → 바뀜 → 동의?(사용자 2026-12-07 '이래이래 해서 이렇게 되었다, 그래서 이렇게 바뀐다 동의?') */
 function twAskBox(g,twe,ctx){ const need=longNeedMin(g); if(!need||twe>=need)return '';
@@ -3835,7 +3835,7 @@ function twAskBox(g,twe,ctx){ const need=longNeedMin(g); if(!need||twe>=need)ret
     <button type="button" data-twno="${ctx}:${key}" style="${B};border:1px solid var(--line);background:var(--panel);color:var(--ink-2);font-weight:700">${fmtHM(twe*60)} 그대로</button></div></div>`; }
 /* 이미 짠 계획 — 초보자인데 앞으로 남은(안 뛴·안 고친) TT가 있으면 남은 일정을 새 규칙으로 다시 짠다. 지난 날·뛴 날은 그대로 */
 function nvFixTT(){ try{ if(!PLAN||!PLAN.sessions||PLAN.starter||PLAN.imported||!nvInfo())return false;
-  const t=todayStr(); if(!PLAN.sessions.some(s=>s.type==='tt'&&String(s.d).slice(0,10)>=t&&!s.edited&&!RUNS.some(r=>r.planId===s.d)))return false;
+  const t=todayStr(); if(!PLAN.sessions.some(s=>['tt','threshold','interval','goalpace','rep','mpace'].includes(s.type)&&String(s.d).slice(0,10)>=t&&!s.edited&&!RUNS.some(r=>r.planId===s.d)))return false;   /* v23.24 빠른 날도 */
   replanRest(); return true; }catch(e){ return false; } }
 function daysLeft(ds){ return Math.round((Date.parse(String(ds).slice(0,10)+'T00:00:00')-Date.parse(todayStr()+'T00:00:00'))/864e5); }
 function feasible(g){
@@ -4220,7 +4220,8 @@ function makePlan(opts){
   const shape= planShape(shapeKind(g), days.length);
   if(opts.hardMinus) shape.hard=Math.max(0,shape.hard-opts.hardMinus);
   if(opts.growOverride) shape.grow=opts.growOverride;
-  if(opts.hard!=null) shape.hard=Math.max(0,Math.min(2,opts.hard,days.length-1));   /* 빠른 날은 주 2회까지 — 3회부터 회복이 안 된다(Seiler 80/20 · C, 사용자 결정 2026-11-02) */
+  if(opts.hard!=null) shape.hard=Math.max(0,Math.min(2,opts.hard,days.length-1));
+  if(NV) shape.hard=0;   /* v23.24 초보자 — 빠른 날 없음(NHS Couch to 5K: 걷기·달리기만, 30분 연속까지 9주). 30분 연속 달린 뒤부터 일반 규칙 */   /* 빠른 날은 주 2회까지 — 3회부터 회복이 안 된다(Seiler 80/20 · C, 사용자 결정 2026-11-02) */
   const why  = [];
   const hold=DEV.store.get('holdGrow',null);
   /* '늘리지 않기'는 고른 날부터 2주만 — 시즌 전체(미리 보기 포함)를 평평하게 만들지 않는다 */
@@ -4414,7 +4415,7 @@ function makePlan(opts){
       else km=Math.max(km,pick.length*minDay); }
     /* 롱런 하나, 고강도 몇 개, 나머지는 쉬운 날 */
     const longD = pick.find(d=>IXDOW[d.getDay()]===weekendPick) || pick[pick.length-1];
-    const hardN = raceTaper ? Math.min(1,days.length>=3?(shape.hard||1):shape.hard) : taper?Math.max(0,shape.hard-1):SEA&&((phase==='base'&&wtr%2)||(phase==='peak'&&wtr%2&&(SEA.D==='M'||SEA.D==='H')))?Math.min(1,Math.max(days.length>=3?1:0,shape.hard)):SEA?Math.max(days.length>=3?1:0,shape.hard):shape.hard;   /* 주 2일이면 빠른 날 없음(planShape) — 시즌이라고 1회를 강제하면 긴 날 다음 날 인터벌이 붙었다 */
+    const hardN = NV ? 0 : raceTaper ? Math.min(1,days.length>=3?(shape.hard||1):shape.hard) : taper?Math.max(0,shape.hard-1):SEA&&((phase==='base'&&wtr%2)||(phase==='peak'&&wtr%2&&(SEA.D==='M'||SEA.D==='H')))?Math.min(1,Math.max(days.length>=3?1:0,shape.hard)):SEA?Math.max(days.length>=3?1:0,shape.hard):shape.hard;   /* 주 2일이면 빠른 날 없음(planShape) — 시즌이라고 1회를 강제하면 긴 날 다음 날 인터벌이 붙었다 */
     /* 바닥값(A-5): 역치 본 운동 20분(≈ 20×60/T km) 또는 주간 10% 중 큰 쪽 · 인터벌 3회 또는 2.4km.
        주간 거리가 작아 둘 다 넣으면 질 세션이 주간 20%를 넘길 때는 빠른 날을 1회(역치)로 줄인다 — 자극 미달 세션 둘보다 제대로 된 하나 (Daniels, C) */
     const tFloorKm=Math.round(20*60/Z.T*10)/10, iLen0=Math.max(0.4,Math.min(1.6,+(240/Z.I).toFixed(1))), iFloorKm=Math.max(2.4,3*iLen0);
