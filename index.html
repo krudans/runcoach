@@ -3109,7 +3109,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.24';
+const APPVER='23.25';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -3806,26 +3806,26 @@ function TCH(k){ const L=k==='twd'?[[40,'40분'],[60,'1시간'],[90,'90분'],[12
 /* v23.23 초보자 판정 — 설문에서 '처음이에요'를 골랐거나 가장 길게 뛴 거리를 '~5km'로 답했고, 30분 넘게 달린 기록이 아직 없으면 초보자. 설문 답이 없거나 달라도, 앱 기록이 있는데 모두 30분 미만이면 초보자(실제 회원: 2.8km 23분 1번인데 다음 날 TT — 2026-12-07).
    근거: NHS Couch to 5K — 처음엔 1분 달리기·1분 30초 걷기, 30분 연속 달리기까지 9주. 초보자에게 첫날 5km 전력(TT)은 무리(사용자 2026-12-07 '초보자가 가능한가?').
    '초보자가 아니에요'를 체크하면 일반 일정 */
-function nvInfo(){ try{ if(!SURVEY||SURVEY.notNovice)return null;
-  const rr=(RUNS||[]).filter(r=>(r.act||'run')==='run'); if(rr.some(r=>(+r.sec||0)>=1800))return null;
+function nvInfo(){ try{ if(!SURVEY||SURVEY.notNovice||SURVEY.nvGrad)return null;
+  const rr=(RUNS||[]).filter(r=>(r.act||'run')==='run'), sn=SURVEY.nvSince||null;
+  /* 초보자가 되기 전에 이미 30분 넘게 뛴 기록이 있으면 초보자가 아니다. 된 뒤의 30분 기록은 '쉬지 않고 뛰었나요?'로 묻는다(v23.25 — 휴대폰 데이터로는 천천히 뛰기와 걷기를 믿을 만하게 못 가른다) */
+  if(rr.some(r=>(+r.sec||0)>=1800&&(!sn||ldate(r.date).slice(0,10)<sn)))return null;
   if(SURVEY.novice)return {why:"설문에서 '처음이에요'를 골랐고, 30분 넘게 달린 기록이 아직 없어요."};
   if(SURVEY.long!=null&&+SURVEY.long<=4)return {why:"설문에서 가장 길게 뛴 거리를 '~5km'로 답했고, 30분 넘게 달린 기록이 아직 없어요."};
   if(rr.length)return {why:`앱에 남은 달리기 기록 ${rr.length}번이 모두 30분이 안 돼요.`};   /* 설문 답과 달라도 실제 기록이 먼저 */
   return null; }catch(e){ return null; } }
 /* 목표의 주말 긴 날 시간(분) — 엔진 SEA.longT와 같은 표. 초보자 10km는 75분(REI 10K 계획(모든 수준용)의 최장 장거리 75분 — 엔진 120분보다 보수적) */
-function longNeedMin(g){ if(!g||!g.m||!['race','finish'].includes(g.kind))return null; return g.m>=42000?240:g.m>=21000?150:g.m>=10000?(nvInfo()?75:120):100; }
+function longNeedMin(g){ if(!g||!g.m||!['race','finish'].includes(g.kind))return null; return g.m>=42000?240:g.m>=21000?150:g.m>=10000?120:100; }
 const NV_NM=g=>g.m>=42000?'풀코스':g.m>=21000?'하프':g.m>=10000?'10km':'5km';
-function nvBox(g,ctx){ const nv=nvInfo(); if(!nv||!longNeedMin(g))return '';
-  const tt=needTest(), need=longNeedMin(g), P='margin:6px 0 0';
+function nvBox(g,ctx){ const nv=nvInfo(); if(!nv||!g||!['race','finish'].includes(g.kind)||!g.m)return '';
   return `<div class="note green" style="margin:0 0 12px;line-height:1.7;font-size:14px"><b style="font-size:15px">초보자 일정으로 짰어요</b>
     <p style="margin:8px 0 0"><b>이유</b> — ${nv.why}</p>
-    ${tt?`<p style="${P}"><b>그래서</b> — 첫날 힘껏 뛰기(TT)와 빠른 달리기(인터벌·템포)는 빼요. 30분을 쉬지 않고 달린 뒤에 실력을 재고 빠른 날도 넣어요.</p><p style="${P}">주말에 길게 뛰는 날은 최장 ${fmtHM(need*60)}까지 천천히 늘려 가요.</p>`
-        :`<p style="${P}"><b>그래서</b> — 빠른 달리기(인터벌·템포)는 30분을 쉬지 않고 달린 뒤에 넣어요. 주말에 길게 뛰는 날은 최장 ${fmtHM(need*60)}까지 천천히 늘려 가요.</p>`}
-    <label style="display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-weight:700;cursor:pointer"><input type="checkbox" data-nvoff="${ctx}" style="flex:none;width:22px;height:22px;accent-color:var(--accent)">초보자가 아니에요 — 일반 훈련 일정으로 짜기</label></div>`; }
+    <p style="margin:6px 0 0"><b>그래서</b> — 걷기+달리기부터 시작해요. 30분을 쉬지 않고 달리면 실력(TT)을 재고 ${NV_NM(g)} 대회 일정을 짜요.</p>
+    <label style="display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-weight:700;cursor:pointer"><input type="checkbox" data-nvoff="${ctx}" style="flex:none;width:22px;height:22px;accent-color:var(--accent)">초보자가 아니에요 — 바로 대회 훈련 일정으로 짜기</label></div>`; }
 /* 주말 시간이 목표에 모자라면 — 이유 → 바뀜 → 동의?(사용자 2026-12-07 '이래이래 해서 이렇게 되었다, 그래서 이렇게 바뀐다 동의?') */
 function twAskBox(g,twe,ctx){ const need=longNeedMin(g); if(!need||twe>=need)return '';
   const key=g.m+'|'+need; if(SURVEY&&SURVEY.twNo===key)return '';
-  const nv=nvInfo(), nm=NV_NM(g), L=g.m>=42000?32:g.m>=21000?22:g.m>=10000?18:14, lp=midPace(PACE.long), lc=Math.floor(twe*60/lp*2)/2, P='margin:6px 0 0';
+  const nv=null, nm=NV_NM(g), L=g.m>=42000?32:g.m>=21000?22:g.m>=10000?18:14, lp=midPace(PACE.long), lc=Math.floor(twe*60/lp*2)/2, P='margin:6px 0 0';
   const B='flex:1;height:44px;border-radius:12px;font:inherit;font-size:14px;cursor:pointer';
   return `<div class="note" style="margin:0 0 12px;line-height:1.7;font-size:14px"><b style="font-size:15px">주말 시간을 바꿀까요?</b>
     <p style="margin:8px 0 0">${nv?`초보자 ${nm} 준비는 주말에 길게 뛰는 날이 최장 <b>${fmtHM(need*60)}</b>까지 가요.`:`${nm}를 준비하려면 주말에 길게 뛰는 날이 최장 <b>${L}km(약 ${fmtHM(need*60)})</b>까지 가야 해요.`}</p>
@@ -3833,10 +3833,30 @@ function twAskBox(g,twe,ctx){ const need=longNeedMin(g); if(!need||twe>=need)ret
     <p style="${P}">그래서 주말 1회 시간을 <b>${fmtHM(need*60)}</b>으로 바꿔 다시 짭니다. 동의하세요?</p>
     <div style="display:flex;gap:8px;margin-top:12px"><button type="button" data-twok="${ctx}:${need}" style="${B};border:none;background:var(--accent);color:#fff;font-weight:800">동의</button>
     <button type="button" data-twno="${ctx}:${key}" style="${B};border:1px solid var(--line);background:var(--panel);color:var(--ink-2);font-weight:700">${fmtHM(twe*60)} 그대로</button></div></div>`; }
-/* 이미 짠 계획 — 초보자인데 앞으로 남은(안 뛴·안 고친) TT가 있으면 남은 일정을 새 규칙으로 다시 짠다. 지난 날·뛴 날은 그대로 */
+/* 이미 짠 계획 — 초보자인데 대회 일정이면 남은 일정을 걷기+달리기로 다시 짠다(대회 목표는 그대로). 지난 날·뛴 날은 그대로 */
 function nvFixTT(){ try{ if(!PLAN||!PLAN.sessions||PLAN.starter||PLAN.imported||!nvInfo())return false;
-  const t=todayStr(); if(!PLAN.sessions.some(s=>['tt','threshold','interval','goalpace','rep','mpace'].includes(s.type)&&String(s.d).slice(0,10)>=t&&!s.edited&&!RUNS.some(r=>r.planId===s.d)))return false;   /* v23.24 빠른 날도 */
+  if(!['race','finish'].includes((PLAN.goal||{}).kind))return false;
   replanRest(); return true; }catch(e){ return false; } }
+/* 졸업 — 초보자가 30분 넘게 뛴 기록을 남기면 '쉬지 않고 뛰었나요?' → 네 → 'TT 넣을까요?'(사용자 2026-12-07 가안) */
+let NV_ASKING=false;
+async function nvGradCheck(){ if(NV_ASKING)return; try{
+  if(!PLAN||!PLAN.nvRace||!nvInfo())return;
+  const sn=SURVEY.nvSince||'0000-00-00', asked=SURVEY.nvAsked||{};
+  const r=(RUNS||[]).filter(r=>(r.act||'run')==='run'&&(+r.sec||0)>=1800&&ldate(r.date).slice(0,10)>=sn&&!asked[r.rid||r.date]).pop(); if(!r)return;
+  NV_ASKING=true; SURVEY=Object.assign({},SURVEY,{nvAsked:Object.assign({},asked,{[r.rid||r.date]:1})}); DEV.store.set('survey',SURVEY);
+  const d0=ldate(r.date).slice(0,10), lab=d0===todayStr()?'오늘 기록':`${d0.slice(5).replace('-','.')} 기록`, P='<p style="margin:0 0 8px;line-height:1.7">';
+  const y=await askSheet({title:'쉬지 않고 뛰었나요?',html:`${P}${lab} <b>${Math.round(r.sec/60)}분</b> · ${fmtKm1(+r.km||0)}km</p>${P}걷거나 멈추지 않고 30분 넘게 계속 뛰었나요?</p><p style="margin:0;font-size:12px;color:var(--ink-3)">네 → 걷기+달리기 졸업 · 대회 준비 시작</p>`,yes:'네, 계속 뛰었어요',no:'아니요'});
+  if(!y){ NV_ASKING=false; return; }
+  SURVEY=Object.assign({},SURVEY,{nvGrad:todayStr()}); DEV.store.set('survey',SURVEY); FUT_C=null;
+  const np=makePlan({goal:PLAN.goal,start:PLAN.start,days:(SURVEY.days&&SURVEY.days.length?SURVEY.days:PLAN.days)}), t=todayStr();
+  const tt=(np.sessions||[]).find(s=>s.type==='tt'&&s.d.slice(0,10)>t);
+  const md=tt?`${tt.d.slice(5,10).replace('-','.')} ${dowOf(tt.d.slice(0,10))}`:'';
+  const y2=tt?await askSheet({title:'졸업했어요 · 실력을 잴까요?',html:`${P}30분을 쉬지 않고 달렸어요 → 걷기+달리기 졸업</p>${P}대회 일정을 짜려면 지금 실력을 알아야 해요 → 다음 달리는 날(${md})에 <b>${tt.ttKm||2}km 힘껏 뛰기(TT)</b>를 넣을까요?</p><p style="margin:0;font-size:12px;color:var(--ink-3)">TT 결과로 대회 일정과 훈련 속도(훈련 원리)를 다시 짜요</p>`,yes:'넣기',no:'나중에'}):false;
+  if(y2){ Object.keys(DIST).forEach(k=>{ if(k.slice(0,10)>t)delete DIST[k]; }); DEV.store.set('dist',DIST);
+    np.replan=true; applyPlan(np); delete PLAN.replan; DEV.store.set('plan',PLAN); BLOCK=loadPlan(); FUT_C=null;
+    try{ renderHome(); }catch(e){} try{ renderPlan(); }catch(e){} toast(`${md} ${tt.ttKm||2}km TT를 넣고 대회 일정을 짰어요`); }
+  else toast('다음 4주 일정을 짤 때 TT를 넣어요');
+  }catch(e){ console.warn('nvGrad',e); } NV_ASKING=false; }
 function daysLeft(ds){ return Math.round((Date.parse(String(ds).slice(0,10)+'T00:00:00')-Date.parse(todayStr()+'T00:00:00'))/864e5); }
 function feasible(g){
   if(!g||!g.m||!g.sec) return null;
@@ -4132,7 +4152,7 @@ function rwBuild(d,wk,lv,check){ const L=check?RW_CHECK:RW_LV[lv], segs=rwSegs(L
 /* 목표 짜기 미리 보기 중의 '처음 시작' 목표 — 저장 전이라 GOAL에 없다. 없으면 '5분쯤 달려요'를 골라도 미리 보기·저장 일정이 체크 2번으로 나왔다 */
 var START_PREVIEW=null;
 function starterState(){
-  const g=START_PREVIEW||((PLAN&&PLAN.goal&&PLAN.goal.kind==='start')?PLAN.goal:(GOAL&&GOAL.kind==='start'?GOAL:null));
+  const g=START_PREVIEW||((PLAN&&PLAN.goal&&(PLAN.goal.kind==='start'||PLAN.nvRace))?PLAN.goal:(GOAL&&GOAL.kind==='start'?GOAL:null));
   const st=(g&&g.st)||{}, can=+st.can||0;
   const rs=RUNS.filter(r=>r.rw).sort((a,b)=>String(a.date)<String(b.date)?-1:1);
   const checks=rs.filter(r=>r.rw.check&&!r.rw.recheck), needCheck=(can===0||can===2), checksN=checks.length;
@@ -4213,15 +4233,18 @@ function makePlan(opts){
               : SURVEY.days&&SURVEY.days.length?SURVEY.days:['화','목','토']).slice()
               .sort((a,b)=>((DOWIX[a]+6)%7)-((DOWIX[b]+6)%7));
   if(g&&g.kind==='start') return startPlan(opts,days);
+  if(g&&['race','finish'].includes(g.kind)&&g.m&&nvInfo()){   /* v23.25 초보자 — 대회 목표는 보관하고 걷기+달리기부터. 졸업하면 대회 일정 */
+    const sp=startPlan(opts,days); sp.goal=g; sp.nvRace=true; sp.why.unshift(`초보자 → 걷기+달리기부터 · 30분 연속 뒤 TT → ${NV_NM(g)} 대회 일정`);
+    if(!SURVEY.nvSince){ SURVEY=Object.assign({},SURVEY,{nvSince:todayStr()}); DEV.store.set('survey',SURVEY); } return sp; }
   /* 목표 짜기에서 고른 것(연습 목표·빠른 날 수·C 길의 증가율)은 같은 목표로 다시 짤 때도 그대로 — 시간 버튼 한 번에 사라지던 버그 */
   const KEEP=(!opts.fresh&&PLAN&&PLAN.opts&&PLAN.opts.keep&&JSON.stringify(PLAN.goal||null)===JSON.stringify(g||null))?PLAN.opts.keep:null;
   if(KEEP)['practiceSec','hard','growOverride'].forEach(k=>{ if(opts[k]==null&&KEEP[k]!=null)opts[k]=KEEP[k]; });
-  const twd  = SURVEY.twd||40, twe=SURVEY.twe||90, NV=!!nvInfo(), LNG=(NV&&g&&g.m>=10000&&g.m<21000)?75:150;   /* v23.23 초보자 10km 긴 날 75분 */
+  const twd  = SURVEY.twd||40, twe=SURVEY.twe||90;
   const shape= planShape(shapeKind(g), days.length);
   if(opts.hardMinus) shape.hard=Math.max(0,shape.hard-opts.hardMinus);
   if(opts.growOverride) shape.grow=opts.growOverride;
   if(opts.hard!=null) shape.hard=Math.max(0,Math.min(2,opts.hard,days.length-1));
-  if(NV) shape.hard=0;   /* v23.24 초보자 — 빠른 날 없음(NHS Couch to 5K: 걷기·달리기만, 30분 연속까지 9주). 30분 연속 달린 뒤부터 일반 규칙 */   /* 빠른 날은 주 2회까지 — 3회부터 회복이 안 된다(Seiler 80/20 · C, 사용자 결정 2026-11-02) */
+   /* 빠른 날은 주 2회까지 — 3회부터 회복이 안 된다(Seiler 80/20 · C, 사용자 결정 2026-11-02) */
   const why  = [];
   const hold=DEV.store.get('holdGrow',null);
   /* '늘리지 않기'는 고른 날부터 2주만 — 시즌 전체(미리 보기 포함)를 평평하게 만들지 않는다 */
@@ -4252,7 +4275,7 @@ function makePlan(opts){
   let gPaceSec = g ? (g.perKm || (g.sec&&g.m ? g.sec/(g.m/1000) : null)) : null;
   let ladder = null;
   const hasRec=!!(PROF.race&&PROF.race.sec);   /* 기록이 없으면 '지금'은 기본값이라 연습 기록(계단)을 만들지 않는다 — 첫날 TT 뒤 다시 */
-  if(!hasRec&&fz&&(fz.verdict==='short'||fz.verdict==='maybe')&&g.m) why.push(NV?'기록 없음 · 초보자 → 30분 연속 달리기 뒤 실력 재기':'기록 없음 → 연습 속도는 첫날 TT 뒤 다시 계산');
+  if(!hasRec&&fz&&(fz.verdict==='short'||fz.verdict==='maybe')&&g.m) why.push('기록 없음 → 연습 속도는 첫날 TT 뒤 다시 계산');
   if(hasRec&&fz&&(fz.verdict==='short'||fz.verdict==='maybe')&&g.m&&!opts.practiceSec){
     ladder = fz.ladderSec;
     gPaceSec = fz.ladderSec/(g.m/1000);
@@ -4335,7 +4358,7 @@ function makePlan(opts){
   const seaDate=(g&&(g.kind==='race'||g.kind==='finish')&&g.m)?(g.date?g.date.slice(0,10):opts.seaDate?opts.seaDate:(sameG&&PLAN.seaDate)?PLAN.seaDate:g.m>=21000?addDays(weekMonday(start.getFullYear()+'-'+pad(start.getMonth()+1)+'-'+pad(start.getDate())),16*7-1):null):null;
   if(seaDate&&!g.date) why.push('대회일 없음 → 16주 뒤로 가정');
   const SEA=seaDate?(()=>{ const D=g.m>=42000?'M':g.m>=21000?'H':g.m>=10000?'T10':'T5';
-    const P={M:{Lmax:32,taperW:3,longT:240,share:.5,wkTop:75,wkRec:'55~70',nm:'풀코스'},H:{Lmax:22,taperW:2,longT:150,share:.42,wkTop:60,wkRec:'40~55',nm:'하프'},T10:{Lmax:18,taperW:2,longT:120,share:.38,wkTop:55,wkRec:'35~50',nm:'10km'},T5:{Lmax:14,taperW:2,longT:100,share:.35,wkTop:50,wkRec:'30~45',nm:'5km'}}[D]; if(D==='T10'&&NV)P.longT=75;
+    const P={M:{Lmax:32,taperW:3,longT:240,share:.5,wkTop:75,wkRec:'55~70',nm:'풀코스'},H:{Lmax:22,taperW:2,longT:150,share:.42,wkTop:60,wkRec:'40~55',nm:'하프'},T10:{Lmax:18,taperW:2,longT:120,share:.38,wkTop:55,wkRec:'35~50',nm:'10km'},T5:{Lmax:14,taperW:2,longT:100,share:.35,wkTop:50,wkRec:'30~45',nm:'5km'}}[D];
     /* 목표 기록이 빠르면 정점 주간 거리·최장 거리도 커진다 — 전엔 풀코스 정점 75km(또는 시작 양)·최장 32km가 서브3부터 2시간까지 똑같아 속도만 달랐다(2026-11-11 요청).
        목표 기록의 VDOT로 단계를 정한다(풀코스 기준 3:20→75 · 서브3→100 · 2:43→125 · 서브2:30→150 · 2:15→175 · 2:05↓→200km). 하프 0.8 · 10km 0.7 · 5km 0.65배.
        최장: VDOT 60↑(풀 2:43) +3km, 67↑(풀 2:29) +6km. 근거는 준엘리트·엘리트 훈련 관행(C)과 '주간 거리가 많을수록 마라톤 기록이 빨랐다'(Tanda 2011 · B).
@@ -4379,7 +4402,7 @@ function makePlan(opts){
     if(SEA.D==='M') why.push('VDOT·Riegel 풀코스 예상 → 주간 거리 적으면 과대평가 (Vickers & Vertosick 2016 · B).');
     if(cap<SEA.Lmax*2&&SEA.D==='M') why.push(`⚠ 주 ${cap.toFixed(0)}km 한계 · 정점 55~70km+(관행 · C; 주간 거리가 많을수록 마라톤 기록이 빨랐다 — Tanda 2011 · B)`);
   }
-  const wantTest = needTest()&&!opts.noTest&&!NV;   /* v23.23 초보자는 첫날 TT 없음 */   /* 미리 보기 덩어리: 앞에서 TT로 이미 잴 예정이면 또 넣지 않는다 */
+  const wantTest = needTest()&&!opts.noTest;   /* 미리 보기 덩어리: 앞에서 TT로 이미 잴 예정이면 또 넣지 않는다 */
   if(wantTest) why.push(`검증된 기록 없음 → 첫날 TT ${((opts.goal&&opts.goal.m)||0)>=10000?5:2}km 전력 · 예상 기록·훈련 속도`);
 
   let prevHard=opts.prevHard?new Date(opts.prevHard+'T00:00:00'):null, hardCut=false, prevLong=planPrevLong(start,opts), testDone=false, dayCut=false, seaPrevLong=0, seaPeakLong=opts.peakLong||0, seaHist=(opts.longHist||[]).slice();
@@ -4415,7 +4438,7 @@ function makePlan(opts){
       else km=Math.max(km,pick.length*minDay); }
     /* 롱런 하나, 고강도 몇 개, 나머지는 쉬운 날 */
     const longD = pick.find(d=>IXDOW[d.getDay()]===weekendPick) || pick[pick.length-1];
-    const hardN = NV ? 0 : raceTaper ? Math.min(1,days.length>=3?(shape.hard||1):shape.hard) : taper?Math.max(0,shape.hard-1):SEA&&((phase==='base'&&wtr%2)||(phase==='peak'&&wtr%2&&(SEA.D==='M'||SEA.D==='H')))?Math.min(1,Math.max(days.length>=3?1:0,shape.hard)):SEA?Math.max(days.length>=3?1:0,shape.hard):shape.hard;   /* 주 2일이면 빠른 날 없음(planShape) — 시즌이라고 1회를 강제하면 긴 날 다음 날 인터벌이 붙었다 */
+    const hardN = raceTaper ? Math.min(1,days.length>=3?(shape.hard||1):shape.hard) : taper?Math.max(0,shape.hard-1):SEA&&((phase==='base'&&wtr%2)||(phase==='peak'&&wtr%2&&(SEA.D==='M'||SEA.D==='H')))?Math.min(1,Math.max(days.length>=3?1:0,shape.hard)):SEA?Math.max(days.length>=3?1:0,shape.hard):shape.hard;   /* 주 2일이면 빠른 날 없음(planShape) — 시즌이라고 1회를 강제하면 긴 날 다음 날 인터벌이 붙었다 */
     /* 바닥값(A-5): 역치 본 운동 20분(≈ 20×60/T km) 또는 주간 10% 중 큰 쪽 · 인터벌 3회 또는 2.4km.
        주간 거리가 작아 둘 다 넣으면 질 세션이 주간 20%를 넘길 때는 빠른 날을 1회(역치)로 줄인다 — 자극 미달 세션 둘보다 제대로 된 하나 (Daniels, C) */
     const tFloorKm=Math.round(20*60/Z.T*10)/10, iLen0=Math.max(0.4,Math.min(1.6,+(240/Z.I).toFixed(1))), iFloorKm=Math.max(2.4,3*iLen0);
@@ -4451,7 +4474,7 @@ function makePlan(opts){
     if(testD&&!(prevHard&&prevHard>testD))prevHard=testD;
     prevLong=longD;
 
-    const longCap = Math.min(ovGet().longMax||999, Math.floor(Math.min(LNG,twe)*60/midPace(PACE.long)*2)/2);   /* Daniels L 2시간 30분 · 주말에 쓸 수 있는 시간 이내 */
+    const longCap = Math.min(ovGet().longMax||999, Math.floor(Math.min(150,twe)*60/midPace(PACE.long)*2)/2);   /* Daniels L 2시간 30분 · 주말에 쓸 수 있는 시간 이내 */
     /* 한 번 거리 안전선 — 최근 30일 최장 +10%를 주마다 한 단계씩(Frandsen 2025 · B). 기록이 없으면 적용 안 함 */
     const capW = (()=>{ const c=opts.capFrom||sessionCap(); return c?Math.round(c*Math.pow(1.1,opts.capFrom?w+1:w)*2)/2:999; })();   /* capFrom = 미리 보기에서 앞 덩어리의 가장 긴 날(그만큼 뛰었다고 본다) */
     /* 달리는 날이 적으면 긴 날 몫을 키운다 — 주 30%쯤은 5~6일 뛰는 사람 기준이라, 3~4일 뛰는 사람은 그 몫으로는 주간 거리를 채울 수 없었다
@@ -4460,7 +4483,7 @@ function makePlan(opts){
     let longKm = Math.min(longCap, capW, Math.max(4, Math.round(km*lp*2)/2));
     /* 긴 날을 실제로 묶은 항 — 경고·설명이 '어느 항 때문인지'를 추측하지 않고 이 값을 읽는다 */
     const byOf=T=>{ const m=Math.min(...Object.values(T)); return ['manual','time','ladder','weekly','phase'].find(k=>T[k]!=null&&T[k]<=m+0.25)||'weekly'; };
-    let longBy=byOf({manual:ovGet().longMax||999, time:Math.floor(Math.min(LNG,twe)*60/midPace(PACE.long)*2)/2, ladder:capW, weekly:Math.max(4, Math.round(km*lp*2)/2)});
+    let longBy=byOf({manual:ovGet().longMax||999, time:Math.floor(Math.min(150,twe)*60/midPace(PACE.long)*2)/2, ladder:capW, weekly:Math.max(4, Math.round(km*lp*2)/2)});
     let longUp=true;
     if(SEA){ /* 시즌 긴 날 — 최장까지 사다리, 줄이는 주는 앞 주의 72%, 최장에 닿으면 다음 긴 날은 2/3로 쉬어 간다 */
       const pl=w===0?(opts.prevLong||longest30()||0):(seaPrevLong||0);
@@ -4510,7 +4533,7 @@ function makePlan(opts){
       const ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
       let s;
       if(d===testD){
-        { const gm=(opts.goal&&opts.goal.m)||0; let k=gm>=10000?5:2; if(capW<999&&testRun(k).dist>capW)k=2;   /* 한 번 거리 한도(+10%)를 넘는 5km TT(앞뒤 포함 9km) 대신 2km */
+        { const gm=(opts.goal&&opts.goal.m)||0; let k=(gm>=10000&&!SURVEY.nvGrad)?5:2; if(capW<999&&testRun(k).dist>capW)k=2;   /* 한 번 거리 한도(+10%)를 넘는 5km TT(앞뒤 포함 9km) 대신 2km */
           s={d:ds,wk:w+1,t:`TT ${k}km`,...testRun(k)}; }   /* 10km 이상 목표는 5km TT — 예상 기록 근거로 2km는 너무 짧다 */
       } else if(d===longD){
         s={d:ds,wk:w+1,t:`길게 ${longKm}km`,...long(longKm)}; s.longBy=longBy;
@@ -4528,7 +4551,7 @@ function makePlan(opts){
           if(mainEnd>s.segs[0].to+2){ const seg=s.segs; seg[1].to=mainEnd; seg.splice(2,0,{to:+(mainEnd+mp).toFixed(2),nm:'목표 속도',pace:[gp-3,gp+3],tol:5,hard:true});
             s.t=`길게 ${longKm}km · 후반 ${mp}km 목표 속도`; s.mpFinish=mp; } }
         if(taper)s.role=wkRole[w];
-      } else if(hardD.includes(d)&&SEA&&wkRole[w]==='줄이는 주'&&hardD.indexOf(d)===0&&phase!=='taper'&&!NV){
+      } else if(hardD.includes(d)&&SEA&&wkRole[w]==='줄이는 주'&&hardD.indexOf(d)===0&&phase!=='taper'){
         /* 시즌 점검 TT — 줄이는 주(다리가 덜 지친 주)의 첫 빠른 날. 기록으로 VDOT·모든 속도를 다시 맞춘다 (Daniels: 경기·TT로 VDOT 갱신 · Pfitzinger 중간 점검 경기, C) */
         let ttK=SEA.D==='T5'?3:5; if(capW<999&&testRun(ttK).dist>capW)ttK=testRun(3).dist<=capW?3:2; s={d:ds,wk:w+1,t:`TT ${ttK}km — 실력 점검`,...testRun(ttK),role:wkRole[w]}; s.seaTT=true; testDone=true; ttOver=Math.max(0,s.dist-hardKm);   /* 이 TT가 측정을 겸한다 — 뒤 주에 2km TT를 또 넣지 않는다 */
       } else if(hardD.includes(d)&&capW<7){
@@ -5392,7 +5415,7 @@ function renderPlan(){
         <ul>${planChecks(PLAN,BLOCK).why.map(x=>`<li>${x}</li>`).join('')}</ul></details>`+
         /* 시간 한계 같은 경고는 접어 두지 않는다 — 일정이 왜 안 늘어나는지 바로 보이게 */
         /* 경고는 한 카드로 — 원인(쓸 수 있는 시간)을 그 자리에서 바꿀 수 있게 */
-        (PLAN.imported||PLAN.starter?'':nvBox(PLAN.goal,'p')+twAskBox(PLAN.goal,SURVEY.twe||90,'p'))+
+        (PLAN.imported?'':PLAN.nvRace?nvBox(PLAN.goal,'p'):PLAN.starter?'':twAskBox(PLAN.goal,SURVEY.twe||90,'p'))+
         (()=>{ const gg=PLAN.goal||{}, W=planWarnings(PLAN,BLOCK);
           if(!W.length)return '';
           if(!PLAN.imported&&!PLAN.starter&&twAskBox(PLAN.goal,SURVEY.twe||90,'p'))return '';   /* v23.23 동의 창이 같은 내용을 쉬운 말로 */
@@ -7446,6 +7469,7 @@ function commitRun(){
   if(S.result.contOf){ contMerge(S.result.contOf); CONT=null; }   /* 이어서 뛴 조각 — 앞 기록의 판정을 합친 값으로 */
   try{ setTimeout(()=>{ try{ usagePing(true); }catch(e){} },2500); }catch(e){}
   if(!DEV.store.set('runs',RUNS))trkSaveFail('runs'); else setTimeout(()=>TRK.offload(),1500);
+  setTimeout(()=>{ try{ nvGradCheck(); }catch(e){} },1500);   /* v23.25 초보자 졸업 묻기 */
   if(S.result.shoe){const sh=SHOES.find(x=>x.name===S.result.shoe);
     if(sh){sh.km+=S.result.km;DEV.store.set('shoes',SHOES);}}
   /* 최대 심박은 30초 넘게 유지된 값만 올린다 — 광학 센서가 한 번 튄 210이 영원한 기준이 되면 안 된다 */
@@ -9352,6 +9376,7 @@ function basisCommit(c){
       if(cand){ const a=near.d, b=cand.d; near.d=b.slice(0,10)+a.slice(10); cand.d=a.slice(0,10)+b.slice(10); L.sort((x,y)=>x.d<y.d?-1:1); DEV.store.set('plan',PLAN); BLOCK=loadPlan(); } } }
   FUT_C=null; DEV.store.del?DEV.store.del('basisPend'):DEV.store.set('basisPend',null);
   if(typeof paintProf==='function')try{ paintProf(); }catch(e){}
+  try{ if(PLAN&&PLAN.sessions&&PLAN.sessions.length)setTimeout(()=>toast('새 실력으로 일정을 다시 짰어요 · 훈련 속도도 바뀌었어요(훈련 원리)'),1800); }catch(e){}
 }
 const basisPend=()=>{ try{ const p=DEV.store.get('basisPend',null); return p&&p.m&&p.sec?p:null; }catch(e){ return null; } };
 /* 슬롯 숫자 — 칸마다 0~9를 몇 바퀴 돈 뒤 새 숫자에 멈춘다. 처음엔 지금 숫자를 보여준다 */
@@ -9671,6 +9696,7 @@ const GSTEP=[
    AERO_PREVIEW = GB.d.kind==='aero' ? GB.d.aero : null; ovApply();
    START_PREVIEW = GB.d.kind==='start' ? gGoal() : null;
    if(GB.d.kind==='start'){ const p=GB.p=makePlan(gOpts()); return startReview(p); }
+   if(['race','finish'].includes(GB.d.kind)&&nvInfo()){ const p=GB.p=makePlan(gOpts()); return nvBox(g,'g')+startReview(p); }   /* v23.25 초보자 → 걷기+달리기 */
    const p=GB.p=makePlan(gOpts());
    let head='';
    if(fz0&&!(PROF.race&&PROF.race.sec)){
@@ -9712,8 +9738,8 @@ const GSTEP=[
    const showT=W.length||((GB.d.m||0)>=21000&&['race','finish'].includes(GB.d.kind));
    const warnBox=showT?`<div class="note${W.length?'':' green'}" style="margin:0 0 12px;line-height:1.65;font-size:12px">${W.length?`<b>⚠ 설정 한계</b><ul style="margin:6px 0 0;padding-left:18px">${W.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<b>시간 제한 없음</b>'}
      <div style="margin-top:8px;font-weight:700">1회 시간 — 탭 시 재생성</div>${tmw('twd',TCH('twd'),SURVEY.twd||40)}${tmw('twe',TCH('twe'),SURVEY.twe||90)}</div>`:'';
-   const nvB=nvBox(g,'g'), twB=twAskBox(g,SURVEY.twe||90,'g'); if(nvB&&fz0&&!(PROF.race&&PROF.race.sec))head='';   /* v23.23 */
-   return autoBanner()+nvB+twB+(twB?'':warnBox)+head+gAdjBox(p,fz)+gOvBox()+
+   const twB=twAskBox(g,SURVEY.twe||90,'g');
+   return autoBanner()+twB+(twB?'':warnBox)+head+gAdjBox(p,fz)+gOvBox()+
      `<div class="card tight" style="margin-top:12px"><div class="meta" style="margin-bottom:6px">주간 거리 (km)</div>
         <div style="display:flex;align-items:flex-end">${wkRow}</div></div>
       <div class="lbl" style="margin:16px 0 8px">첫 주</div>
@@ -10790,7 +10816,7 @@ document.addEventListener('click',async e=>{ const q=k=>e.target.closest('[data-
     if(!await ask(`'${r.name}'(${UPR_NM(r.m)} ${r.date.slice(5).replace('-','.')})을(를) 지금 목표로 할까요?\n하던 목표는 '잠시 멈춤'으로 남아요.`,'목표로'))return;
     uprUndo(r.id); if(uprAdvance(r.id)){ try{ go('plan'); }catch(e){} } return; } });
 function planFixNow(){ try{ if(!PLAN||!PLAN.sessions)return; const sig=()=>PLAN.sessions.map(x=>x.d+x.type).join('|'), b=sig(); planFix(PLAN); if(sig()!==b){ DEV.store.set('plan',PLAN); BLOCK=loadPlan(); try{ renderHome(); }catch(e){} } }catch(e){} }
-setTimeout(()=>{ uprAdvance(); planAutoNext(); planFixCut(); capNear(); planFixNow(); if(nvFixTT()){ try{ renderHome(); }catch(e){} try{ renderPlan(); }catch(e){} } },0);
+setTimeout(()=>{ uprAdvance(); planAutoNext(); planFixCut(); capNear(); planFixNow(); if(nvFixTT()){ try{ renderHome(); }catch(e){} try{ renderPlan(); }catch(e){} } setTimeout(()=>{ try{ nvGradCheck(); }catch(e){} },1200); },0);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!(typeof S!=='undefined'&&S.running)){ uprAdvance(); planAutoNext(); planFixCut(); capNear(); planFixNow(); if(nvFixTT()){ try{ renderHome(); }catch(e){} try{ renderPlan(); }catch(e){} } } });
 
 function decLog(kind,title,why,choice,extra){
@@ -16736,7 +16762,6 @@ function planChecks(P,blk){
   const g=(P&&P.goal)||{}, A=(blk||[]).concat(planFutureOf(P,blk)), F=planFacts(A), W=[], why=[], twe=SURVEY.twe||90, twd=SURVEY.twd||40;
   const D=g.m>=42000?'M':g.m>=21000?'H':g.m>=10000?'T10':g.m?'T5':null;
   let R={M:{L:32,rec:55,nm:'풀코스',lt:240},H:{L:22,rec:40,nm:'하프',lt:150},T10:{L:18,rec:35,nm:'10km',lt:120},T5:{L:14,rec:30,nm:'5km',lt:100}}[D];
-  if(R&&D==='T10'&&nvInfo())R=Object.assign({},R,{lt:75,L:Math.floor(75*60/midPace(PACE.long)*2)/2});   /* v23.23 초보자 10km — 긴 날 최장 75분 */
   (P.why||[]).forEach(x=>{ if(whyDyn().some(r=>r.test(x)))return; if(/^⚠/.test(x))W.push(x.replace(/^⚠\s*/,'').replace(/ — 플랜 → 전체 고치기에서 주말 시간을 늘리면 바로 다시 짭니다\./,'.')); else why.push(x); });
   /* 횟수 — 설명의 '주 N번'과 화면 일정의 실제 횟수가 다르면 실제로 맞춘다(하루 최소 거리·빠른 날 상한 때문에 줄어든 주) */
   { const B=(blk||[]).filter(x=>x.type!=='off'), ms=[...new Set(B.map(x=>weekMonday(x.d)))];
@@ -17047,7 +17072,7 @@ document.addEventListener('click',e=>{
   const px=e.target.closest('[data-plwarn-x]'); if(px){ DEV.store.set('plWarnOff',px.dataset.plwarnX); try{ renderPlan(); }catch(x){} toast('알림을 지웠어요 · 내용이 바뀌면 다시 알려요'); return; }
   if(e.target.closest('[data-g2half]')){ goalStart(); GB.d.m=21097; GB.d.sec=null; try{ gPaint(); }catch(x){} toast('하프 · 목표 기록 입력'); return; }
   { const nvo=e.target.closest('[data-nvoff]'); if(nvo){ SURVEY=Object.assign({},SURVEY,{notNovice:true}); DEV.store.set('survey',SURVEY); FUT_C=null;
-      if(nvo.dataset.nvoff==='g'){ GB.p=null; try{ gPaint(); }catch(x){} } else { if(PLAN&&PLAN.sessions&&!PLAN.imported&&!PLAN.starter)replanRest(); renderPlan(); toast('일반 훈련 일정으로 다시 짰어요'); } return; }
+      if(nvo.dataset.nvoff==='g'){ GB.p=null; try{ gPaint(); }catch(x){} } else { if(PLAN&&PLAN.sessions&&!PLAN.imported&&(!PLAN.starter||PLAN.nvRace))replanRest(); renderPlan(); try{ renderHome(); }catch(x){} toast('대회 훈련 일정으로 다시 짰어요'); } return; }
     const tok=e.target.closest('[data-twok]'); if(tok){ const [c,v]=tok.dataset.twok.split(':'); SURVEY=Object.assign({},SURVEY,{twe:+v}); DEV.store.set('survey',SURVEY); FUT_C=null;
       if(c==='g'){ GB.p=null; try{ gPaint(); }catch(x){} } else { if(PLAN&&PLAN.sessions&&!PLAN.imported&&!PLAN.starter)replanRest(); renderPlan(); toast(`주말 ${fmtHM(+v*60)}으로 다시 짰어요`); } return; }
     const tno=e.target.closest('[data-twno]'); if(tno){ const q=tno.dataset.twno, i=q.indexOf(':'); SURVEY=Object.assign({},SURVEY,{twNo:q.slice(i+1)}); DEV.store.set('survey',SURVEY);
