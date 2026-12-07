@@ -3109,7 +3109,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.26';
+const APPVER='23.27';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -3891,6 +3891,10 @@ async function devKicked(d){ if(FB._kick||(typeof S!=='undefined'&&S.running))re
 /* 쓰는 중 표시 — 동기화할 때 마지막 사용 시각을 고친다(5분에 한 번까지) */
 function devBeat(u){ try{ const d=FB._devD; if(!u||u.email===DEV_ADMIN||!d||d.iid!==devIid())return; if(Date.now()-(+d.at||0)<5*60000)return;
   devRef(u).set({at:Date.now()},{merge:true}).catch(()=>{}); }catch(e){} }
+/* v23.27 뛴 날의 훈련 — 기록에 그때 뛴 훈련(type·title)이 적혀 있다. 일정을 다시 짜 그날 칸이 비거나 바뀌어도(지난 일정 보관본의 다른 훈련 포함)
+   이 기록의 훈련을 그대로 보여 준다 — 같은 기록이 홈 '기본 상태 체크', 플랜 '쉬는 날 · 프리런', 주간 줄 'TT'로 셋 다 달랐다(실제 폰 2026-12-07) */
+function runSessOn(ds){ try{ const r=(RUNS||[]).filter(r=>isRun(r)&&ldate(r.date).slice(0,10)===ds&&r.type&&r.type!=='free'&&TYPES[r.type]&&String(r.planId||'').slice(0,10)===ds).sort((a,b)=>(+b.km||0)-(+a.km||0))[0];
+  return r?{d:r.planId,type:r.type,t:r.title||tm(r.type),dist:+r.km||0,fromRun:1}:null; }catch(e){ return null; } }
 function daysLeft(ds){ return Math.round((Date.parse(String(ds).slice(0,10)+'T00:00:00')-Date.parse(todayStr()+'T00:00:00'))/864e5); }
 function feasible(g){
   if(!g||!g.m||!g.sec) return null;
@@ -11689,11 +11693,11 @@ function renderHome(){ try{ watchFix1201(); }catch(e){} try{ contRejudge1203(); 
 /* v22.67 결정1·3 — 이번 주 7칸(플랜 화면과 같은 훈련 종류 색) · 다음/목표 · 더 보기(그 자리에서 펼침) */
 var HOME_MORE=false;
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-hmore]'); if(!b)return; HOME_MORE=b.dataset.hmore==='1'; try{ renderHome(); }catch(err){} });
-const WK_SHORT={recovery:'회복',easy:'이지',long:'LSD',tt:'TT',free:'프리런',threshold:'템포',interval:'인터벌',rep:'반복',goalpace:'목표',mpace:'목표',stride:'질주',hill:'언덕'};
+const WK_SHORT={recovery:'회복',easy:'이지',long:'LSD',tt:'TT',free:'프리런',threshold:'템포',interval:'인터벌',rep:'반복',goalpace:'목표',mpace:'목표',stride:'질주',hill:'언덕',check:'체크',runwalk:'걷+달'};   /* v23.27 걷기+달리기 과정 — 빠져서 'check'·'runwalk'가 영어로 보였다(사용자 고른 다안) */
 function homeWeekCard(){ try{
   const t=todayStr(), mon=weekMonday(t); weekStrip(); const W=WEEK_PCT;
   const wkKm=RUNS.filter(r=>isRun(r)&&weekMonday(ldate(r.date).slice(0,10))===mon).reduce((a,r)=>a+(+r.km||0),0);
-  const cells=[0,1,2,3,4,5,6].map(i=>{ const d=addDays(mon,i), s=BLOCK.find(x=>x.d.slice(0,10)===d&&x.type!=='off')||pastSessOn(d);
+  const cells=[0,1,2,3,4,5,6].map(i=>{ const d=addDays(mon,i), s=runSessOn(d)||BLOCK.find(x=>x.d.slice(0,10)===d&&x.type!=='off')||pastSessOn(d);
     const ran=RUNS.some(r=>isRun(r)&&ldate(r.date).slice(0,10)===d), st=dayStatus(d), done=ran||['kept','free','over','under'].includes(st);
     const ty=s?s.type:(ran?'free':null), col=ty?typeCol(ty):'', nm=ty?(WK_SHORT[ty]||String(tm(ty)||'').replace(/런$/,'')):'';
     let cls='', lab='쉼';
@@ -16699,7 +16703,8 @@ function planListHTML0(src,monsIn){
     const done=[0,1,2,3,4,5,6].reduce((a,k)=>a+ranOn(addDays(mon,k)),0);
     const role=(items.find(x=>x.role)||{}).role, cur=t>=mon&&t<=sun, past=sun<t;
     const max=Math.max(1,...items.map(x=>DIST[x.d]||x.dist||0));
-    const rows=[0,1,2,3,4,5,6].map(k=>{ const ds=addDays(mon,k), list=items.filter(x=>x.d.slice(0,10)===ds&&x.type!=='off');
+    const rows=[0,1,2,3,4,5,6].map(k=>{ const ds=addDays(mon,k); let list=items.filter(x=>x.d.slice(0,10)===ds&&x.type!=='off');
+      if(!list.length&&ds<=t){ const rs=runSessOn(ds); if(rs)list=[Object.assign({wk:wkRaw},rs)]; }   /* v23.27 뛴 날은 기록의 훈련 */
       const dn=`<span class="pd-dt${ds===t?' t':''}"><b>${+ds.slice(8,10)}</b><i>${dowOf(ds)}</i></span>`;
       const freeKm=ranOn(ds);
       { const gg=(PLAN&&PLAN.goal)||GOAL; if(!list.length&&gg&&gg.date&&gg.date.slice(0,10)===ds) return `<div class="pd-row race">${dn}<span class="pd-rest" style="color:var(--bad-ink);font-weight:700">★ 대회 — ${gg.m?gdLabel(gg.m):''}${gg.sec?' '+fmtClock(gg.sec):''}</span></div>`; }
@@ -16912,7 +16917,7 @@ function planGridHTML(){
   let rows=mons.map((mon,wi)=>{ const items=BLOCK.filter(x=>weekMonday(x.d)===mon&&x.type!=='off');
     const wkm=items.reduce((a,x)=>a+sKm(x),0), wst=mon<tw?'past':mon===tw?'now':'';
     const dn=items.filter(x=>RUNS.some(r=>r.planId===x.d)).length;
-    const cells=[0,1,2,3,4,5,6].map(k=>{ const ds=addDays(mon,k), L=items.filter(x=>x.d.slice(0,10)===ds);
+    const cells=[0,1,2,3,4,5,6].map(k=>{ const ds=addDays(mon,k); let L=items.filter(x=>x.d.slice(0,10)===ds); if(!L.length&&ds<=t){ const rs=runSessOn(ds); if(rs)L=[rs]; }
       if(!L.length)return g&&g.date&&g.date.slice(0,10)===ds?`<td><div class="pg-s" style="--tc:#C2410C"><i>${+ds.slice(8,10)}</i><b>★ 대회</b><span>${g.m?gdLabel(g.m):''}</span></div></td>`:(()=>{ const ok=ds<=t&&!!(RESTLOG[ds]&&RESTLOG[ds].closed);   /* 주별 목록의 '☾ 점수 ✓'와 같은 기준 */ return `<td class="r${ds===t?' t':ds<t?' past':''}${ok?' kept':''}"><i>${ds===t?'오늘':+ds.slice(8,10)}</i><span>${tm('off')}</span></td>`; })();
       return `<td>${L.map(x=>{ const i=BLOCK.indexOf(x), v=sessionOf(i)||x, T=TYPES[x.type]||{}, km=DIST[x.d]||x.dist, did=RUNS.some(r=>r.planId===x.d);
         const lab=PSHORT[x.type]||String(v.t||'').split(' ')[0];
@@ -16923,7 +16928,7 @@ function planGridHTML(){
   /* 지난 4주들 — 다시 짜도 사라지지 않는다(PLAN.past). 보기만, 뛴 날 ✓ · 놓친 날 표시 */
   { const P=(PLAN&&PLAN.past)||[], pm=[...new Set(P.map(x=>weekMonday(x.d)))].filter(m=>!mons.includes(m)).sort();
     const prow=pm.map(mon=>{ const items=P.filter(x=>weekMonday(x.d)===mon), wkm=items.reduce((a,x)=>a+(+x.dist||0),0), dn=items.filter(x=>RUNS.some(r=>r.planId===x.d)).length;
-      const cells=[0,1,2,3,4,5,6].map(k=>{ const ds=addDays(mon,k), L=items.filter(x=>String(x.d).slice(0,10)===ds);
+      const cells=[0,1,2,3,4,5,6].map(k=>{ const ds=addDays(mon,k); let L=items.filter(x=>String(x.d).slice(0,10)===ds); { const rs=runSessOn(ds); if(rs&&(!L.length||L[0].type!==rs.type))L=[rs]; }
         if(!L.length){ const ok=!!(RESTLOG[ds]&&RESTLOG[ds].closed)||dayStatus(ds)==='restKept'; return `<td class="r past${ok?' kept':''}"><i>${+ds.slice(8,10)}</i><span>${tm('off')}</span></td>`; }   /* 지금 주 표와 같은 기준 — 마감한 쉬는 날 표시 */
         return `<td>${L.map(x=>{ const did=RUNS.some(r=>r.planId===x.d), lab=PSHORT[x.type]||String(x.t||'').split(' ')[0];
           return `<div class="pg-s${did?' did':' miss'}" style="--tc:${(TYPES[x.type]||{}).col||'#5B2D86'}"><i>${+ds.slice(8,10)}</i><b class="${lab.length>3?'lg':''}">${pgName(lab)}</b><span>${pgU(x.dist?fmtKm1(x.dist)+'km':'')}</span></div>`; }).join('')}</td>`; }).join('');
@@ -16932,7 +16937,7 @@ function planGridHTML(){
   /* 4주 뒤 — 미리 보기(점선). 목표일까지 */
   const F=planFuture(), fm=[...new Set(F.map(x=>weekMonday(x.d)))].sort();
   const frows=fm.map((mon,wi)=>{ const items=F.filter(x=>weekMonday(x.d)===mon&&x.type!=='off'), wkm=items.reduce((a,x)=>a+(x.dist||0),0);
-    const cells=[0,1,2,3,4,5,6].map(k=>{ const ds=addDays(mon,k), L=items.filter(x=>x.d.slice(0,10)===ds);
+    const cells=[0,1,2,3,4,5,6].map(k=>{ const ds=addDays(mon,k); let L=items.filter(x=>x.d.slice(0,10)===ds); if(!L.length&&ds<=t){ const rs=runSessOn(ds); if(rs)L=[rs]; }
       if(!L.length)return g&&g.date&&g.date.slice(0,10)===ds?`<td><div class="pg-s" style="--tc:#C2410C"><i>${+ds.slice(8,10)}</i><b>★ 대회</b><span>${g.m?gdLabel(g.m):''}</span></div></td>`:`<td class="r"><i>${+ds.slice(8,10)}</i><span>${tm('off')}</span></td>`;
       return `<td>${L.map(x=>`<div class="pg-s fu" style="--tc:${(TYPES[x.type]||{}).col||'#5B2D86'}"><i>${+ds.slice(8,10)}</i><b class="${(PSHORT[x.type]||'').length>3?'lg':''}">${pgName(PSHORT[x.type]||String(x.t).split(' ')[0])}</b><span>${pgU((x.dist?fmtKm1(x.dist)+'km':'')+(x.reps>1&&x.repLen?`<br>${kmLab(x.repLen)}×${x.reps}`:x.reps===1&&x.repLen?`<br>${kmLab(x.repLen)} 이어서`:''))}</span></div>`).join('')}</td>`; }).join('');
     return `<tr class="fu"><th><b>${wkLab(mon,'주')}</b><span>${fmtKm1(wkm)}km</span></th>${cells}</tr>`; }).join('');
