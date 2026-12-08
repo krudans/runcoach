@@ -241,6 +241,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:var(--ink);bac
 .icbtn .bdg{position:absolute;top:-7px;right:-9px;min-width:19px;height:19px;box-sizing:border-box;background:var(--alarm);color:#fff;font-size:11px;
   font-weight:700;border-radius:999px;padding:0 5px;font-family:var(--num);line-height:19px;text-align:center;border:2px solid var(--bg)}
 #bellWrap{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;background:none;border:none;cursor:pointer}
+#bellWrap .bdg{top:4px;right:2px}   /* v23.40 종 그림 오른쪽 위에 겹치게 — 누르는 칸이 44px로 커진 뒤에도 칸 위끝(-7px)에 붙어 종에서 떨어지고 화면 위로 잘렸다 */
 #bellWrap.on{color:var(--accent)}
 #bellWrap.ring svg{animation:bellring .9s ease-in-out 2;transform-origin:50% 10%}
 @keyframes bellring{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}
@@ -827,6 +828,29 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:var(--ink);bac
 .mile{padding:14px 16px}.mile-odo{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .mile-hd{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;font:inherit;color:var(--ink);text-align:left;padding:0;cursor:pointer}.mile-hd .mile-odo{flex:none;gap:4px}.mile-hd .mile-odo>b{font-size:32px}.mile-hd .mile-odo span{font-size:13px}.mile-hd>i{flex:1;min-width:0;font-style:normal;font-size:13px;color:var(--ink-2);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mile-chev{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--panel-2);color:var(--ink-2)}.mile-more{margin-top:12px}.mile-odo>b{font-size:44px;font-weight:700;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}.mile-odo i b{color:var(--ink);font-weight:700}.mile-odo span{font-size:14px;font-weight:700;color:var(--ink-3)}.mile-odo i{flex-basis:100%;font-style:normal;font-size:12px;color:var(--ink-3);font-weight:700;margin-top:2px}
 .mtab{display:flex;gap:6px;margin:0 0 12px}.mtab button{flex:1}
+.gft{position:fixed;inset:0;z-index:700;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;overflow:hidden;background:rgba(20,8,32,.12)}
+.gft.dim{background:rgba(30,12,48,.88)}.gft canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gft-k{font-size:15px;opacity:.85;margin-bottom:6px}.gft-t{font-size:26px;font-weight:700;margin-bottom:22px}.gft-s{margin-top:24px;font-size:15px;opacity:.85}
+.gft-box{background:none;border:0;padding:0;cursor:pointer;animation:gftShake 1.6s ease-in-out infinite}
+@keyframes gftShake{0%,62%,100%{transform:rotate(-6deg)}70%{transform:rotate(5deg)}78%{transform:rotate(-9deg)}86%{transform:rotate(6deg)}94%{transform:rotate(-6deg)}}
+.gft-fb{position:absolute;opacity:.85;transform:rotate(var(--r));animation:gftFloat 3.2s ease-in-out infinite alternate;pointer-events:none}
+@keyframes gftFloat{from{translate:0 0}to{translate:0 -18px}}
+.gft-c{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:-30px}
+.gft-glow{position:absolute;top:-50px;width:290px;height:290px;border-radius:50%;background:radial-gradient(circle,rgba(242,201,76,.55),rgba(242,201,76,0) 65%);pointer-events:none}
+.gft-md{position:relative;animation:gftPop .75s cubic-bezier(.2,1.6,.4,1) both}@keyframes gftPop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.gft-card{position:relative;margin-top:14px;background:rgba(42,22,56,.92);border-radius:18px;padding:14px 22px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:gftPop .6s .25s both}
+.gft-en{font-size:13px;color:#F2C94C;font-weight:700;letter-spacing:.16em}.gft-nm{font-size:26px;font-weight:700;margin-top:2px}.gft-sub{font-size:14px;margin-top:6px;opacity:.88}
+.gft-act{position:absolute;bottom:calc(112px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
+.gft-act button{background:#2A1638;border:2px solid #E0457B;color:#fff;font-weight:700;font-size:16px;padding:13px 26px;border-radius:999px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}
+.gft-tip{position:absolute;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:12px;color:#2A1638;background:rgba(255,255,255,.85);padding:3px 10px;border-radius:999px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.gft-box,.gft-fb,.gft-md,.gft-card{animation:none}}
+.mdb-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 2px 12px}.mdb-h b{font-size:16px}.mdb-h span{font-size:12px;color:var(--ink-3)}
+.mdb-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mdb-c{display:flex;flex-direction:column;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 6px 10px;color:var(--ink);font:inherit;cursor:pointer}
+.mdb-c b{font-weight:700;font-size:13px;margin-top:6px}.mdb-c i{font-style:normal;font-size:11px;color:var(--ink-3)}.mdb-c em{font-style:normal;font-size:11px;margin-top:6px;color:var(--accent);font-weight:700}
+.mdb-c.empty{background:var(--panel-2);border:1.5px dashed var(--line);min-height:132px;cursor:default}
+.mdb-n{margin-top:14px;background:var(--panel-2);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.7}.mdb-n span{color:var(--ink-3);font-size:12px}
+
 .ld-host{min-height:120px}.ld-wait,.ld-empty{padding:28px 8px;text-align:center;font-size:13px;color:var(--ink-2)}
 .ld-card{border-radius:16px;overflow:visible;background:var(--panel-2)}.ld-map{position:relative;height:300px;background:#1B1B1B;overflow:hidden}#ldHost .ld-map{position:sticky;top:0;z-index:6;border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,.5)}.ld-cv{position:relative;display:block;width:100%;height:100%;touch-action:none}.ld-ml{position:absolute;inset:0}.ld-ml canvas{display:block;outline:none}.ld-zm{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:rgba(20,20,20,.85);border:1px solid rgba(255,255,255,.18)}.ld-zm button{width:34px;height:34px;border:0;background:none;color:#fff;font:700 20px/1 system-ui;padding:0}.ld-zm button+button{border-top:1px solid rgba(255,255,255,.18)}.ld-tag{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:700;pointer-events:none}.ld-replay{position:absolute;left:10px;bottom:10px;border:0;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.95);color:#4B2D7A;font:inherit;font-size:12px;font-weight:700}.ld-row.on{background:rgba(155,107,224,.18);border-radius:10px;box-shadow:inset 0 0 0 2px var(--ink);padding-left:8px;padding-right:8px}.ld-row.on i{font-size:0}.ld-row.on i::after{content:'●';font-size:12px}.ld-hint{padding:6px 12px 0;font-size:12px;color:var(--ink-2)}.ld-chips2{padding-top:6px}.ld-chips2 button{font-size:11px}.ld-zt{flex:none;border-radius:999px;background:#fff;color:#4B2D7A;border:1px solid var(--line);font-size:11px;font-weight:700;padding:2px 7px}.ld-sort{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.ld-sort button{border:0;background:none;color:var(--ink-2);font:inherit;font-size:12px;font-weight:700;padding:4px 10px}.ld-sort button.on{background:var(--ink);color:var(--bg)}.ld-gh{padding:10px 0 4px;font-size:12px;font-weight:700;color:var(--ink-2)}.ld-osm{position:absolute;right:6px;bottom:44px;font-size:10px;line-height:14px;padding:0 4px;background:rgba(0,0,0,.55);color:rgba(255,255,255,.78);pointer-events:none}.ld-map .kmap{width:100%;height:100%}.ld-svg{display:block;width:100%;height:100%}
 .ld-chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 0;scrollbar-width:none}.ld-chips::-webkit-scrollbar{display:none}
@@ -3111,7 +3135,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.39';
+const APPVER='23.42';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -4133,9 +4157,10 @@ async function renderRaces(host){
     <div class="rc-f">${[['','전체'],['풀','풀코스'],['하프','하프'],['10km','10km'],['5km','5km']].map(([k,l])=>`<button type="button" data-rcc="${k}" class="${RCF.c===k?'on':''}">${l}</button>`).join('')}</div>
     <div class="rc-f">${years.length>1?years.map(y=>`<button type="button" data-rcy="${y}" class="${RCF.y===y?'on':''}">${y}년</button>`).join(''):''}${[['','전국'],['cap','수도권'],['oth','지방']].map(([k,l])=>`<button type="button" data-rcr="${k}" class="${RCF.reg===k?'on':''}">${l}</button>`).join('')}</div>
     <div class="rc-f2"><select id="rcArea"><option value="">${RCF.reg==='cap'?'수도권 전체':RCF.reg==='oth'?'지방 전체':'모든 지역'}</option>${areas.map(a=>`<option${RCF.a===a?' selected':''}>${a}</option>`).join('')}</select><input id="rcQ" type="search" placeholder="대회 이름 · 장소" value="${ESC(RCF.q)}"></div>`;
-  if(!L.length) h+='<div class="rc-meta" style="padding:14px 2px">해당 대회 없음</div>';
-  let lastM='';
-  L.slice(0,RCF.n).forEach(r=>{ const m=r.date.slice(0,7); if(m!==lastM){ lastM=m; h+=`<div class="rc-m">${+m.slice(0,4)}년 ${+m.slice(5)}월</div>`; }
+  /* v23.41 신청한 대회(목표 대회 포함)는 거르기와 상관없이 늘 맨 위 따로 묶음(사용자 다안) — 아래 목록에서는 빼서 두 번 나오지 않게 */
+  const regOf=r=>{ try{ const ms=r.courses.map(rcM).filter(Boolean); return uprAll().find(u=>u.rc===r.id||(!u.rc&&u.date===r.date&&(u.name===r.name||ms.includes(+u.m)))); }catch(e){ return null; } };
+  const MY=all.filter(r=>(goalD&&goalD.slice(0,10)===r.date)||regOf(r)), L2=L.filter(r=>!MY.includes(r));
+  const card=r=>{ let h='';
     const dd=Math.round((Date.parse(r.date)-Date.parse(t))/864e5), open=RCF.x===r.id, mine=goalD&&goalD.slice(0,10)===r.date;
     /* 신청한 대회 표시(v21.90) — 전엔 '신청한 대회에 추가'를 눌러도 이 목록엔 표시가 없어, 넣었는지 알 수 없었다(2026-11-22 인천 K마라톤).
        찾은 대회에서 넣은 것은 rc(대회 id)로, 예전에 넣은 것은 같은 날 + 이 대회 코스 안의 거리로 맞춘다 */
@@ -4146,8 +4171,12 @@ async function renderRaces(host){
       ${open?`<div class="rc-x">${r.host?`주최 ${ESC(r.host)}`:''}${r.tel?` · ☎ ${ESC(r.tel)}`:''}
         <div class="rc-b">${r.view?`<a href="${ESC(r.view)}" target="_blank" rel="noopener">대회 정보(원본)</a>`:''}${r.home?`<a href="${ESC(r.home)}" target="_blank" rel="noopener">홈페이지</a>`:''}
         ${r.courses.filter(c=>RC_DIST[c.replace(/코스$/,'')]||RC_DIST[c]).map(c=>`<button type="button" class="go" data-rcg="${ESC(r.id)}" data-rcm="${RC_DIST[c.replace(/코스$/,'')]||RC_DIST[c]}">${c==='풀'?'풀코스':ESC(c)}로 목표 설정</button>`).join('')}
-        ${(()=>{ const ms=r.courses.map(rcM).filter(Boolean); return reg?`<button type="button" class="go" disabled>신청한 대회에 있음 ✓</button>`:ms.length?`<button type="button" class="go" data-rcu="${ESC(r.id)}" data-rcm="${Math.max(...ms)}">신청한 대회에 추가</button>`:''; })()}</div></div>`:''}</div>`; });
-  if(L.length>RCF.n) h+=`<button type="button" class="btn sm ghost" data-rcmore="1" style="margin:6px 0 0">더 보기 (${L.length-RCF.n}개)</button>`;
+        ${(()=>{ const ms=r.courses.map(rcM).filter(Boolean); return reg?`<button type="button" class="go" disabled>신청한 대회에 있음 ✓</button>`:ms.length?`<button type="button" class="go" data-rcu="${ESC(r.id)}" data-rcm="${Math.max(...ms)}">신청한 대회에 추가</button>`:''; })()}</div></div>`:''}</div>`; return h; };
+  if(MY.length) h+=`<div class="rc-m" style="color:var(--accent)">★ 신청한 대회 ${MY.length}개</div>`+MY.map(card).join('');
+  if(!L2.length) h+='<div class="rc-meta" style="padding:14px 2px">해당 대회 없음</div>';
+  let lastM='';
+  L2.slice(0,RCF.n).forEach(r=>{ const m=r.date.slice(0,7); if(m!==lastM){ lastM=m; h+=`<div class="rc-m">${+m.slice(0,4)}년 ${+m.slice(5)}월</div>`; } h+=card(r); });
+  if(L2.length>RCF.n) h+=`<button type="button" class="btn sm ghost" data-rcmore="1" style="margin:6px 0 0">더 보기 (${L2.length-RCF.n}개)</button>`;
   el.innerHTML=h;
   const ar=el.querySelector('#rcArea'); if(ar)ar.onchange=()=>{ RCF.a=ar.value; RCF.n=40; renderRaces(); };
   const qi=el.querySelector('#rcQ'); if(qi)qi.onchange=()=>{ RCF.q=qi.value; RCF.n=40; renderRaces(); };
@@ -5287,9 +5316,10 @@ async function appBack(){
   /* v23.08 크리스탈 영상 창 · 레벨 전체 창(마일리지 창 위에 뜸) — 그 창부터 닫는다. 전엔 아래 마일리지 창이 먼저 닫히고, 레벨 창이 '가지런을 닫을까요?'를 가려 뒤로 세 번째에 앱이 꺼졌다(사용자 2026-12-06) */
   { const v=$('lvVid'); if(v){ v.remove(); return; } const l=$('lvSheet'); if(l){ l.remove(); return; } }
   /* 땅 얻은 날 장면 창(마일리지 창 위에 뜸) — 그 창부터 닫는다. 전엔 아래 마일리지 창이 먼저 닫혀 장면 창만 홈 위에 남았다 */
+  { if($('gftOv')){ gftClose(); return; } }   /* v23.42 선물·축하 화면은 뒤로 한 번에 닫힘 */
   { const sc=$('ldScene'); if(sc&&!sc.hidden){ const x=sc.querySelector('.ld-x'); if(x)x.click(); else sc.hidden=true; return; } }
   /* 마일리지 창의 땅따먹기 칸 — 뒤로 한 번은 거리 칸으로(고른 그림 가안), 한 번 더 누르면 창이 닫힌다 */
-  { const ts=$('tileSheet'), lt=ts&&!ts.hidden&&ts.querySelector('[data-mtab="land"].on'); if(lt){ const d=ts.querySelector('[data-mtab="dist"]'); if(d){ d.click(); return; } } }
+  { const ts=$('tileSheet'), lt=ts&&!ts.hidden&&ts.querySelector('[data-mtab="land"].on,[data-mtab="medal"].on'); if(lt){ const d=ts.querySelector('[data-mtab="dist"]'); if(d){ d.click(); return; } } }
   /* 안드로이드 뒤로 가기 — 아래에서 올라온 창이 열려 있으면 그 창부터 닫는다(전엔 창이 남은 채 화면만 바뀌거나 아무 일도 없었다) */
   { const open=[...document.querySelectorAll('.msheet')].filter(x=>!x.hidden); const sh=open[open.length-1];
     if(sh){ const x=sh.querySelector('[aria-label="닫기"],.ms-hd button'); if(x)x.click(); else sh.dispatchEvent(new MouseEvent('click',{bubbles:true}));
@@ -11822,7 +11852,7 @@ function tileOpen(k){
   else if(k==='goal') body=goalCard(true)+`<div class="mile-act" style="margin-top:12px"><button type="button" class="btn ghost" data-tilego="plan">플랜 전체 보기</button><button type="button" class="btn ghost" data-mygoal="1">목표 고치기</button></div>`;
   else if(k==='week'){ WSD_OPEN=false; body=weekStrip({full:1,fold:1}); }
   else if(k==='rec') body=outlookChart()+rlogCard();
-  else if(k==='mile') body=`<div class="per mtab"><button type="button" class="on" data-mtab="dist">거리</button><button type="button" data-mtab="land">땅따먹기</button></div><div data-mpane="dist">${lvBlock()+mileCard({open:true})}</div><div data-mpane="land" hidden>${landTabHTML()}</div>`;   /* v22.87 다안 — 맨 위 '거리 | 땅따먹기' */   /* 러닝 마일리지를 누르면 레벨 설명이 맨 위에(v21.95) */
+  else if(k==='mile') body=`<div class="per mtab"><button type="button" class="on" data-mtab="dist">거리</button><button type="button" data-mtab="land">땅따먹기</button><button type="button" data-mtab="medal">메달함</button></div><div data-mpane="dist">${lvBlock()+mileCard({open:true})}</div><div data-mpane="land" hidden>${landTabHTML()}</div><div data-mpane="medal" hidden>${medalBoxHTML()}</div>`;   /* v23.42 메달함 칸(사용자 가안) */   /* v22.87 다안 — 맨 위 '거리 | 땅따먹기' */   /* 러닝 마일리지를 누르면 레벨 설명이 맨 위에(v21.95) */
   else if(k==='warm') body=exerciseSheet();
   else if(k==='race') body=`<div id="tileRaces" class="rc-host"></div>`;
   $('tileTitle').textContent=title; $('tileBody').innerHTML=body; if(k==='mile')lvVidPlay();
@@ -15131,13 +15161,89 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-lvcrys]')){ lv
   const la=e.target.closest('[data-lvall]'); if(la){ lvSheet(); return; }   /* v23.06 목록 창 */
   const c=e.target.closest('[data-lvc]'); if(c){ if(Date.now()-(window.__lvSwT||0)<400)return; const j=+c.dataset.lvc; if(j===10)return lvCrystalOpen(); const X=LV[j]; try{ toast(`${X.ko} · ${j===0?'처음 0~30km':kmc(X.km)+'km부터'}`); }catch(err){} } });
 /* 메달 획득 — 처음 켠 날 한 번(지금 단계 메달) · 레벨이 오른 날 한 번(사용자: '메달이라 생각', '메달 획득') — 지금까지 뛴 거리로 바로 시작(그라운드부터 다시 하지 않음) */
+/* ═══ v23.42 레벨업 선물 배달(사용자 가안) · 메달함(사용자 가안) ═══
+   레벨이 오르면 다음에 앱을 열 때 → 화면 가운데 선물 상자(흔들림) → 누르면 팡 소리·진동 + 화면 가득 꽃가루 + 메달.
+   소리는 상자를 누른 순간에 낸다(폰은 사람이 누르기 전에는 소리를 막는다).
+   메달함 = 러닝 마일리지 창의 세 번째 칸. 받은 날은 저장하지 않고 가지런 기록을 날짜순으로 더해 다시 계산한다 → 기기를 바꿔도 같고 용량을 쓰지 않는다 */
+function medalDates(){ const out={}; try{ const A=RUNS.filter(isAppRun).slice().sort((a,b)=>String(a.date)<String(b.date)?-1:1); let c=0, j=1;
+  A.forEach(r=>{ c+=appKmOf(r); while(j<LV.length&&mileR(c)>=LV[j].km){ out[j]={d:ldate(r.date).slice(0,10),km:LV[j].km}; j++; } }); }catch(e){} return out; }
+function gftBox(w){ return `<svg width="${w}" height="${w}" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gfb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7B45B8"/><stop offset="1" stop-color="#4A1F7A"/></linearGradient><linearGradient id="gfr" x1="0" x2="1"><stop offset="0" stop-color="#F7D774"/><stop offset="1" stop-color="#D9A520"/></linearGradient></defs>
+<rect x="18" y="50" width="84" height="62" rx="6" fill="url(#gfb)"/><rect x="12" y="36" width="96" height="20" rx="5" fill="#8C55C9"/><rect x="53" y="36" width="14" height="76" fill="url(#gfr)"/>
+<path d="M60 36 C40 10 22 22 34 32 C42 38 54 36 60 36 Z" fill="url(#gfr)"/><path d="M60 36 C80 10 98 22 86 32 C78 38 66 36 60 36 Z" fill="url(#gfr)"/><circle cx="60" cy="35" r="6" fill="#F2C94C"/></svg>`; }
+function gftSound(){ try{ const A=window.AudioContext||window.webkitAudioContext; if(!A)return; const a=gftSound.a||(gftSound.a=new A()); if(a.resume)a.resume(); const t=a.currentTime+.02;
+  const n=a.createBuffer(1,Math.round(a.sampleRate*.22),a.sampleRate), d=n.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+  const s=a.createBufferSource(), g=a.createGain(); s.buffer=n; g.gain.value=.45; s.connect(g); g.connect(a.destination); s.start(t);   /* 팡 */
+  [523.25,659.25,783.99,1046.5].forEach((f,i)=>{ const o=a.createOscillator(), v=a.createGain(), st=t+.12+i*.11, len=i===3?.8:.16; o.type='triangle'; o.frequency.value=f;
+    v.gain.setValueAtTime(0,st); v.gain.linearRampToValueAtTime(.2,st+.02); v.gain.exponentialRampToValueAtTime(.001,st+len); o.connect(v); v.connect(a.destination); o.start(st); o.stop(st+len+.05); });   /* 빠바바밤 */
+  }catch(e){} }
+function gftConfetti(cv,dur){ const k=Math.min(2,window.devicePixelRatio||1), W=cv.width=Math.round(innerWidth*k), H=cv.height=Math.round(innerHeight*k), x=cv.getContext('2d');
+  const C=['#F2C94C','#E0457B','#7B45B8','#3FB984','#4C9BE8','#FF8A3D','#FFFFFF'], P=[], calm=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for(let i=0;i<(calm?0:170);i++){ const a=-Math.PI/2+(Math.random()-.5)*2.6, v=(7+Math.random()*11)*k; P.push({x:W/2,y:H*.42,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6,vr:(Math.random()-.5)*.3,w:(5+Math.random()*7)*k,c:C[i%C.length],s:i%4}); }
+  for(let i=0;i<(calm?40:90);i++)P.push({x:Math.random()*W,y:calm?Math.random()*H:-Math.random()*H*.7,vx:(Math.random()-.5)*k,vy:(1+Math.random()*2)*k,r:Math.random()*6,vr:calm?0:(Math.random()-.5)*.2,w:(5+Math.random()*6)*k,c:C[i%C.length],s:i%4});
+  const draw=al=>{ x.clearRect(0,0,W,H); x.globalAlpha=al; P.forEach(p=>{ x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; if(p.s===1){ x.beginPath(); x.arc(0,0,p.w/2,0,7); x.fill(); } else x.fillRect(-p.w/2,-p.w*.85,p.w,p.w*1.7); x.restore(); }); };
+  if(calm){ draw(1); return; }
+  const t0=performance.now(); const f=now=>{ if(!cv.isConnected)return; const t=(now-t0)/1000;
+    P.forEach(p=>{ p.vy=Math.min(p.vy+.22*k,4.5*k); p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; }); draw(t>dur-1.2?Math.max(0,(dur-t)/1.2):1); if(t<dur)requestAnimationFrame(f); };
+  requestAnimationFrame(f); }
+function gftClose(){ const o=$('gftOv'); if(o)o.remove(); }
+/* ① 배달 — 화면 가운데 선물 상자 */
+function gftShow(i){ gftClose(); const o=document.createElement('div'); o.id='gftOv'; o.className='gft dim';
+  o.innerHTML=`<div class="gft-k">가지런 배달</div><div class="gft-t">선물이 도착했어요</div><button type="button" class="gft-box" aria-label="선물 상자 열기">${gftBox(190)}</button><div class="gft-s">상자를 눌러 열어 보세요</div>`;
+  document.body.appendChild(o); o.querySelector('.gft-box').onclick=()=>{ try{ navigator.vibrate&&navigator.vibrate([40,60,120]); }catch(e){} gftSound(); gftBurst(i,{fresh:true}); }; }
+/* ② 팡 — 꽃가루 + 메달 (새로 받았을 때 · 메달함에서 다시 볼 때 같은 장면) */
+function gftBurst(i,o){ o=o||{}; gftClose(); const L=LV[i], N=LV[i+1], km=kmF(mileage().total), ov=document.createElement('div'); ov.id='gftOv'; ov.className='gft';
+  const md=o.d?{d:o.d}:(medalDates()[i]||{}), dt=md.d?md.d.slice(2).replace(/-/g,'.'):'';
+  const bx=(l,t,r,w,b)=>`<div class="gft-fb" style="left:${l}%;top:${t}%;--r:${r}deg;filter:blur(${b}px)">${gftBox(w)}</div>`;
+  ov.innerHTML=`<canvas></canvas>${bx(-6,24,-24,120,2)}${bx(78,22,18,100,1.5)}${bx(76,62,-12,80,2.5)}
+    <div class="gft-c"><div class="gft-glow"></div><div class="gft-md">${coinSVG(i,180,{sweep:true})}</div>
+    <div class="gft-card"><div class="gft-en">${L.en}</div><div class="gft-nm">${L.ko} 메달${o.fresh?' 도착!':''}</div>
+    <div class="gft-sub">${o.fresh?`러닝 마일리지 <b class="num">${kmc1(km)} km</b>${N?` · ${N.ko}까지 <b class="num">${kmc1(Math.max(0,N.km-km))} km</b>`:' · 맨 위 단계'}`:`${dt?dt+' · ':''}러닝 마일리지 <b class="num">${kmc(L.km)} km</b> 달성`}</div></div></div>
+    <div class="gft-act">${o.fresh?'<button type="button" data-gft="box">🏅 메달함에 담기</button>':'<button type="button" data-gft="gif">움직이는 이미지로 저장</button>'}</div>
+    <div class="gft-tip">아무 데나 누르면 닫혀요</div>`;
+  document.body.appendChild(ov); gftConfetti(ov.querySelector('canvas'),4.5);
+  ov.onclick=async e=>{ const b=e.target.closest('[data-gft]'); if(!b){ gftClose(); return; }
+    if(b.dataset.gft==='box'){ gftClose(); try{ tileOpen('mile'); setTimeout(()=>{ const t=document.querySelector('#tileBody [data-mtab="medal"]'); if(t)t.click(); },60); }catch(e){} return; }
+    if(b.dataset.gft==='gif'){ if(b.disabled)return; b.disabled=true; const t0=b.textContent; b.textContent='만드는 중…';
+      try{ const bl=await medalGif(i,md.d||''); const fn=`가지런_${L.ko.replace(/\s/g,'')}메달_${stampFile()}.gif`; const w=await DEV.saveBlob(bl,fn); toast('GIF 저장됨 · '+w); }
+      catch(err){ toast(DEV.saveErr?DEV.saveErr(err):'저장 실패'); } b.disabled=false; b.textContent=t0; } }; }
+/* 메달함 — 러닝 마일리지 창 세 번째 칸 */
+function medalBoxHTML(){ const D=medalDates(), got=LV.map((L,i)=>i).filter(i=>i>0&&D[i]);   /* v23.42 빈 인벤토리 — 받은 것만 담고 나머지는 빈 칸(못 받은 메달은 안 보임 · 나중에 다른 선물도 담을 칸) */
+  let h=`<div class="mdb"><div class="mdb-h"><b>받은 메달 ${got.length}개</b><span>누르면 그날 축하 장면 다시 보기</span></div><div class="mdb-g">`;
+  got.slice().reverse().forEach(i=>{ const L=LV[i], d=D[i]; h+=`<button type="button" class="mdb-c" data-mdb="${i}">${coinSVG(i,58,{sweep:true})}<b>${L.ko}</b><i>${d.d.slice(2).replace(/-/g,'.')}</i><em>▶ 다시 보기</em></button>`; });
+  const n=Math.max(9,Math.ceil((got.length+3)/3)*3); for(let k=got.length;k<n;k++)h+='<div class="mdb-c empty" aria-hidden="true"></div>';
+  return h+`</div><div class="mdb-n">받은 메달을 누르면 → 축하 장면 다시 재생 → <b>[움직이는 이미지로 저장]</b>(SNS 공유용)<br><span>받은 날·거리만 기억하고 장면은 그때마다 다시 그려요 — 폰 용량 거의 안 씀 · 기기 바꿔도 그대로</span></div></div>`; }
+document.addEventListener('click',e=>{ const c=e.target.closest('[data-mdb]'); if(!c)return; gftBurst(+c.dataset.mdb,{d:(medalDates()[+c.dataset.mdb]||{}).d}); });
+async function medalImg(i,size){ lvDefs(); const d=document.querySelector('#lvDefs defs').innerHTML, m=coinSVG(i,size).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/>/,'><defs>'+d+'</defs>');
+  const im=new Image(); im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(m); await im.decode(); return im; }
+/* 움직이는 이미지(GIF) — 머리 띠·바닥 띠는 다른 저장 이미지와 같은 규칙 */
+async function medalGif(i,day){ const k=1.5, PW=SNAP_M.l+412+SNAP_M.r, PH=Math.round(PW*16/9), cv=document.createElement('canvas'); cv.width=Math.round(PW*k); cv.height=Math.round(PH*k);
+  const x=cv.getContext('2d'); x.scale(k,k); const head=await snapMedal(), mi=await medalImg(i,220), L=LV[i], stamp=(day||todayStr()).replace(/-/g,'.'), FK='"Noto Sans KR",system-ui,sans-serif', FO='"Outfit","Noto Sans KR",system-ui,sans-serif';
+  const top=SNAP_M.band, bot=PH-SNAP_M.foot, cx=PW/2, cy=top+(bot-top)*.40, C=['#F2C94C','#E0457B','#7B45B8','#3FB984','#4C9BE8','#FF8A3D','#FFFFFF'];
+  let sd=7; const rnd=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
+  const P=[]; for(let q=0;q<110;q++){ const a=-Math.PI/2+(rnd()-.5)*2.6, v=4+rnd()*7; P.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:rnd()*6,vr:(rnd()-.5)*.3,w:4+rnd()*6,c:C[q%C.length],s:q%4}); }
+  const NF=34, frame=f=>{ snapHead(x,PW,'레벨업',stamp,head); snapFoot(x,PW,PH);
+    x.save(); x.beginPath(); x.rect(0,top,PW,bot-top); x.clip();
+    const g=x.createLinearGradient(0,top,0,bot); g.addColorStop(0,'#2A1638'); g.addColorStop(1,'#1A0C26'); x.fillStyle=g; x.fillRect(0,top,PW,bot-top);
+    x.save(); x.translate(cx,cy); x.rotate(f*.03); x.fillStyle='rgba(242,201,76,.16)'; for(let r=0;r<18;r++){ x.rotate(Math.PI*2/18); x.beginPath(); x.moveTo(0,0); x.lineTo(-22,-PH); x.lineTo(22,-PH); x.closePath(); x.fill(); } x.restore();
+    const gl=x.createRadialGradient(cx,cy,10,cx,cy,170); gl.addColorStop(0,'rgba(242,201,76,.5)'); gl.addColorStop(1,'rgba(242,201,76,0)'); x.fillStyle=gl; x.fillRect(0,top,PW,bot-top);
+    const u=Math.min(1,f/7), sc=u<1?(.2+1.0*u+.25*Math.sin(u*Math.PI)):1, ms=220*sc; x.drawImage(mi,cx-ms/2,cy-ms/2,ms,ms);
+    P.forEach(p=>{ x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; if(p.s===1){ x.beginPath(); x.arc(0,0,p.w/2,0,7); x.fill(); } else x.fillRect(-p.w/2,-p.w*.85,p.w,p.w*1.7); x.restore(); });
+    x.textAlign='center'; x.globalAlpha=Math.min(1,Math.max(0,(f-6)/5));
+    x.fillStyle='#F2C94C'; x.font='700 14px '+FO; x.fillText(L.en.split('').join(' '),cx,cy+150);
+    x.fillStyle='#FFFFFF'; x.font='700 34px '+FK; x.fillText(`${L.ko} 메달`,cx,cy+192);
+    x.fillStyle='rgba(255,255,255,.82)'; x.font='500 15px '+FK; x.fillText(`${stamp} · 러닝 마일리지 ${kmc(L.km)} km 달성`,cx,cy+222);
+    x.globalAlpha=1; x.textAlign='left'; x.restore(); return x.getImageData(0,0,cv.width,cv.height).data; };
+  const step=()=>P.forEach(p=>{ p.vy=Math.min(p.vy+.25,4); p.vx*=.98; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; });
+  const samp=[]; { const s0=JSON.stringify(P); for(let f=0;f<NF;f++){ if(f===3||f===12||f===NF-1)samp.push(frame(f).slice()); step(); } JSON.parse(s0).forEach((q,n)=>Object.assign(P[n],q)); }
+  const gs=gifStream(cv.width,cv.height,samp);
+  for(let f=0;f<NF;f++){ gs.add(frame(f),f===NF-1?300:6); step(); await new Promise(r=>setTimeout(r,0)); }
+  return gs.end(); }
+
 function lvNoteOnce(){ try{ const M=mileage(), i=lvIx(M.total), seen=PROF.lvSeen;
   if(seen!=null&&i<=seen)return; PROF=Object.assign({},PROF,{lvSeen:i}); DEV.store.set('prof',PROF); try{ paintHeadLv(); }catch(e){}
   if(seen==null&&M.total<0.05)return;   /* 처음 쓰는 사람 — 그라운드에서 조용히 시작 */
   const L=LV[i], N=LV[i+1], first=seen==null;
-  setTimeout(()=>{ try{ askSheet({title:`${L.ko} 메달 획득`,html:`<div style="display:flex;justify-content:center;margin:4px 0 10px">${coin3D(i,96)}</div>`+
-    (first?`지금까지 가지런으로 뛴 <b class="num">${kmc1(kmF(M.total))} km</b> → <b>${L.ko}</b>`:`러닝 마일리지 <b class="num">${kmc1(kmF(M.total))} km</b>`)+
-    (N?`<br>${N.ko}까지 <b class="num">${kmc1(N.km-kmF(M.total))} km</b>`:'<br>맨 위 단계예요')+`<br><br>러닝 마일리지 숫자를 누르면 레벨 설명이 나와요`,yes:'확인',no:'닫기'}); }catch(e){} },first?6500:1200); }catch(e){} }
+  setTimeout(()=>{ try{ gftShow(i); }catch(e){} },first?6500:1200); }catch(e){} }   /* v23.42 선물 상자 배달 → 누르면 팡(사용자 가안) — 전엔 메달 그림이 든 알림 창 */
 function paintHeadLv(){ try{ const h=document.querySelector('#hHead .happ'); if(!h)return; const i=lvIx(mileage().total); h.classList.add('happ-lv'); h.setAttribute('aria-label','레벨 '+LV[i].ko); h.innerHTML=coin3D(i,54); }catch(e){} }
 (function lvBoot(){ let k=0; const tk=setInterval(()=>{ k++; try{ if(typeof RUNS!=='undefined'&&typeof PROF!=='undefined'&&PROF&&PROF.by){ clearInterval(tk); lvNoteOnce(); return; } }catch(e){} if(k>=12)clearInterval(tk); },3000); })();
 (function mileNoteBoot(){ let k=0; const tk=setInterval(()=>{ k++; try{ if(typeof RUNS!=='undefined'&&RUNS.length&&typeof PROF!=='undefined'&&PROF&&PROF.by){ clearInterval(tk); mileNoteOnce(); return; } }catch(e){} if(k>=10)clearInterval(tk); },3000); })();
@@ -18744,7 +18850,7 @@ document.addEventListener('click',e=>{
   const gz=e.target.closest('[data-ldg]'); if(gz){ LAND_G=+gz.dataset.ldg; LAND_Z=0; return landRender().then(()=>{ const h=$('ldMap'); if(h&&h._playAll)h._playAll(h._scope||undefined); }); }   /* v23.19 전체·시·도 칩도 그 범위 영상 */   /* 권역 칩 */
   const z=e.target.closest('[data-ldz]'); if(z){ LAND_Z=+z.dataset.ldz; return landRender().then(()=>{ const h=$('ldMap'); if(h&&h._playAll&&h._scope)h._playAll(h._scope); }); }   /* 구 칩 — 누르면 그 구역 땅이 넓어지는 모습을 바로 재생(v22.98) */
   const t=e.target.closest('[data-mtab]'); if(t){ const b=$('tileBody'); if(!b)return; b.querySelectorAll('[data-mtab]').forEach(x=>x.classList.toggle('on',x===t));
-    b.querySelector('[data-mpane="dist"]').hidden=t.dataset.mtab!=='dist'; b.querySelector('[data-mpane="land"]').hidden=t.dataset.mtab!=='land';
+    b.querySelectorAll('[data-mpane]').forEach(p=>p.hidden=p.dataset.mpane!==t.dataset.mtab);
     if(t.dataset.mtab==='land')landRender().then(()=>{ const m=$('ldMap'); if(m&&m._playAll)m._playAll(); });   /* v23.07 탭을 열면 요약 한 번 */
     return; }
   const d=e.target.closest('[data-ldday]'); if(d){ const h=$('ldMap'); if(!h||!h._play)return landScene(d.dataset.ldday);   /* 목록은 그대로 두고 위 지도에서 그날 장면(고른 그림 나안) */
