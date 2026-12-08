@@ -3111,7 +3111,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.35';
+const APPVER='23.36';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -11846,7 +11846,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest('[data-tile]'); 
 function wireHome(sess,idx){
   const m=$('hMain');
   try{ wxSetPaint(); }catch(e){}
-  try{ const w=wxCardHTML(); if(w){ const an=m.querySelector('.hgrp')||m.querySelector('.hwk')||m.querySelector('.hnx'); if(an)an.insertAdjacentHTML('beforebegin',w); else m.insertAdjacentHTML('beforeend',w); } }catch(e){}   /* v23.30 홈 '날씨' 카드 — 오늘 훈련 카드 위 */
+  try{ const w=wxCardHTML(); if(w){ const f=m.querySelector('.hfold.open'), g=m.querySelector('.hlg'); if(f)f.insertAdjacentHTML('afterend',w); else if(!m.querySelector('.hfold')&&g)g.insertAdjacentHTML('beforebegin',w); } }catch(e){}   /* v23.36 날씨 카드 — '더 보기' 안 맨 위(사용자 다안). 접혀 있으면 안 보임 · 나쁜 날은 맨 위 알림 줄이 알림 */
   m.querySelectorAll('[data-sig]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.sig;
     if(k==='wx'){ subOpen(); }
