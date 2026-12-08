@@ -3109,7 +3109,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.27';
+const APPVER='23.28';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -3895,6 +3895,13 @@ function devBeat(u){ try{ const d=FB._devD; if(!u||u.email===DEV_ADMIN||!d||d.ii
    이 기록의 훈련을 그대로 보여 준다 — 같은 기록이 홈 '기본 상태 체크', 플랜 '쉬는 날 · 프리런', 주간 줄 'TT'로 셋 다 달랐다(실제 폰 2026-12-07) */
 function runSessOn(ds){ try{ const r=(RUNS||[]).filter(r=>isRun(r)&&ldate(r.date).slice(0,10)===ds&&r.type&&r.type!=='free'&&TYPES[r.type]&&String(r.planId||'').slice(0,10)===ds).sort((a,b)=>(+b.km||0)-(+a.km||0))[0];
   return r?{d:r.planId,type:r.type,t:r.title||tm(r.type),dist:+r.km||0,fromRun:1}:null; }catch(e){ return null; } }
+/* v23.28 관리자에 보낼 목표 대비 — '내 기록' 목표 쪽(goalPageHTML)과 같은 계산(predRange·RATE)·같은 판정이라 앱과 관리자의 숫자가 같다.
+   검증된 기록(TT·대회)이 없으면 숫자를 내지 않는다(예상 기록은 검증된 기록으로만 · 2026-11-05) */
+function goalPredInfo(){ const g=(PLAN&&PLAN.goal)||GOAL||{}, m=g.m, gs=g.final||g.sec||null; if(!m||!gs)return null;
+  const ver=raceVerified(PROF.race)||fitPoints().length>0; if(!ver||!(VDOT>0))return {tt:1};
+  const P=predRange(VDOT,m), t=todayStr(), gd=g.date?String(g.date).slice(0,10):addDays(t,84), wks=Math.max(1,daysLeft(gd)/7);
+  const fut={lo:predRange(VDOT+RATE_HI*wks,m).lo,hi:predRange(VDOT+RATE_LO*wks,m).hi};
+  return {now:predText(P),fut:predText(fut),reach:fut.lo<=gs?(fut.hi<=gs?'in':'mid'):'out',wn:g.date?'대회일':'12주 뒤',goal:fmtClock(gs),at:t}; }
 function daysLeft(ds){ return Math.round((Date.parse(String(ds).slice(0,10)+'T00:00:00')-Date.parse(todayStr()+'T00:00:00'))/864e5); }
 function feasible(g){
   if(!g||!g.m||!g.sec) return null;
@@ -8605,7 +8612,10 @@ const FB={
     try{ const t7=addDays(todayStr(),-6), R=RUNS.filter(isRun); o.appVer=APPVER;
       o.stat={runs:R.length,km:+R.reduce((a,r)=>a+(+r.km||0),0).toFixed(1),km7:+R.filter(r=>ldate(r.date).slice(0,10)>=t7).reduce((a,r)=>a+(+r.km||0),0).toFixed(1),lastRun:R.length?ldate(R[R.length-1].date).slice(0,10):null};
       const mon=weekMonday(todayStr()); o.stat.kmWk=+R.filter(r=>weekMonday(ldate(r.date).slice(0,10))===mon).reduce((a,r)=>a+(+r.km||0),0).toFixed(1);
-      try{ o.stat.mile=Math.round(mileage().total); }catch(e){} }catch(e){}
+      try{ o.stat.mile=Math.round(mileage().total); }catch(e){}
+      try{ o.stat.pred=goalPredInfo(); }catch(e){}   /* v23.28 관리자 '달성 가능성' */
+      /* v23.28 관리자 '전체 일정' — 확정 4주(c:1) + 대회일까지 미리 보기(c:0). 미리 보기는 앱 안에서만 계산돼 관리자는 4주만 볼 수 있었다 */
+      try{ o.planAll=hasPlan()?[...BLOCK.filter(x=>x.type!=='off').map(x=>({d:String(x.d).slice(0,10),t:x.t,dist:+(+(x.dist||0)).toFixed(1),c:1})),...planFuture().filter(x=>x.type!=='off').map(x=>({d:String(x.d).slice(0,10),t:x.t,dist:+(+(x.dist||0)).toFixed(1),c:0}))].slice(0,220):null; }catch(e){} }catch(e){}
     const ST=FB.st();
     /* 설정 문서도 바뀐 게 없으면 다시 쓰지 않는다 */
     const sh=FB.hash(JSON.stringify(Object.assign({},o,{updatedAt:0})));
