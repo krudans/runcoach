@@ -3135,7 +3135,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.43';
+const APPVER='23.44';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -11877,6 +11877,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest('[data-tile]'); 
 function wireHome(sess,idx){
   const m=$('hMain');
   try{ wxSetPaint(); }catch(e){}
+  try{ m.querySelectorAll(':scope > .wxc').forEach(x=>x.remove()); }catch(e){}   /* v23.44 이미 있는 날씨 카드는 지우고 하나만 — 창(마일리지·대회 찾기·운동법)을 열 때마다 이 함수가 다시 불려 카드가 하나씩 늘었다 */
   try{ const w=wxCardHTML(); if(w){ const a=m.querySelector(':scope > .hnx')||m.querySelector(':scope > .hwk')||m.querySelector(':scope > .hgrp'), f=m.querySelector(':scope > .hfold'), g=m.querySelector(':scope > .hlg'); if(a)a.insertAdjacentHTML('afterend',w); else if(f)f.insertAdjacentHTML('beforebegin',w); else if(g)g.insertAdjacentHTML('beforebegin',w); else m.insertAdjacentHTML('beforeend',w); } }catch(e){}   /* v23.39 날씨 카드 — '더 보기' 밖, 다음·목표 아래(사용자 다안). v23.36의 '더 보기 안'은 펼쳐야 보여서 되돌림 */
   m.querySelectorAll('[data-sig]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.sig;
