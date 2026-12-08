@@ -3111,7 +3111,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.30';
+const APPVER='23.31';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -12256,7 +12256,8 @@ function wxPlace(){ const T=DEV.store.get('wxToday',null); if(T&&T.date===todayS
 function wxLabel(x){ x=x||{mode:'auto'}; if(x.mode==='place'){ const p=wxPlaces().find(q=>q.id===x.id); return p?'📌 '+p.name:'📍 실시간 위치 (GPS)'; } if(x.mode==='pick')return '📌 '+(x.name||'고른 지역'); return x.mode==='home'?'🏃 주로 뛰는 곳':'📍 실시간 위치 (GPS)'; }
 function wxSetPaint(){ try{ const e=$('setWxT'); if(e)e.textContent=wxLabel(DEV.store.get('wxDef',null)); }catch(e){} }
 async function wxGps(ask){ if(!navigator.geolocation)return null; try{
-    if(!ask){ if(!navigator.permissions)return null; const p=await navigator.permissions.query({name:'geolocation'}); if(!p||p.state!=='granted')return null; }   /* 홈을 열 때는 허용 창을 새로 띄우지 않는다 */
+    /* 앱(안드로이드)은 위치 권한을 앱이 갖고 있어 브라우저 권한 조회가 '허용됨'으로 나오지 않는다 — 전엔 그래서 GPS를 건너뛰고 주로 뛰는 곳으로 떨어졌다(회사 분당인데 부평, 2026-12-08). 앱에서는 바로 GPS, 웹에서는 이미 허용된 경우만 */
+    if(!ask&&!window.GAJI_NATIVE){ if(!navigator.permissions)return null; const p=await navigator.permissions.query({name:'geolocation'}); if(!p||p.state!=='granted')return null; }   /* 홈을 열 때는 허용 창을 새로 띄우지 않는다 */
     const pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{maximumAge:1800e3,timeout:10000,enableHighAccuracy:false})); return {lat:pos.coords.latitude,lon:pos.coords.longitude,src:'now'}; }catch(e){ return null; } }
 async function wxPos(){ const P=wxPlace(); if(P.mode==='pick'&&isFinite(P.lat))return {lat:+P.lat,lon:+P.lon,src:'pick',name:P.name}; if(P.mode==='home')return wxHomePt(); return (await wxGps(false))||wxHomePt(); }
 /* 동 이름 — 카카오 좌표→행정구역(코스 화면과 같은 방법), 좌표마다 한 번 찾고 저장 */
