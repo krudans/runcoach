@@ -3135,7 +3135,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.42';
+const APPVER='23.43';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -4159,9 +4159,10 @@ async function renderRaces(host){
     <div class="rc-f2"><select id="rcArea"><option value="">${RCF.reg==='cap'?'수도권 전체':RCF.reg==='oth'?'지방 전체':'모든 지역'}</option>${areas.map(a=>`<option${RCF.a===a?' selected':''}>${a}</option>`).join('')}</select><input id="rcQ" type="search" placeholder="대회 이름 · 장소" value="${ESC(RCF.q)}"></div>`;
   /* v23.41 신청한 대회(목표 대회 포함)는 거르기와 상관없이 늘 맨 위 따로 묶음(사용자 다안) — 아래 목록에서는 빼서 두 번 나오지 않게 */
   const regOf=r=>{ try{ const ms=r.courses.map(rcM).filter(Boolean); return uprAll().find(u=>u.rc===r.id||(!u.rc&&u.date===r.date&&(u.name===r.name||ms.includes(+u.m)))); }catch(e){ return null; } };
-  const MY=all.filter(r=>(goalD&&goalD.slice(0,10)===r.date)||regOf(r)), L2=L.filter(r=>!MY.includes(r));
+  const gNm=((PLAN&&PLAN.goal)||GOAL||{}).raceName||'', isGoal=r=>!!(goalD&&gNm&&goalD.slice(0,10)===r.date&&r.name===gNm);   /* v23.43 목표 대회 = 같은 날 + 같은 이름만(전엔 날짜만 같으면 그날 대회 전부가 '목표일'·신청한 대회 묶음에 들어갔다) */
+  const MY=all.filter(r=>isGoal(r)||regOf(r)), L2=L.filter(r=>!MY.includes(r));
   const card=r=>{ let h='';
-    const dd=Math.round((Date.parse(r.date)-Date.parse(t))/864e5), open=RCF.x===r.id, mine=goalD&&goalD.slice(0,10)===r.date;
+    const dd=Math.round((Date.parse(r.date)-Date.parse(t))/864e5), open=RCF.x===r.id, mine=isGoal(r);
     /* 신청한 대회 표시(v21.90) — 전엔 '신청한 대회에 추가'를 눌러도 이 목록엔 표시가 없어, 넣었는지 알 수 없었다(2026-11-22 인천 K마라톤).
        찾은 대회에서 넣은 것은 rc(대회 id)로, 예전에 넣은 것은 같은 날 + 이 대회 코스 안의 거리로 맞춘다 */
     const reg=(()=>{ try{ const ms=r.courses.map(rcM).filter(Boolean); return uprAll().find(u=>u.rc===r.id||(!u.rc&&u.date===r.date&&(u.name===r.name||ms.includes(+u.m)))); }catch(e){ return null; } })();
