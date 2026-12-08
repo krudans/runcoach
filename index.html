@@ -3111,7 +3111,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.34';
+const APPVER='23.35';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -5585,7 +5585,7 @@ function renderAlerts(){
       if(k==='miss'){ const m=missedDay(); if(m)openMissed(m); }
       else if(k==='tmiss'){ const m=todayUndone(); if(m)openMissed(m); }
       else if(k==='extra'){ const e=extraPending(); if(e)openExtra(e); }
-      else if(k==='jump')openJump(); else if(k==='rhr')openRhr(); else if(k==='drift')openDrift(); else if(k==='review')go('review'); else if(k==='grad')starterGrad(); else if(k==='basis')basisOpen(basisPend()); else if(k==='regopen')regOpen(); else if(k==='goalEnd')openGoalEnd(); else if(k==='self')openSelfAuto(); };
+      else if(k==='jump')openJump(); else if(k==='rhr')openRhr(); else if(k==='drift')openDrift(); else if(k==='review')go('review'); else if(k==='grad')starterGrad(); else if(k==='nv'){ PLTAB='goal'; go('plan'); try{ renderPlan(); planTabPaint(); }catch(e){} window.scrollTo(0,0); } else if(k==='basis')basisOpen(basisPend()); else if(k==='regopen')regOpen(); else if(k==='goalEnd')openGoalEnd(); else if(k==='self')openSelfAuto(); };
     ph.appendChild(b); });
   /* 지난 결정 — 예전 플랜의 '결정 기록' 탭을 여기로 합쳤다 */
   renderDecLog($('alDone'));
@@ -11614,6 +11614,7 @@ function homeSignals(){
   if(!sigSeen('rhr',1)&&rhrAlert())sig.push(['rhr','안정 심박 평소 초과','오늘 훈련 결정']);
   if(!sigSeen('drift',7)&&driftAlert())sig.push(['drift','같은 속도 심박↑','이번 주 결정']);
   try{ const g=(PLAN&&PLAN.goal)||GOAL; if(g&&g.kind==='start'&&!sigSeen('grad',3650)&&starterState().phase==='grad')sig.push(['grad','30분 연속 — 졸업','목적별 목표 선택']); }catch(e){}
+  try{ if(PLAN&&PLAN.nvRace&&PLAN.goal&&nvInfo())sig.push(['nv',`초보자 일정 · 30분 연속 달리면 ${dLong(PLAN.goal.m)} 대회 일정`,'왜 걷기+달리기인지']); }catch(e){}   /* v23.35 초보자 안내 — 홈 알림 줄(사용자 나안). 목표 탭의 설명으로 연결 */
   try{ const w=wxBad(), s=w&&!sigSeen('wx',1)?wxNeed():null; if(s)sig.push(['wx',`${w.short} · 오늘 ${subLab(s)} 실내로?`,'같은 효과 다른 운동으로']); }catch(e){}   /* v23.29 날씨 나쁜 날 — 홈 한 줄(휴대폰 알림은 보내지 않음) */
   const tu=todayUndone(); if(tu)sig.push(['tmiss',`오늘 ${liveT(tu.s)} 미실시`,'넘기기 · 미루기']);
   try{ const c=regCfg(); if(c.on&&c.pend&&c.pend.length)sig.push(['regopen',`접수 시작 — ${c.pend[0].name}${c.pend.length>1?` 외 ${c.pend.length-1}개`:''}`,'대회 찾기에서 확인']); }catch(e){}
@@ -11696,10 +11697,10 @@ function renderHome(){ try{ watchFix1201(); }catch(e){} try{ contRejudge1203(); 
   let h=noticeHTML();
   const sig=homeSignals();
   paintBell(sig.length);
-  if(sig.length===1) h=`<button type="button" class="noti1" data-sig="${sig[0][0]}"><span class="noti-dot" aria-hidden="true"></span><b>${ESC(sig[0][1])}</b><span class="sig-go">${sig[0][0]==='wx'?'바꾸기':'결정'}</span></button>`+h;
+  if(sig.length===1) h=`<button type="button" class="noti1" data-sig="${sig[0][0]}"><span class="noti-dot" aria-hidden="true"></span><b>${ESC(sig[0][1])}</b><span class="sig-go">${sig[0][0]==='wx'?'바꾸기':sig[0][0]==='nv'?'보기':'결정'}</span></button>`+h;
   else if(sig.length) h=`<details class="noti"><summary aria-label="새 알림 ${sig.length}개"><span class="noti-dot" aria-hidden="true"></span><b>알림 ${sig.length}</b><span class="noti-first">${ESC(sig[0][1])}</span><span class="noti-chev" aria-hidden="true">›</span></summary>
     ${('Notification' in window)&&Notification.permission==='default'?`<button type="button" class="noti-perm" id="notiPerm">휴대폰 알림 받기</button>`:''}
-    ${sig.map(s=>`<button class="sigc" data-sig="${s[0]}"><i class="sig-ic" aria-hidden="true">!</i><span class="sig-t"><b>${ESC(s[1])}</b></span><span class="sig-go">${s[0]==='wx'?'바꾸기':'결정'}</span></button>`).join('')}</details>`+h;
+    ${sig.map(s=>`<button class="sigc" data-sig="${s[0]}"><i class="sig-ic" aria-hidden="true">!</i><span class="sig-t"><b>${ESC(s[1])}</b></span><span class="sig-go">${s[0]==='wx'?'바꾸기':s[0]==='nv'?'보기':'결정'}</span></button>`).join('')}</details>`+h;
   sysNotify(sig.filter(x=>x[0]!=='wx'));
   /* 1. 프리런 줄 — 계획이 있든 없든 맨 위, 같은 모양 */
   if(planned&&SURVEY&&SURVEY.quick){ SURVEY=Object.assign({},SURVEY); delete SURVEY.quick; DEV.store.set('survey',SURVEY); }   /* 계획이 생기면 빠른 시작 표시는 끝 */
@@ -11853,7 +11854,7 @@ function wireHome(sess,idx){
     else if(k==='tmiss'){ const x=todayUndone(); if(x)openMissed(x); }
     else if(k==='extra'){ const e=extraPending(); if(e)openExtra(e); }
     else if(k==='jump')openJump(); else if(k==='rhr')openRhr(); else if(k==='drift')openDrift();
-    else if(k==='prop')go('alerts'); else if(k==='goalEnd')openGoalEnd(); else if(k==='review')go('review'); else if(k==='grad')starterGrad(); else if(k==='basis')basisOpen(basisPend()); else if(k==='regopen')regOpen(); else if(k==='self')openSelfAuto(); });
+    else if(k==='prop')go('alerts'); else if(k==='goalEnd')openGoalEnd(); else if(k==='review')go('review'); else if(k==='grad')starterGrad(); else if(k==='nv'){ PLTAB='goal'; go('plan'); try{ renderPlan(); planTabPaint(); }catch(e){} window.scrollTo(0,0); } else if(k==='basis')basisOpen(basisPend()); else if(k==='regopen')regOpen(); else if(k==='self')openSelfAuto(); });
   m.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{ try{ DEV.store.set('lastAct',b.dataset.act); }catch(e){} startAct(b.dataset.act); });
   m.querySelectorAll('[data-qact]').forEach(b=>b.onclick=()=>{ const k=b.dataset.qact;
     m.querySelectorAll('[data-qact]').forEach(x=>{ x.classList.toggle('on',x===b); x.setAttribute('aria-checked',x===b); });
