@@ -3111,7 +3111,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.36';
+const APPVER='23.37';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -15019,7 +15019,7 @@ function mileHistAsk(ix,opt){ opt=opt||{}; const h=mileHist().slice(), cur=ix!=n
 }
 function mhClose(){ const sh=$('mhSheet'); if(!sh)return; sh.classList.remove('up'); setTimeout(()=>sh.hidden=true,200); }
 document.addEventListener('click',e=>{ if(e.target.closest('#mhClose')||e.target.id==='mhSheet')mhClose(); });
-const fmtMile=v=>{ const n=Math.round(v*10)/10; return n>=1000?Math.floor(n+1e-9).toLocaleString('en-US'):n>=100?String(Math.floor(n+1e-9)):fmtKm1(n); };   /* 100km 넘으면 버림 정수 — 계기판과 같은 수(전엔 반올림: 143.6 → 칸 144 · 계기판 143) */   /* 100km 아래는 fmtKm1과 같은 규칙 */
+const fmtMile=v=>{ v=+v||0; const n=Math.round(v*10)/10, f=Math.floor(v+1e-9); return n>=1000?f.toLocaleString('en-US'):n>=100?String(f):fmtKm1(n); };   /* v23.37 100km 넘으면 원래 값을 버림 — 전엔 0.1로 반올림한 뒤 버려서 293.96km가 칸 294 · 계기판 293 */   /* 100km 넘으면 버림 정수 — 계기판과 같은 수(전엔 반올림: 143.6 → 칸 144 · 계기판 143) */   /* 100km 아래는 fmtKm1과 같은 규칙 */
 /* 롤러 주행거리계 띠 — 모든 탭 위 고정 머리에. 앞자리 0은 흐리게, 누르면 마일리지 카드 */
 function odoHTML(){ try{ const M=mileage(), n=Math.max(0,Math.floor(M.total+1e-9)),   /* 다 뛴 km만 — 자동차 계기판처럼 버림. 전엔 반올림이라 43.5km가 44로, 마일리지 칸(43.5)과 달랐다 */ str=String(n).padStart(6,'0'); let lead=true;
   const cells=[...str].map((d,i)=>{ const z=lead&&d==='0'&&i<str.length-1; if(d!=='0')lead=false; return `<i class="${z?'z':''}">${d}</i>`; }).join('');
