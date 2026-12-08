@@ -1759,6 +1759,7 @@ html[data-theme="dark"] [stroke="#5B6A64" i]:not(.tc>svg *):not(.st-mv>svg *):no
   </div>
 
   <div class="setrow">
+    <button type="button" class="setlink" id="setWx"><b>날씨 기본 위치</b><i id="setWxT">📍 실시간 위치 (GPS)</i><span>›</span></button>
     <button type="button" class="setlink" id="setMusic"><b>음악</b><i>폴더 · 플레이리스트</i><span>›</span></button>
     <button type="button" class="setlink" id="setFeedback"><b>의견 보내기</b><i>불편 · 요청 · 문의</i><span>›</span></button>
     <label class="setlink" for="usageOpt" style="cursor:pointer"><b>사용 현황 보내기</b><i>기기·버전·목표만 전송</i><input type="checkbox" id="usageOpt" style="width:20px;height:20px;accent-color:var(--accent)"></label>
@@ -2941,7 +2942,7 @@ button.gc{cursor:pointer}button.gc:active{background:var(--panel-2)}
 .hfold{display:block;margin:12px 16px 0;width:calc(100% - 32px);padding:11px;border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);border-radius:14px;background:var(--panel);color:var(--accent);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .hfold.open{border-style:solid}
 .he.v2{padding-bottom:12px}.he.v2[data-hdet]{cursor:pointer}
-.he-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}/* v23.29 같은 효과 다른 운동 */ .sub-opt{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer} .sub-opt.on{border:2px solid var(--accent);padding:9px 11px} .sub-opt b{font-size:15px}.sub-tag{font-size:11px;color:var(--ok);font-weight:700;margin-left:6px} .sub-d{display:block;font-size:13px;color:var(--ink-2);line-height:1.6;margin-top:2px} .sub-wx{margin:0 0 6px;font-weight:700}.sub-warn{margin:10px 0 0;font-size:12.5px;color:var(--alarm);line-height:1.6}.sub-src{margin:8px 0 0;font-size:11px;color:var(--ink-3)} .in-scr{position:fixed;inset:0;z-index:400;background:var(--bg);overflow:auto;padding:12px 14px calc(24px + env(safe-area-inset-bottom))} body.in-on{overflow:hidden}body.in-on #askSheet{z-index:500} .in-top{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.in-top b{font-size:16px} .in-x{width:36px;height:36px;border-radius:50%;border:none;background:var(--panel-2);color:var(--ink);font-size:16px;cursor:pointer} .in-card{background:#2A1638;color:#fff;border-radius:18px;padding:18px 16px;text-align:center} .in-s{font-size:13px;opacity:.85}.in-n{font-size:64px;font-weight:800;line-height:1.1;margin:6px 0} .in-hr{font-size:14px;margin-top:8px;line-height:1.6}.in-hr b{font-size:18px}.in-hi,.in-lo{font-style:normal;font-weight:700;color:#FFB4A8} .in-bt{margin-left:6px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px} .in-tap{display:block;width:100%;margin-top:14px;padding:18px;border:none;border-radius:14px;background:#8DB89A;color:#2A1638;font:inherit;font-size:19px;font-weight:800;cursor:pointer} .in-tap:active{transform:scale(.98)} .in-undo{margin-top:8px;border:none;background:transparent;color:#fff;opacity:.75;font:inherit;font-size:13px;text-decoration:underline} .in-how{font-size:13px;color:var(--ink-2);line-height:1.7;margin:12px 2px} .in-rows div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.in-rows b{font-size:15px} .in-q{font-size:13px;color:var(--ink-3);margin:14px 0 0} .in-km{display:block;margin-top:12px;font-size:13px;color:var(--ink-3)}.in-km input{display:block;width:100%;margin-top:6px}
+.he-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.wxc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:0 16px 12px}.wxt1{display:flex;justify-content:space-between;align-items:center;font-size:13px}.wxloc{border:0;background:none;color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:2px 0;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wxd{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;text-align:center;font-size:11px;line-height:1.35;margin-top:6px}.wxd>div{border-radius:8px;padding:3px 0}.wxd .on{background:var(--panel-2);outline:1.5px solid var(--accent)}.wxd b{font-size:12px}.wxd i{font-style:normal;font-size:15px}.wxd .bad{background:rgba(207,59,54,.14)}.wxd .tr{display:block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin:2px auto 0}.wxd .tr0{display:block;height:5px;margin-top:2px}.wxmsg{display:block;width:100%;text-align:left;border:0;background:none;padding:4px 0 0;font:inherit;font-size:12px;color:var(--alarm);line-height:1.5}button.wxmsg{cursor:pointer;font-weight:700}.wxlb{display:block;font-size:13px;color:var(--ink-3)}.wxlb input{display:block;width:100%;margin-top:6px}/* v23.29 같은 효과 다른 운동 */ .sub-opt{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer} .sub-opt.on{border:2px solid var(--accent);padding:9px 11px} .sub-opt b{font-size:15px}.sub-tag{font-size:11px;color:var(--ok);font-weight:700;margin-left:6px} .sub-d{display:block;font-size:13px;color:var(--ink-2);line-height:1.6;margin-top:2px} .sub-wx{margin:0 0 6px;font-weight:700}.sub-warn{margin:10px 0 0;font-size:12.5px;color:var(--alarm);line-height:1.6}.sub-src{margin:8px 0 0;font-size:11px;color:var(--ink-3)} .in-scr{position:fixed;inset:0;z-index:400;background:var(--bg);overflow:auto;padding:12px 14px calc(24px + env(safe-area-inset-bottom))} body.in-on{overflow:hidden}body.in-on #askSheet{z-index:500} .in-top{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.in-top b{font-size:16px} .in-x{width:36px;height:36px;border-radius:50%;border:none;background:var(--panel-2);color:var(--ink);font-size:16px;cursor:pointer} .in-card{background:#2A1638;color:#fff;border-radius:18px;padding:18px 16px;text-align:center} .in-s{font-size:13px;opacity:.85}.in-n{font-size:64px;font-weight:800;line-height:1.1;margin:6px 0} .in-hr{font-size:14px;margin-top:8px;line-height:1.6}.in-hr b{font-size:18px}.in-hi,.in-lo{font-style:normal;font-weight:700;color:#FFB4A8} .in-bt{margin-left:6px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px} .in-tap{display:block;width:100%;margin-top:14px;padding:18px;border:none;border-radius:14px;background:#8DB89A;color:#2A1638;font:inherit;font-size:19px;font-weight:800;cursor:pointer} .in-tap:active{transform:scale(.98)} .in-undo{margin-top:8px;border:none;background:transparent;color:#fff;opacity:.75;font:inherit;font-size:13px;text-decoration:underline} .in-how{font-size:13px;color:var(--ink-2);line-height:1.7;margin:12px 2px} .in-rows div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.in-rows b{font-size:15px} .in-q{font-size:13px;color:var(--ink-3);margin:14px 0 0} .in-km{display:block;margin-top:12px;font-size:13px;color:var(--ink-3)}.in-km input{display:block;width:100%;margin-top:6px}
 
 .he-btn2{flex:none;display:flex;align-items:center;gap:5px;height:42px;padding:0 16px;border:1.5px solid var(--accent);border-radius:20px;background:var(--panel);color:var(--accent);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .he-hint{font-size:12px;color:var(--ink-2);margin:8px 2px 0}
@@ -3110,7 +3111,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.29';
+const APPVER='23.30';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -11816,6 +11817,8 @@ document.addEventListener('click',e=>{ const t=e.target.closest('[data-tile]'); 
   const nx=e.target.closest('[data-nx]'); if(nx){ const i=BLOCK.findIndex(x=>x.d===nx.dataset.nx); if(i>=0)openTodayPlan(i); } });
 function wireHome(sess,idx){
   const m=$('hMain');
+  try{ wxSetPaint(); }catch(e){}
+  try{ const w=wxCardHTML(); if(w){ const an=m.querySelector('.hgrp')||m.querySelector('.hwk')||m.querySelector('.hnx'); if(an)an.insertAdjacentHTML('beforebegin',w); else m.insertAdjacentHTML('beforeend',w); } }catch(e){}   /* v23.30 홈 '날씨' 카드 — 오늘 훈련 카드 위 */
   m.querySelectorAll('[data-sig]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.sig;
     if(k==='wx'){ subOpen(); }
@@ -12245,26 +12248,46 @@ const WX={busy:false,fail:0};
 function wxRunHour(){ const hs=RUNS.slice(-15).map(r=>{ const d=new Date(r.date); return isNaN(d)?null:d.getHours(); }).filter(h=>h!=null).sort((a,b)=>a-b); return hs.length>=3?hs[Math.floor((hs.length-1)/2)]:19; }
 function wxHomePt(){ const m={}; RUNS.slice(-60).forEach(r=>{ const p=r&&r.track&&r.track[0]; if(p&&isFinite(p.lat)&&isFinite(p.lon)){ const k=(Math.round(p.lat*50)/50)+','+(Math.round(p.lon*50)/50); m[k]=(m[k]||0)+1; } });
   const k=Object.keys(m).sort((a,b)=>m[b]-m[a])[0]; if(!k)return null; const [lat,lon]=k.split(',').map(Number); return {lat,lon,src:'home'}; }
-async function wxPos(){ try{ if(navigator.permissions&&navigator.geolocation){ const p=await navigator.permissions.query({name:'geolocation'});
-    if(p&&p.state==='granted'){ const pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{maximumAge:1800e3,timeout:8000,enableHighAccuracy:false})); return {lat:pos.coords.latitude,lon:pos.coords.longitude,src:'now'}; } } }catch(e){}
-  return wxHomePt(); }
+/* v23.30 날씨 볼 곳 — 지금 위치(GPS) · 주로 뛰는 곳 · 고른 지역(사용자 고른 다안 + 지역 고르기 창) */
+/* 기본 위치 = 설정(wxDef) · 홈 카드 📍로 바꾼 건 오늘만(wxToday) — 사용자 고른 나안 */
+function wxPlaces(){ return DEV.store.get('wxPlaces',[]); }
+function wxResolve(x){ if(!x)return {mode:'auto'}; if(x.mode==='place'){ const p=wxPlaces().find(q=>q.id===x.id)||(isFinite(x.lat)?x:null); return p?{mode:'pick',name:p.name,lat:p.lat,lon:p.lon}:{mode:'auto'}; } return x; }
+function wxPlace(){ const T=DEV.store.get('wxToday',null); if(T&&T.date===todayStr())return wxResolve(T.p); return wxResolve(DEV.store.get('wxDef',null)); }
+function wxLabel(x){ x=x||{mode:'auto'}; if(x.mode==='place'){ const p=wxPlaces().find(q=>q.id===x.id); return p?'📌 '+p.name:'📍 실시간 위치 (GPS)'; } if(x.mode==='pick')return '📌 '+(x.name||'고른 지역'); return x.mode==='home'?'🏃 주로 뛰는 곳':'📍 실시간 위치 (GPS)'; }
+function wxSetPaint(){ try{ const e=$('setWxT'); if(e)e.textContent=wxLabel(DEV.store.get('wxDef',null)); }catch(e){} }
+async function wxGps(ask){ if(!navigator.geolocation)return null; try{
+    if(!ask){ if(!navigator.permissions)return null; const p=await navigator.permissions.query({name:'geolocation'}); if(!p||p.state!=='granted')return null; }   /* 홈을 열 때는 허용 창을 새로 띄우지 않는다 */
+    const pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{maximumAge:1800e3,timeout:10000,enableHighAccuracy:false})); return {lat:pos.coords.latitude,lon:pos.coords.longitude,src:'now'}; }catch(e){ return null; } }
+async function wxPos(){ const P=wxPlace(); if(P.mode==='pick'&&isFinite(P.lat))return {lat:+P.lat,lon:+P.lon,src:'pick',name:P.name}; if(P.mode==='home')return wxHomePt(); return (await wxGps(false))||wxHomePt(); }
+/* 동 이름 — 카카오 좌표→행정구역(코스 화면과 같은 방법), 좌표마다 한 번 찾고 저장 */
+async function wxName(p){ if(!p)return ''; if(p.name)return p.name; const key=p.lat.toFixed(2)+','+p.lon.toFixed(2), C=DEV.store.get('wxNm',{}); if(C[key])return C[key];
+  try{ const k=await Promise.race([loadKakao(),new Promise(r=>setTimeout(()=>r(null),4000))]); if(!k||!k.maps||!k.maps.services)return '';
+    const nm=await new Promise(res=>{ const to=setTimeout(()=>res(''),4000); new k.maps.services.Geocoder().coord2RegionCode(p.lon,p.lat,(r,st)=>{ clearTimeout(to); if(st===k.maps.services.Status.OK&&r&&r.length){ const h=r.find(x=>x.region_type==='H')||r[0]; res(h.region_3depth_name||h.region_2depth_name||''); } else res(''); }); });
+    if(nm){ C[key]=nm; DEV.store.set('wxNm',C); } return nm; }catch(e){ return ''; } }
 function wxNeed(){ try{ const t=todayStr(), i=hasPlan()?BLOCK.findIndex(x=>x.d.slice(0,10)===t&&x.type!=='off'):-1, s=i>=0?sessionOf(i):null;
   if(!s||RUNS.some(r=>r.planId===s.d)||skippedDay(s.d))return null; return subOpts(s).length?s:null; }catch(e){ return null; } }
-async function wxFetch(){ if(WX.busy||!navigator.onLine)return; const c=DEV.store.get('wx',null), t=todayStr();
-  const C=wxCfg(); if(new Date().getHours()<C.chk)return;   /* 관리자 '예보 확인' 시각 전에는 확인하지 않는다 */
-  if(c&&c.date===t&&c.v===2&&Date.now()-c.at<Math.max(1,C.every)*3600e3)return; if(Date.now()-WX.fail<10*60e3)return; if(!wxNeed())return;
-  WX.busy=true; try{ wxCfgLoad(); const p=await wxPos(); if(!p){ WX.fail=Date.now(); return; } const la=p.lat.toFixed(3), lo=p.lon.toFixed(3);
-    const [f,a]=await Promise.all([
-      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=precipitation_probability,precipitation,weather_code,apparent_temperature,wind_speed_10m,wind_gusts_10m&wind_speed_unit=ms&timezone=auto&forecast_days=1`).then(r=>r.ok?r.json():null).catch(()=>null),
-      fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${la}&longitude=${lo}&hourly=pm2_5,pm10&timezone=auto&forecast_days=1`).then(r=>r.ok?r.json():null).catch(()=>null)]);
+/* 예보 — 시간별(판정) + 날짜별 8일(홈 '날씨' 카드). 미세먼지 예보는 약 5일까지만 있다(CAMS) */
+async function wxFetch(force){ if(WX.busy||!navigator.onLine)return; const c=DEV.store.get('wx',null), t=todayStr(), C=wxCfg();
+  if(!force&&c&&c.date===t&&c.v===3&&Date.now()-c.at<Math.max(1,C.every)*3600e3)return; if(!force&&Date.now()-WX.fail<10*60e3)return;
+  WX.busy=true; try{ wxCfgLoad(); const p=await wxPos();
+    if(!p){ WX.fail=Date.now(); DEV.store.set('wx',{v:3,date:t,at:Date.now(),none:1}); try{ renderHome(); }catch(e){} return; }
+    const la=p.lat.toFixed(3), lo=p.lon.toFixed(3);
+    const [f,a,nm]=await Promise.all([
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=precipitation_probability,precipitation,weather_code,apparent_temperature,wind_speed_10m,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&wind_speed_unit=ms&timezone=auto&forecast_days=8`).then(r=>r.ok?r.json():null).catch(()=>null),
+      fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${la}&longitude=${lo}&hourly=pm2_5,pm10&timezone=auto&forecast_days=5`).then(r=>r.ok?r.json():null).catch(()=>null),
+      wxName(p)]);
     if(!f||!f.hourly||!f.hourly.time){ WX.fail=Date.now(); return; }
     const AQ={}; if(a&&a.hourly&&a.hourly.time)a.hourly.time.forEach((tm,i)=>{ AQ[tm]={pm:a.hourly.pm2_5?a.hourly.pm2_5[i]:null,pm10:a.hourly.pm10?a.hourly.pm10[i]:null}; });
     const H=f.hourly, g=(k,i)=>H[k]?H[k][i]:null, hrs=H.time.map((tm,i)=>({d:String(tm).slice(0,10),h:+String(tm).slice(11,13),pp:g('precipitation_probability',i),pr:g('precipitation',i),wc:g('weather_code',i),at:g('apparent_temperature',i),ws:g('wind_speed_10m',i),gu:g('wind_gusts_10m',i),pm:(AQ[tm]||{}).pm??null,pm10:(AQ[tm]||{}).pm10??null}));
-    DEV.store.set('wx',{v:2,date:t,at:Date.now(),src:p.src,hrs}); try{ renderHome(); }catch(e){} }catch(e){ WX.fail=Date.now(); } finally{ WX.busy=false; } }
+    const DY=f.daily||{}, dg=(k,i)=>DY[k]?DY[k][i]:null, daily=(DY.time||[]).map((d,i)=>({d:String(d).slice(0,10),wc:dg('weather_code',i),tx:dg('temperature_2m_max',i),tn:dg('temperature_2m_min',i),pp:dg('precipitation_probability_max',i)}));
+    DEV.store.set('wx',{v:3,date:t,at:Date.now(),src:p.src,name:nm||'',lat:+la,lon:+lo,hrs,daily}); try{ renderHome(); }catch(e){} }catch(e){ WX.fail=Date.now(); } finally{ WX.busy=false; } }
 function wxHLab(h){ return h<12?`오전 ${h||12}시`:h===12?'낮 12시':h<18?`오후 ${h-12}시`:`저녁 ${h-12}시`; }
 /* 걸린 경우를 위험한 순서로 하나만 — 천둥번개 → 어는 비 → 더위·추위 → 강풍 → 눈 → 비 → 미세먼지 */
-function wxBad(){ try{ const c=DEV.store.get('wx',null), t=todayStr(); if(!c||c.date!==t||!Array.isArray(c.hrs))return null; const C=wxCfg();
-  const H=wxRunHour(), W=Math.max(0,+C.win||0), now=new Date().getHours(), win=c.hrs.filter(x=>x.d===t&&x.h>=H-W&&x.h<=H+W&&x.h>=now); if(!win.length)return null;
+/* 홈 한 줄 알림 — 관리자 '예보 확인' 시각 이후에만(카드의 분홍 표시는 시각과 상관없이) */
+function wxBad(){ return new Date().getHours()<wxCfg().chk?null:wxBadOn(todayStr(),true); }
+/* 그날 평소 뛰는 시각 앞뒤에 걸리는 경우(위험한 순서로 하나) — 오늘은 지난 시각을 빼고 본다 */
+function wxBadOn(ds,fromNow){ try{ const c=DEV.store.get('wx',null), t=todayStr(); if(!c||c.date!==t||!Array.isArray(c.hrs))return null; const C=wxCfg();
+  const H=wxRunHour(), W=Math.max(0,+C.win||0), now=new Date().getHours(), win=c.hrs.filter(x=>x.d===ds&&x.h>=H-W&&x.h<=H+W&&(!fromNow||x.h>=now)); if(!win.length)return null;
   const R=(x,txt,short)=>({h:x.h,txt:`${wxHLab(x.h)} ${txt}`,short:`${wxHLab(x.h)} ${short||txt}`});
   let x;
   if(C.thunder.on&&(x=win.find(x=>x.wc>=95&&x.wc<=99)))return Object.assign({k:'thunder'},R(x,'천둥번개 예보'));
@@ -12290,6 +12313,62 @@ function inPromise(r){ const w=r.indoor||{}, rows=[], rep=w.mode==='rep';
   return {rows,kind:w.pass?'inkept':w.pain?'rwpain':!w.amt?'inshort':w.inten===false?'inint':'innull'}; }
 const inBig=r=>{ const w=r.indoor||{}; return w.mode==='rep'?String(w.taps||0):String(Math.round((+r.sec||0)/60)); };
 const inUnit=r=>{ const w=r.indoor||{}; return (w.mode==='rep'?'번':'분')+' · '+SUB_KIND_NM(w); };
+
+/* v23.30 홈 '날씨' 카드 — 8일 예보 + 훈련 날 ●, 기준에 걸리는 날 분홍(사용자 고른 다안 E_C) */
+function wxIc(w){ w=+w; return w===0?'☀️':w<=2?'⛅':w===3?'☁️':w===45||w===48?'🌫️':[71,73,75,77,85,86].includes(w)?'❄️':w>=95?'⛈️':w>=80?'🌦️':w>=51?'🌧️':'⛅'; }
+function wxCardHTML(){ const c=DEV.store.get('wx',null), t=todayStr(); if(!c||c.date!==t)return '';
+  const nm=ESC(c.name||(c.src==='home'?'주로 뛰는 곳':c.src==='pick'?'고른 지역':'지금 위치'));
+  if(c.none)return `<div class="wxc"><div class="wxt1"><b>날씨</b><button type="button" class="wxloc" data-wxloc="1">📍 날씨 볼 곳 정하기 ▾</button></div></div>`;
+  const D=(c.daily||[]).filter(x=>x.d>=t).slice(0,8); if(!D.length)return ''; let msg='';
+  const cells=D.map((x,i)=>{ const s=planOn(x.d), tr=!!(s&&s.type!=='off'), b=wxBadOn(x.d,i===0);
+    if(!msg&&tr&&b&&!RUNS.some(r=>r.planId===s.d)){ const lab=ESC(subLab(s)); msg=i===0&&subOpts(s).length?`<button type="button" class="wxmsg" data-wxsub="1">오늘 ${lab} — ${ESC(b.short)} → 다른 운동으로 바꾸기 ›</button>`:`<div class="wxmsg">${i===1?'내일':dowOf(x.d)} ${lab} 날 ${ESC(b.short)} 예보 — 그날 [다른 운동으로]로 바꿀 수 있어요</div>`; }
+    return `<div class="${i===0?'on':''}${b?' bad':''}">${i===0?'오늘':i===1?'내일':dowOf(x.d)}<br><i>${wxIc(x.wc)}</i><br><b>${x.tx!=null?Math.round(x.tx)+'°':'—'}</b> ${x.tn!=null?Math.round(x.tn)+'°':''}<br>${x.pp!=null?x.pp+'%':'—'}<span class="${tr?'tr':'tr0'}"></span></div>`; }).join('');
+  return `<div class="wxc"><div class="wxt1"><b>날씨 · 훈련 날 ●</b><button type="button" class="wxloc" data-wxloc="1">📍 ${nm} ▾</button></div><div class="wxd">${cells}</div>${msg}</div>`; }
+/* 장소 등록 — 이름(우리집·회사·직접) + 지역·주소 직접 입력해 찾기(카카오 장소 검색, 코스 화면과 같은 방법) — 사용자 고른 G_reg */
+async function wxReg(){ let nm='우리집', hits=[], pick=null;
+  const html=`<label class="wxlb">이름<input id="wxNm" value="우리집" maxlength="12"></label>
+    <div style="margin-top:6px"><button type="button" class="tag on" data-wxn="🏠 우리집">🏠 우리집</button> <button type="button" class="tag" data-wxn="🏢 회사">🏢 회사</button> <button type="button" class="tag" data-wxn="">직접 입력</button></div>
+    <label class="wxlb" style="margin-top:12px">지역 · 주소 직접 입력</label><form id="wxRf" style="display:flex;gap:6px;margin-top:6px"><input id="wxRq" type="search" placeholder="예: 반포동, 수원역, 제주시청" style="flex:1;min-width:0"><button class="btn" type="submit" style="margin:0;width:auto;padding:0 14px">찾기</button></form><div id="wxRh"></div>`;
+  const pr=askSheet({title:'장소 등록',html,yes:'등록',no:'닫기'}), sh=$('askSheet');
+  const onC=e=>{ const n=e.target.closest('[data-wxn]'), h=e.target.closest('[data-wxrh]');
+    if(n){ sh.querySelectorAll('[data-wxn]').forEach(x=>x.classList.toggle('on',x===n)); const i=$('wxNm'); i.value=n.dataset.wxn.replace(/^\S+\s/,''); if(!n.dataset.wxn){ i.value=''; i.focus(); } }
+    if(h){ pick=hits[+h.dataset.wxrh]; sh.querySelectorAll('[data-wxrh]').forEach(x=>x.classList.toggle('on',x===h)); } };
+  const onS=async e=>{ if(e.target.id!=='wxRf')return; e.preventDefault(); const q=($('wxRq').value||'').trim(), box=$('wxRh'); if(!q||!box)return; box.innerHTML='<div class="sub-d">찾는 중…</div>';
+    const k=await loadKakao(); if(!k||!k.maps||!k.maps.services){ box.innerHTML='<div class="sub-d">지역 검색은 인터넷에 연결된 가지런 앱에서 돼요.</div>'; return; }
+    new k.maps.services.Places().keywordSearch(q,(data,st)=>{ hits=st===k.maps.services.Status.OK?data.slice(0,5).map(d=>({name:d.place_name,addr:d.road_address_name||d.address_name,lat:+d.y,lon:+d.x})):[]; pick=null;
+      box.innerHTML=hits.length?hits.map((h,i)=>`<button type="button" class="sub-opt" data-wxrh="${i}"><b>${ESC(h.name)}</b><span class="sub-d">${ESC(h.addr||'')}</span></button>`).join(''):'<div class="sub-d">찾는 곳이 없어요. 다른 이름으로 찾아 보세요.</div>'; }); };
+  sh.addEventListener('click',onC); sh.addEventListener('submit',onS);
+  const ok=await pr; nm=(($('wxNm')||{}).value||'').trim(); sh.removeEventListener('click',onC); sh.removeEventListener('submit',onS); if(!ok)return null;
+  if(!pick){ toast('지역을 찾아 하나 골라 주세요'); return null; } if(!nm)nm=pick.name;
+  const L=wxPlaces().filter(x=>x.name!==nm), p={id:'p'+Date.now().toString(36),name:nm.slice(0,12),addr:pick.addr||pick.name,lat:pick.lat,lon:pick.lon};
+  DEV.store.set('wxPlaces',[p].concat(L).slice(0,8)); toast(`'${p.name}' 등록했어요`); return p; }
+/* 고르기 목록 — 설정(기본)과 홈 카드(오늘만)가 같은 목록을 쓴다 */
+function wxOptsHTML(cur){ const home=wxHomePt(), L=wxPlaces(), on=k=>cur===k?' on':'';
+  return `<button type="button" class="sub-opt${on('now')}" data-wxm="now"><b>📍 실시간 위치 (GPS)</b><span class="sub-d">앱을 열 때마다 지금 있는 곳</span></button>
+    <button type="button" class="sub-opt${on('home')}" data-wxm="home"${home?'':' disabled'}><b>🏃 주로 뛰는 곳</b><span class="sub-d">${home?'내 기록 출발점에서 가장 많은 곳':'GPS 기록이 쌓이면 쓸 수 있어요'}</span></button>
+    ${L.map(p=>`<button type="button" class="sub-opt${on('place:'+p.id)}" data-wxm="place:${p.id}"><b>📌 ${ESC(p.name)}</b><span class="sub-d">${ESC(p.addr||'')} <u data-wxdel="${p.id}" style="margin-left:6px;color:var(--alarm)">지우기</u></span></button>`).join('')}
+    <button type="button" class="sub-opt" data-wxadd="1" style="border-style:dashed"><b>+ 장소 등록</b><span class="sub-d">이름 · 지역 직접 입력</span></button>`; }
+const wxKey=x=>!x?'now':x.mode==='place'?'place:'+x.id:x.mode==='home'?'home':'now';
+async function wxPickSheet(title,note,cur,yes){ let sel=cur;
+  for(;;){ const pr=askSheet({title,html:`${note?`<p class="sub-d" style="margin:0 0 6px">${note}</p>`:''}${wxOptsHTML(sel)}`,yes,no:'닫기'}), sh=$('askSheet'); let act=null;
+    const onC=e=>{ const d=e.target.closest('[data-wxdel]'), ad=e.target.closest('[data-wxadd]'), m=e.target.closest('[data-wxm]');
+      if(d){ e.stopPropagation(); act={del:d.dataset.wxdel}; sh.querySelector('[data-ask="0"]').click(); return; }
+      if(ad){ act={add:1}; sh.querySelector('[data-ask="0"]').click(); return; }
+      if(m&&!m.disabled){ sel=m.dataset.wxm; sh.querySelectorAll('[data-wxm]').forEach(x=>x.classList.toggle('on',x===m)); } };
+    sh.addEventListener('click',onC,true); const ok=await pr; sh.removeEventListener('click',onC,true);
+    if(act&&act.del){ const p=wxPlaces().find(x=>x.id===act.del); if(p&&await askSheet({title:'지울까요?',html:`<p style="margin:0">'${ESC(p.name)}'을(를) 목록에서 지워요.</p>`,yes:'지우기',no:'취소',danger:true})){ DEV.store.set('wxPlaces',wxPlaces().filter(x=>x.id!==p.id)); if(sel==='place:'+p.id)sel='now'; const D=DEV.store.get('wxDef',null); if(D&&D.id===p.id)DEV.store.set('wxDef',null); } continue; }
+    if(act&&act.add){ const p=await wxReg(); if(p)sel='place:'+p.id; continue; }
+    if(!ok)return null;
+    if(sel==='now'&&!(await wxGps(true))){ toast('위치를 받을 수 없어요 — 휴대폰의 위치 권한을 확인해 주세요'); return null; }
+    return sel.startsWith('place:')?{mode:'place',id:sel.slice(6)}:{mode:sel}; } }
+/* 설정 — 기본 위치 */
+async function wxDefOpen(){ const r=await wxPickSheet('날씨 기본 위치','홈 날씨 카드가 처음 보여 줄 곳이에요. 홈 카드의 📍로는 오늘만 바꿀 수 있어요.',wxKey(DEV.store.get('wxDef',null)),'기본으로 정하기'); if(!r)return;
+  DEV.store.set('wxDef',r); DEV.store.set('wxToday',null); wxSetPaint(); toast('날씨 기본 위치: '+wxLabel(r).replace(/^\S+\s/,'')); DEV.store.set('wx',null); await wxFetch(true); try{ renderHome(); }catch(e){} }
+/* 홈 카드 📍 — 오늘만 */
+async function wxLocOpen(){ const T=DEV.store.get('wxToday',null), cur=T&&T.date===todayStr()?T.p:DEV.store.get('wxDef',null);
+  const r=await wxPickSheet('오늘 날씨 볼 곳','오늘만 바꿔요 — 내일은 설정의 기본 위치('+ESC(wxLabel(DEV.store.get('wxDef',null)).replace(/^\S+\s/,''))+')로 돌아가요.',wxKey(cur),'오늘은 이 곳으로'); if(!r)return;
+  DEV.store.set('wxToday',{date:todayStr(),p:r}); toast('오늘 날씨: '+wxLabel(r).replace(/^\S+\s/,'')); DEV.store.set('wx',null); await wxFetch(true); try{ renderHome(); }catch(e){} }
+document.addEventListener('click',e=>{ if(e.target.closest('[data-wxloc]'))wxLocOpen(); else if(e.target.closest('[data-wxsub]'))subOpen(); else if(e.target.closest('#setWx'))wxDefOpen(); });
 
 function todayCard(sess,idx){
   const T=TYPES[sess.type]||{}, g0=GL[sess.type]||{e:'뛰기',t:''}, adj=ADJ[sess.type]||0;
