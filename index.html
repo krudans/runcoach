@@ -2570,6 +2570,7 @@ body.has-ad #course.view.on{bottom:calc(100px + env(safe-area-inset-bottom))}
 .tr-rows li span{color:var(--ink-3);white-space:nowrap}.tr-rows li b{text-align:right;font-weight:700}.tr-rows li.bad b{color:var(--bad-ink)}.tr-rows li.ok b{color:var(--ok-ink)}
 .tr-go{display:block;width:100%;margin:12px 0 0;height:50px;border:none;border-radius:14px;background:var(--tc);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 #hidBan{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:60;background:#B3261E;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.45}
+#nofixBan{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:61;background:#B3261E;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.45}#nofixBan[hidden]{display:none}#nofixBan b{font-size:17px}#nofixBan span{opacity:.85;font-size:13px}
 #hidBan[hidden]{display:none}#hidBan b{font-size:17px}#hidBan span:last-child{opacity:.8;font-size:13px}
 .gqnote{margin:10px 2px 0;font-size:12.5px;line-height:1.5;color:var(--ink-3,#857d90)}.gqnote.bad{padding:9px 11px;border-radius:12px;background:#FDECEA;color:var(--k8C1D18,#8C1D18)}
 .hidnote{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#FDECEA;color:var(--k8C1D18,#8C1D18);font-size:13.5px;line-height:1.5}
@@ -3152,7 +3153,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.51';
+const APPVER='23.52';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -6149,7 +6150,7 @@ async function startRun(){
     contOf:(CONT&&CONT.ix===pendingIx)?CONT.rid:null,
     shoe:$('optShoe').value, running:true,paused:false,t0:Date.now(),elapsed:0,pausedAt:0,
     dist:0,pts:[],win:[],anchor:null,smooth:null,rawLast:null,lastMove:0,overSince:0,vehWarn:false,altBuf:[],asc:0,desc:0,lastAlt:null,gpsWarn:false,
-    segIx:0,segStart:{d:0,t:0},segRecords:[],splits:[],lapKm:0,lapStart:{d:0,t:0},extra:null,planHalf:false,planNear:false,gpsGap:null,lastFixAt:null,lastGoodAt:null,paceHold:null,gapCued:0,gapN:0,gapEndEl:null,hrSec:null,hidAt:null,hidSec:0,hidN:0,gq:null,firstFixEl:null,rearmAt:0,gpsT0:null,autoPz:false,apN:0,apSec:0,apStep:0,apMv:0,apRef:null,lastFix:null,
+    segIx:0,segStart:{d:0,t:0},segRecords:[],splits:[],lapKm:0,lapStart:{d:0,t:0},extra:null,planHalf:false,planNear:false,gpsGap:null,lastFixAt:null,lastGoodAt:null,paceHold:null,gapCued:0,gapN:0,gapEndEl:null,hrSec:null,hidAt:null,hidSec:0,hidN:0,gq:null,firstFixEl:null,nfCue:0,nfN:0,rearmAt:0,gpsT0:null,autoPz:false,apN:0,apSec:0,apStep:0,apMv:0,apRef:null,lastFix:null,
     ceilSec:0,bannerState:'',lastCue:0,offCount:0,lastOffDir:0,lastCeilCue:0,result:null,
     hrOverSec:0,hrHoldSec:0,lastHrCue:0,liveRows:[],rail:null,lastHrEnd:null,drift:null,driftCue:false,noHrCue:false,noHrSaid:false,hrBackSaid:false,frozenCue:false,restHrCue:null,hrSoft:(S.factors||[]).length>0,hrLocked:false,hrWhy:null,hrDh:[],hrBadAt:[],hrDropN:0,hrDropKm:null,hrDropD:0,hrDropRef:null,hrLockSaid:false,lockSec:0,lockedSec:0,unlockSec:0,coolCueN:0,lastCoolCue:0,extraWarned:false,hrSince:0,liveDrift:null,segPace0:null,
     critSec:0,urgent:false,lastCrit:0,zoneSec:[0,0,0,0,0],hrCueN:0,ceilCueN:0,lastAnyCue:0,
@@ -6308,6 +6309,7 @@ function onPos(pos){
   if(document.hidden&&window.GAJI_NATIVE)Promise.resolve().then(()=>{ try{ onTick(); }catch(e){} });
   const c=pos.coords,now=pos.timestamp||Date.now(),acc=c.accuracy||99;
   S.lastFixAt=Date.now(); if(acc<=25)S.lastGoodAt=Date.now();
+  if(S.nfCue){ S.nfCue=0; S.nfN=0; } try{ nofixHide(); }catch(e){}   /* v23.52 좌표가 오면 띠를 내린다 */
   { const q=S.gq||(S.gq={n:0,bad:0,sum:0,max:0,gapSec:0,rearm:0,err:0}); q.n++; if(S.firstFixEl==null)S.firstFixEl=S.elapsed||0; q.sum+=Math.min(acc,999); if(acc>q.max)q.max=Math.round(acc); if(acc>25)q.bad++; }   /* GPS 품질 — 거리가 이상할 때 원인을 볼 수 있게 기록에 남긴다 */
   $('rDot').className='dot '+(acc<=12?'good':acc<=25?'weak':'bad'); S.gpsAcc=acc;
   if(!(S.overSince&&now-S.overSince>10000))
@@ -6458,6 +6460,11 @@ function onTick(){
     const last=S.lastFixAt||S.gpsT0||(S.gpsT0=nowMs);
     if(nowMs-last>12000&&nowMs-(S.rearmAt||0)>15000){ S.rearmAt=nowMs; q.rearm++;
       try{ DEV.geo.stop(S.watchId); }catch(e){} try{ S.watchId=DEV.geo.start(onPos,onPosErr); }catch(e){} } }
+  /* v23.52 위치가 20초 넘게 안 들어오면 — 빨간 띠(좌표가 오면 사라짐) + 음성·진동(처음, 그 뒤 1분마다 3번까지 · 사용자 가안).
+     걸음으로 거리를 잇는 'GPS 끊김' 중에는 거리가 쌓이므로 띄우지 않는다. 실제 기록 2026-12-09: 처음 15분 좌표 0개인데 앱이 아무 말도 없었다 */
+  if(S.running&&!S.paused&&!S.gpsGap){ const nf=(Date.now()-(S.lastFixAt||S.t0||Date.now()))/1000;
+    if(nf>=20){ nofixShow(nf); if(!S.nfCue||(S.nfN<3&&Date.now()-S.nfCue>60000)){ S.nfCue=Date.now(); S.nfN=(S.nfN||0)+1; DEV.buzz(BZ.off); DEV.speak('위치를 못 받고 있어요. 가지런 화면을 켜 주세요.',true,true); } }
+    else nofixHide(); } else nofixHide();
   if(S.act!=='walk'&&!S.paused&&S.anchor&&!S.gpsGap&&S.dist>30){ const nowMs=Date.now(), age=(nowMs-(S.lastFixAt||nowMs))/1000, bad=(nowMs-(S.lastGoodAt||nowMs))/1000;
     let cn=null; try{ cn=cadence(); }catch(e){}
     const stall=cn&&cn>=130&&S.lastMoveEl&&S.elapsed-S.lastMoveEl>6;
@@ -7152,7 +7159,7 @@ function finish(completed){
   if(typeof setLock==='function'&&LOCKED)setLock(false);
   if(S.breath){ try{ breathClose(S.dist/1000); }catch(e){} breathBeatStop(); }
   S.running=false;
-  DEV.geo.stop(S.watchId); S.watchId=null;
+  DEV.geo.stop(S.watchId); S.watchId=null; try{ nofixHide(); }catch(e){}
   if(S.tick){clearInterval(S.tick);S.tick=null;}
   DEV.wake.off(S.wake); S.wake=null;
   DEV.motion.stop(onMotion);
@@ -7697,6 +7704,9 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden)liveSave()
    웹앱은 화면에 보일 때만 폰이 위치를 준다. 화면이 꺼지거나 다른 앱이 앞에 오면 좌표가 멈추고, 돌아오면 그 사이를 직선거리로만 잇는다.
    공원을 여러 바퀴 돌면 직선이 거의 0이라 5km가 1km로 기록됐다(2026-11-10 실제 사례 — 다른 달리기 앱을 앞에 두고 뜀).
    전엔 아무 표시가 없어 다 뛰고서야 알았다 → 꺼지는 순간 소리·진동, 돌아오면 못 받은 시간을 화면에 띄우고 기록에도 남긴다 */
+function nofixShow(sec){ let b=$('nofixBan'); if(!b){ b=document.createElement('div'); b.id='nofixBan'; b.setAttribute('role','alert'); document.body.appendChild(b); }
+  b.innerHTML=`<b>⚠ 위치를 못 받고 있어요 · ${hidFmt(Math.round(sec))}째</b><span>지금은 거리가 쌓이지 않아요 — 가지런 화면을 켜 주세요</span>`; b.hidden=false; }
+function nofixHide(){ const b=$('nofixBan'); if(b&&!b.hidden)b.hidden=true; }
 function hidFmt(sec){ sec=Math.round(sec||0); const m=Math.floor(sec/60), x=sec%60; return m?(x?`${m}분 ${x}초`:`${m}분`):`${x}초`; }
 function hidNote(r){ return r&&r.hidSec>=20?`<p class="hidnote">⚠ 화면 꺼짐·다른 앱 <b>${hidFmt(r.hidSec)}</b>${r.hidN>1?` (${r.hidN}번)`:''} — 그동안 위치를 못 받아 거리가 실제보다 짧을 수 있어요</p>`:''; }
 function apNote(r){ const a=r&&r.ap; return a&&a.n?`<p class="gqnote">자동 일시정지 ${a.n}번 · ${hidFmt(a.sec)} (시간에서 뺌)</p>`:''; }
@@ -8070,7 +8080,7 @@ async function selfTest(){
     Object.assign(S,{session:sess,T,adj:0,running:true,paused:false,
       dist:0,pts:[],win:[],anchor:null,smooth:null,lastMove:0,altBuf:[],asc:0,desc:0,lastAlt:null,
       hrLocked:false,hrWhy:null,hrDh:[],hrBadAt:[],hrDropN:0,hrDropKm:null,hrDropD:0,hrDropRef:null,hrLockSaid:false,lockSec:0,lockedSec:0,unlockSec:0,coolCueN:0,lastCoolCue:0,extraWarned:false,
-      segIx:0,segStart:{d:0,t:0},segRecords:[],splits:[],lapKm:0,lapStart:{d:0,t:0},liveRows:[],extra:null,planHalf:false,planNear:false,gpsGap:null,lastFixAt:null,lastGoodAt:null,paceHold:null,gapCued:0,gapN:0,gapEndEl:null,hrSec:null,hidAt:null,hidSec:0,hidN:0,gq:null,firstFixEl:null,rearmAt:0,gpsT0:null,autoPz:false,apN:0,apSec:0,apStep:0,apMv:0,apRef:null,lastFix:null,
+      segIx:0,segStart:{d:0,t:0},segRecords:[],splits:[],lapKm:0,lapStart:{d:0,t:0},liveRows:[],extra:null,planHalf:false,planNear:false,gpsGap:null,lastFixAt:null,lastGoodAt:null,paceHold:null,gapCued:0,gapN:0,gapEndEl:null,hrSec:null,hidAt:null,hidSec:0,hidN:0,gq:null,firstFixEl:null,nfCue:0,nfN:0,rearmAt:0,gpsT0:null,autoPz:false,apN:0,apSec:0,apStep:0,apMv:0,apRef:null,lastFix:null,
       ceilSec:0,hrOverSec:0,hrHoldSec:0,lastHrEnd:null,bannerState:'',lastCue:0,offCount:0,
       lastOffDir:0,lastCeilCue:0,lastHrCue:0,elapsed:0,hrCueN:0,ceilCueN:0,lastAnyCue:0,
       hr:{dev:null,bpm:null,samples:[],max:0,segSamples:[]},
