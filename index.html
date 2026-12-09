@@ -896,6 +896,14 @@ details.noti .noti-dot,.noti1 .noti-dot{background:var(--panel);flex:none}
 .noti1 .sig-go{background:var(--panel);color:var(--bad-ink)}
 details.noti[open]{background:var(--panel);border-radius:20px;padding:6px;box-shadow:var(--sh)}
 details.noti .sigc{margin:6px 0}
+.rb-off{display:none!important}
+.rbs{display:block}.rbs-hd{font-size:17px;font-weight:800}.rbs-note{font-size:13px;color:var(--ink-2);margin:4px 0 8px;line-height:1.5}
+.rbs-r{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--line);font-size:15px}.rbs-r.ch{padding:8px 2px 8px 34px;font-size:14px}
+.rbs-t{flex:1;min-width:0}.rbs-t small{display:block;font-size:12px;color:var(--ink-3);margin-top:2px}
+.rbs-c{flex:none;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;border:2px solid var(--line);background:none;color:#fff;padding:0;font:700 14px/1 system-ui,sans-serif;cursor:pointer}.rbs-c.on{background:var(--accent);border-color:var(--accent)}.rbs-c:disabled{opacity:.35;cursor:default}
+.rbs-lock{flex:none;width:24px;text-align:center;font-size:13px;color:var(--ink-3)}
+.rbs-m{display:flex;gap:4px;flex:none}.rbs-m button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);font:800 15px/1 system-ui,sans-serif;color:var(--ink-2);padding:0;cursor:pointer}.rbs-m button:disabled{opacity:.3;cursor:default}
+.rbs-r.sv .tagrow{margin:0}
 .sigw{display:flex;align-items:center;margin:6px 0;border-radius:14px;background:var(--warn-bg);padding-right:10px}
 details.noti .sigw .sigc,.sigw .sigc{margin:0;background:none;flex:1;min-width:0}
 .sigx{flex:none;width:34px;height:34px;margin-left:8px;border-radius:50%;border:1.5px solid #E7C9A8;background:var(--panel);color:#7A1F18;font:800 16px/1 system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0}
@@ -1777,6 +1785,8 @@ html[data-theme="dark"] [stroke="#5B6A64" i]:not(.tc>svg *):not(.st-mv>svg *):no
     <span>색</span><div class="tagrow" id="themeSel" style="margin:0"><button type="button" class="tag" data-v="light">화이트</button><button type="button" class="tag" data-v="dark">블랙</button></div>
     <span style="margin-left:auto">구성</span><div class="tagrow" id="uiSel" style="margin:0"><button type="button" class="tag" data-v="lite">간략</button><button type="button" class="tag" data-v="full">풀</button></div>
   </div>
+  <!-- v23.48 결과 화면 — 보일 칸 · 순서 (사용자 가안) -->
+  <div class="card tight rbs" id="rbSet"></div>
 
   <!-- v22.77 심박 기기 한 줄 + 연결 버튼(사용자 선택 나안) — 전체 보기·송출 켜는 법은 '워치가 안 보이면 ›' 안 -->
   <div class="card tight bt-card">
@@ -3140,7 +3150,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.47';
+const APPVER='23.48';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -14342,7 +14352,41 @@ function renderResult(host,r,s,opt){
   host.querySelectorAll('[data-bc]').forEach(b=>b.onclick=()=>{ const [i,n]=b.dataset.bc.split(':').map(Number); r.breath[i].comfort=n;
     b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); if(RUNS.includes(r))DEV.store.set('runs',RUNS); });
   host.querySelectorAll('[data-bs]').forEach(c=>c.onchange=()=>{ r.breath[+c.dataset.bs].stitch=c.checked; if(RUNS.includes(r))DEV.store.set('runs',RUNS); });
+  rbApply(host);   /* v23.48 설정에서 고른 칸·순서 */
 }
+/* ───────── v23.48 결과 화면 — 보일 칸 · 순서 (설정 · 사용자 가안) ─────────
+   그린 뒤에 끄고(rb-off) 순서만 옮긴다 — 화면을 따로 두 벌 그리지 않는다. 저장 이미지는 보이는 화면을 복사하므로 같은 칸·순서로 저장된다.
+   늘 보이는 것: 날짜·제목, 거리·시간·평균 페이스·판정 점수·GPS 주의 안내(이날 결과 안). 이 휴대폰에만 저장(화면 색·간략/풀과 같음). 처음 값 = 전부 · 지금 순서 · 나눠서 · 목표 장 붙임 */
+const RB_KEYS=['map','res','chart','seg','zone','load','crs','share'], RB_SUB={map:'lap',res:'r2',chart:'mv'};
+const RB_NM={map:['지도','경로 · 구간 색'],lap:['지도 아래 1km 칸'],res:['이날 결과','거리 · 시간 · 페이스 · 판정 점수'],r2:['심박 · 케이던스 · 오르막 · kcal 줄'],chart:['페이스 · 심박 그래프'],mv:['멈춘 곳 줄'],seg:['구간 · 회차 표'],zone:['심박 존'],load:['훈련 부하'],crs:['코스 추천'],share:['이미지 · 꾸며서 공유 버튼']};
+function rbGet(){ let o=null; try{ o=JSON.parse(localStorage.getItem('rc_rb')||'null'); }catch(e){} o=Object.assign({order:RB_KEYS.slice(),off:[],one:false,goal:true},o||{});
+  o.order=(o.order||[]).filter(k=>RB_KEYS.includes(k)); RB_KEYS.forEach(k=>{ if(!o.order.includes(k))o.order.push(k); }); o.off=(o.off||[]).filter(k=>k!=='res'); return o; }
+function rbSave(o){ try{ localStorage.setItem('rc_rb',JSON.stringify(o)); }catch(e){} }
+function rbEls(h){ const sec=re=>[...h.querySelectorAll('section.sec')].find(s=>re.test(((s.querySelector('.sec-hd b')||{}).textContent)||'')), rn=h.querySelector('.rnum'), mb=h.querySelector('.mvbar');
+  return {map:h.querySelector('.rroute'),res:rn&&rn.closest('section'),chart:sec(/^페이스 · 심박/),seg:sec(/^(구간|회차 · 목표 대비)/),zone:h.querySelector('.rsZones'),load:sec(/^훈련 부하/),crs:h.querySelector('#rvCrs'),share:h.querySelector('.rs-snap'),
+    lap:h.querySelector('.rroute .lapbar'),r2:h.querySelector('.rnum .r2'),mv:mb&&mb.closest('.rcard')}; }
+function rbApply(h){ try{ if(!h)return; const o=rbGet(), E=rbEls(h), off=new Set(o.off);
+  Object.entries(E).forEach(([k,el])=>{ if(el)el.classList.toggle('rb-off',off.has(k)); });
+  const top=o.order.map(k=>E[k]).filter(el=>el&&el.parentElement===h); if(top.length<2)return;
+  const all=[...h.children], first=all.find(x=>top.includes(x)), last=all.slice().reverse().find(x=>top.includes(x)), i0=all.indexOf(first), i1=all.indexOf(last);
+  const between=all.slice(i0,i1+1).filter(x=>!top.includes(x));   /* 칸 사이의 다른 것(걷기+달리기 상세 묶음·호흡 실험) — 공유 버튼 바로 위로 */
+  const mk=document.createElement('i'); mk.hidden=true; h.insertBefore(mk,first); top.forEach(el=>mk.before(el));
+  const sh=E.share&&E.share.parentElement===h?E.share:null; between.forEach(x=>{ if(sh)sh.before(x); else mk.before(x); }); mk.remove(); }catch(e){ console.warn('rbApply',e); } }
+function rbPaint(){ const c=$('rbSet'); if(!c)return; const o=rbGet(), off=new Set(o.order.length?o.off:[]);
+  const row=(k,i,n)=>{ const [t,sub]=RB_NM[k], lock=k==='res';
+    return `<div class="rbs-r">${lock?'<span class="rbs-lock">늘</span>':`<button type="button" class="rbs-c${off.has(k)?'':' on'}" data-rbt="${k}" aria-label="${t} ${off.has(k)?'켜기':'끄기'}">${off.has(k)?'':'✓'}</button>`}<span class="rbs-t">${t}${sub?`<small>${sub}</small>`:''}</span><span class="rbs-m"><button type="button" data-rbm="${k}:-1" aria-label="${t} 위로"${i===0?' disabled':''}>↑</button><button type="button" data-rbm="${k}:1" aria-label="${t} 아래로"${i===n-1?' disabled':''}>↓</button></span></div>`
+      +(RB_SUB[k]?(()=>{ const s=RB_SUB[k], ps=off.has(k); return `<div class="rbs-r ch"><button type="button" class="rbs-c${off.has(s)||ps?'':' on'}" data-rbt="${s}"${ps?' disabled':''} aria-label="${RB_NM[s][0]} ${off.has(s)?'켜기':'끄기'}">${off.has(s)||ps?'':'✓'}</button><span class="rbs-t">${RB_NM[s][0]}</span></div>`; })():''); };
+  c.innerHTML=`<div class="rbs-hd">결과 화면 — 보일 칸 · 순서</div><div class="rbs-note">체크 = 보임 · ↑↓ = 순서 · 날짜·제목은 늘 맨 위 · 판정 점수와 GPS 주의 안내는 이날 결과 안에 늘 · 저장 이미지도 같은 칸·순서</div>`
+    +o.order.map((k,i)=>row(k,i,o.order.length)).join('')
+    +`<div class="rbs-r sv"><span class="rbs-t">결과 이미지 저장</span><div class="tagrow"><button type="button" class="tag${o.one?' on':''}" data-rbone="1">한 장으로</button><button type="button" class="tag${o.one?'':' on'}" data-rbone="0">나눠서</button></div></div>`
+    +`<div class="rbs-r"><button type="button" class="rbs-c${o.goal?' on':''}" data-rbgoal="1" aria-label="내 목표와 지금 장 ${o.goal?'빼기':'붙이기'}">${o.goal?'✓':''}</button><span class="rbs-t">저장 이미지에 '내 목표와 지금' 장 붙이기</span></div>`; }
+document.addEventListener('click',e=>{ const c=$('rbSet'); if(!c||!c.contains(e.target))return; const o=rbGet();
+  const t=e.target.closest('[data-rbt]'), m=e.target.closest('[data-rbm]'), one=e.target.closest('[data-rbone]'), g=e.target.closest('[data-rbgoal]');
+  if(t&&!t.disabled){ const k=t.dataset.rbt; o.off=o.off.includes(k)?o.off.filter(x=>x!==k):o.off.concat(k); }
+  else if(m&&!m.disabled){ const [k,d]=m.dataset.rbm.split(':'), i=o.order.indexOf(k), j=i+(+d); if(i<0||j<0||j>=o.order.length)return; [o.order[i],o.order[j]]=[o.order[j],o.order[i]]; }
+  else if(one)o.one=one.dataset.rbone==='1'; else if(g)o.goal=!o.goal; else return;
+  rbSave(o); rbPaint(); });
+rbPaint();
 
 /* ───────── 뛴 뒤 — 약속과 결과를 맞춰보고, 다음을 정한다 ───────── */
 function nextOf(types,fromDs,within){
@@ -14590,6 +14634,7 @@ function openRunView(rid,back,_l){
     $('rvUnconv').onclick=async()=>{ if(!(await ask('프리런으로 되돌릴까요?\n판정과 이번 주 점수에서 빠져요.','되돌리기')))return; unconvertFree(r); DEV.store.set('runs',RUNS); try{ afterRunsChanged(); }catch(e){} toast('프리런으로 되돌림'); openRunView(r.rid,back,1); }; }
   try{ if(isRun(r)){ const H='<div class="hc" id="rvCrs" style="margin:12px 0 0" hidden></div>', sn=$('rvwBody').querySelector('.rs-snap');   /* v22.67 결정4 4-가: 맨 아래 이미지·공유 버튼 바로 위 */
     if(sn)sn.insertAdjacentHTML('beforebegin',H); else $('rvwBody').insertAdjacentHTML('beforeend',H); setTimeout(()=>crsRunCard(r),0); } }catch(e){}   /* v22.17 코스 카드 */
+  rbApply($('rvwBody'));   /* v23.48 코스 칸까지 붙은 뒤 고른 칸·순서 */
   PERF.render=performance.now()-PERF.t0; try{ $('rvwBody').insertAdjacentHTML('afterbegin','<p id="perfLn" class="perfln"></p>'); }catch(e){}
   $('rvwBack').onclick=()=>go(back||'log');
   $('rvwEdit').onclick=()=>openRunEdit(r.rid);
@@ -18382,6 +18427,7 @@ async function snapCard(el,name,title){
   /* 화면용 아래 여백(아래 메뉴 자리)은 그림에선 빈 곳일 뿐 — 줄인다 */
   { const pb=parseFloat(getComputedStyle(src).paddingBottom)||0; if(pb>16){ src.style.paddingBottom='12px'; clone.style.paddingBottom='12px'; } }
   /* 빈 곳 없는 9:16 — 내용 폭을 바꿔 보며(글줄·칸이 다시 흐른다) 실제로 잘라 본 뒤, 쪽들이 가장 꽉 차는 폭을 고른다 */
+  const ONE=String(name||'').replace(/\d+$/,'')==='result'&&rbGet().one;   /* v23.48 결과 이미지 '한 장으로' — 쪽을 나누지 않고 세로로 긴 한 장(글자 크기 그대로 · 사용자 가안) */
   let best=null; { const base=W, lo=Math.max(280,Math.round(base*0.7)), hi=Math.round(base*1.45);
     const ws=[]; for(let w=lo; w<=hi; w+=10)ws.push(w); if(!ws.includes(base))ws.push(base);
     const trunc=()=>{ let c=0; src.querySelectorAll('*').forEach(e=>{ if(e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).textOverflow==='ellipsis')c++; }); return c; };
@@ -18389,7 +18435,7 @@ async function snapCard(el,name,title){
     const lines=()=>{ let c=0; const tw=document.createTreeWalker(src,NodeFilter.SHOW_TEXT), rg=document.createRange(); while(tw.nextNode()){ const t=tw.currentNode; if(!t.textContent.trim())continue; rg.selectNodeContents(t); c+=rg.getClientRects().length; } return c; };
     probe.style.width=base+'px'; const t0=trunc(), L0=lines(), h0=src.offsetHeight||1;
     /* 한 쪽에 들어가는 짧은 카드는 폭을 바꾸지 않는다 — 빈 곳은 쪽 높이를 줄여서 없앤다 */
-    if(h0<=snapCH(base))best={w:base,sc:1,cuts:[0,h0],h:h0};
+    if(h0<=snapCH(base)||ONE)best={w:base,sc:1,cuts:[0,h0],h:h0};
     else for(const w of ws){ probe.style.width=w+'px'; const h=src.offsetHeight||1, ch=snapCH(w); let cuts=snapCuts(src,h,ch), n=cuts.length-1;
       if(w<base&&(trunc()>t0||lines()>L0))continue;   /* 좁혀서 글자가 '…'로 잘리거나 줄이 꺾이면 그 폭은 안 쓴다 */
       /* 마지막 쪽만 비지 않게 — 같은 쪽 수 안에서 쪽마다 고르게 나눈다(남는 곳은 위아래로 나눠 가운데 둔다) */
@@ -18401,8 +18447,8 @@ async function snapCard(el,name,title){
   /* 마지막 쪽(한 장짜리 포함)이 4분의 1 넘게 비면 — 관련 카드(이번 주·날마다·체력·마일리지·전망)로 채운다. 저장 그림에만 들어가고 화면엔 없다 */
   /* 테두리 있는 카드(오늘 훈련 등)는 채움 카드를 테두리 밖에 — 카드 아래에 나란히 놓는다 */
   let oS=src, oC=clone; const pairs=[];
-  const isRes=String(name||'').replace(/\d+$/,'')==='result'; let gpH=''; if(isRes){ try{ gpH=goalPageHTML(); }catch(e){} }
-  const fills=best.cuts.length>=2?snapFills(gpH?'result+goal':name):[], used=new Set();
+  const isRes=String(name||'').replace(/\d+$/,'')==='result'; let gpH=''; if(isRes&&rbGet().goal){ try{ gpH=goalPageHTML(); }catch(e){} }   /* v23.48 설정에서 끄면 목표 장 없음 */
+  const fills=!ONE&&best.cuts.length>=2?snapFills(gpH?'result+goal':name):[], used=new Set();   /* 한 장으로는 빈 곳이 없어 채움 카드 없음 */
   /* 가운데 쪽의 빈 곳도 채운다 — 큰 카드는 쪽 사이에서 가르지 않아서, 다음 카드가 안 들어가면 쪽 아래가 4분의 1~3분의 1씩 비었다(3쪽짜리 결과 그림이 쪽마다 휑했다).
      그 쪽의 마지막 카드 바로 아래(다음 쪽 첫 카드 앞)에 관련 카드를 끼운다. 빈 곳에 들어가는 것만, 같은 카드는 한 번만. 뒤쪽 자르는 선은 끼운 높이만큼 민다 */
   if(best.cuts.length>2){ const CHw=snapCH(W); let bS=src, bC=clone;
@@ -18449,6 +18495,7 @@ async function snapCard(el,name,title){
       const c=mk2(), c2=mk2(), h1=oS.offsetHeight; oS.appendChild(c); const s1=c.querySelector('.gp'), s2=c2.querySelector('.gp'); let n=0;
       for(const h of left){ s1.insertAdjacentHTML('beforeend',h); if(oS.offsetHeight-h1>CHw-4){ s1.lastElementChild.remove(); continue; } s2.insertAdjacentHTML('beforeend',h); n++; }
       const h3=oS.offsetHeight-h1; if(n&&h3<=CHw-4){ oC.appendChild(c2); kFix(c); pairs.push([c,c2]); best.cuts.push(h1+h3); best.h=h1+h3; } else c.remove(); } }
+  if(ONE)best.cuts=[0,best.h];
   snapInline(src,clone); pairs.forEach(([a,b])=>snapInline(a,b)); clone.style.margin='0'; clone.style.width=W+'px'; if(oC!==clone){ oC.style.width=W+'px'; oC.style.background=getComputedStyle(document.body).backgroundColor; }
   const h2=best.h; probe.remove();
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h2}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">${new XMLSerializer().serializeToString(oC)}</div></foreignObject></svg>`;
@@ -18466,8 +18513,8 @@ async function snapCard(el,name,title){
   let where=''; const stamp0=stampFile();   /* 모든 쪽이 같은 시각 이름 — 저장하는 사이 분이 바뀌어도 한 묶음 */
   for(let i=0;i<N;i++){ const sy=cuts[i], ey=cuts[i+1], hh=ey-sy, cv=document.createElement('canvas');
     /* 한 장짜리 짧은 카드는 9:16을 고집하지 않고 내용 높이에 맞춘다 — 아래가 텅 빈 그림이 됐다 */
-    const fit=N===1&&hh<CH, PHi=fit?HEAD+hh+16+FOOT:PH;   /* 한 장짜리 짧은 그림도 바닥 띠까지 */
-    cv.width=PW*k; cv.height=PHi*k; const x=cv.getContext('2d'); x.scale(k,k);
+    const fit=N===1&&(hh<CH||ONE), PHi=fit?HEAD+hh+16+FOOT:PH;   /* 한 장짜리 짧은 그림도 바닥 띠까지 */
+    const kk=ONE?Math.max(1,Math.min(k,Math.sqrt(16e6/(PW*PHi)),32000/PHi)):k; cv.width=Math.round(PW*kk); cv.height=Math.round(PHi*kk); const x=cv.getContext('2d'); x.scale(kk,kk);   /* 긴 한 장은 캔버스 크기 한도(넓이 1,600만 점·높이 3만 2천 점) 안으로 해상도만 낮춘다 */
     x.fillStyle=bg; x.fillRect(0,0,PW,PHi);
     /* 머리 띠 — 모든 쪽 같게: 진보라 띠 + 앱 아이콘 칸 + 큰 '가지런하다' + 버전 · 오른쪽 화면 이름·날짜 (B안) */
     /* 머리 띠 — 라안(2026-12-02 사용자 선택): 왼쪽 큰 레벨 동전 + 레벨 이름(한글·영문) + 이 레벨 안 진행 막대 + 'km / 다음 레벨 km · ○까지 ○km', 오른쪽 로고·버전·제목·날짜.
