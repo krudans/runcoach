@@ -896,6 +896,11 @@ details.noti .noti-dot,.noti1 .noti-dot{background:var(--panel);flex:none}
 .noti1 .sig-go{background:var(--panel);color:var(--bad-ink)}
 details.noti[open]{background:var(--panel);border-radius:20px;padding:6px;box-shadow:var(--sh)}
 details.noti .sigc{margin:6px 0}
+.sigw{display:flex;align-items:center;margin:6px 0;border-radius:14px;background:var(--warn-bg);padding-right:10px}
+details.noti .sigw .sigc,.sigw .sigc{margin:0;background:none;flex:1;min-width:0}
+.sigx{flex:none;width:34px;height:34px;margin-left:8px;border-radius:50%;border:1.5px solid #E7C9A8;background:var(--panel);color:#7A1F18;font:800 16px/1 system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0}
+.noti1w{cursor:default}.noti1b{display:flex;align-items:center;gap:10px;flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer;min-height:32px}
+.noti1 .sigx{border-color:transparent}
 /* 목표 */
 .gstrip{margin:12px 16px 0;padding:14px 16px 6px;background:var(--panel);border-radius:20px}
 .gs-row{display:flex;align-items:center;gap:8px}
@@ -3135,7 +3140,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.46';
+const APPVER='23.47';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -11657,7 +11662,8 @@ function homeSignals(){
   { const ge=goalEndInfo(); if(ge&&!sigSeen('goalEnd:'+ge.x.id,3650))sig.push(['goalEnd',ge.hit?`목표 달성 — ${goalLabel(ge.x.goal)}`:`목표 기간 끝 — ${goalLabel(ge.x.goal)}`,'결과 보기 · 다음 목표']); }
   if(typeof reviewDue==='function'&&reviewDue())sig.push(['review','지난주 결산','지난주 점검 → 이번 주']);
   }catch(e){ console.warn('homeSignals',e); }
-  return sig; }
+  return sig.filter(x=>x[0]==='nv'?!sigSeen('nv',3650):!sigSeen('x:'+x[0],1)); }   /* v23.47 ✕로 닫은 알림 — 안내는 다시 안 띄우고, 결정할 일은 오늘만 숨겨 내일 다시(놓친 훈련을 영영 모르고 지나가지 않게) */
+function sigDismiss(k){ sigMark(k==='nv'?'nv':'x:'+k); }
 function pendingCount(){ return homeSignals().length; }
 const SC={goal:'#5B2D86',train:'#1E9B5C',rec:'#C98A00',body:'#3B82C4',ana:'#D9731A'};
 function SEC(c,t,sub,inner,act){ if(!inner||!String(inner).trim())return ''; return `<section class="sec" style="--sc:${SC[c]||c}"><div class="sec-hd"><b>${t}</b>${act||''}${sub?`<i>${sub}</i>`:''}</div>${inner}</section>`; }
@@ -11728,10 +11734,10 @@ function renderHome(){ try{ watchFix1201(); }catch(e){} try{ contRejudge1203(); 
   let h=noticeHTML();
   const sig=homeSignals();
   paintBell(sig.length);
-  if(sig.length===1) h=`<button type="button" class="noti1" data-sig="${sig[0][0]}"><span class="noti-dot" aria-hidden="true"></span><b>${ESC(sig[0][1])}</b><span class="sig-go">${sig[0][0]==='wx'?'바꾸기':sig[0][0]==='nv'?'보기':'결정'}</span></button>`+h;
+  if(sig.length===1) h=`<div class="noti1 noti1w"><button type="button" class="noti1b" data-sig="${sig[0][0]}"><span class="noti-dot" aria-hidden="true"></span><b>${ESC(sig[0][1])}</b><span class="sig-go">${sig[0][0]==='wx'?'바꾸기':sig[0][0]==='nv'?'보기':'결정'}</span></button><button type="button" class="sigx" data-sigx="${sig[0][0]}" aria-label="알림 닫기">✕</button></div>`+h;
   else if(sig.length) h=`<details class="noti"><summary aria-label="새 알림 ${sig.length}개"><span class="noti-dot" aria-hidden="true"></span><b>알림 ${sig.length}</b><span class="noti-first">${ESC(sig[0][1])}</span><span class="noti-chev" aria-hidden="true">›</span></summary>
     ${('Notification' in window)&&Notification.permission==='default'?`<button type="button" class="noti-perm" id="notiPerm">휴대폰 알림 받기</button>`:''}
-    ${sig.map(s=>`<button class="sigc" data-sig="${s[0]}"><i class="sig-ic" aria-hidden="true">!</i><span class="sig-t"><b>${ESC(s[1])}</b></span><span class="sig-go">${s[0]==='wx'?'바꾸기':s[0]==='nv'?'보기':'결정'}</span></button>`).join('')}</details>`+h;
+    ${sig.map(s=>`<div class="sigw"><button class="sigc" data-sig="${s[0]}"><i class="sig-ic" aria-hidden="true">!</i><span class="sig-t"><b>${ESC(s[1])}</b></span><span class="sig-go">${s[0]==='wx'?'바꾸기':s[0]==='nv'?'보기':'결정'}</span></button><button type="button" class="sigx" data-sigx="${s[0]}" aria-label="알림 닫기">✕</button></div>`).join('')}</details>`+h;
   sysNotify(sig.filter(x=>x[0]!=='wx'));
   /* 1. 프리런 줄 — 계획이 있든 없든 맨 위, 같은 모양 */
   if(planned&&SURVEY&&SURVEY.quick){ SURVEY=Object.assign({},SURVEY); delete SURVEY.quick; DEV.store.set('survey',SURVEY); }   /* 계획이 생기면 빠른 시작 표시는 끝 */
@@ -11879,6 +11885,7 @@ function wireHome(sess,idx){
   try{ wxSetPaint(); }catch(e){}
   try{ m.querySelectorAll(':scope > .wxc').forEach(x=>x.remove()); }catch(e){}   /* v23.44 이미 있는 날씨 카드는 지우고 하나만 — 창(마일리지·대회 찾기·운동법)을 열 때마다 이 함수가 다시 불려 카드가 하나씩 늘었다 */
   try{ const w=wxCardHTML(); if(w){ const a=m.querySelector(':scope > .hnx')||m.querySelector(':scope > .hwk')||m.querySelector(':scope > .hgrp'), f=m.querySelector(':scope > .hfold'), g=m.querySelector(':scope > .hlg'); if(a)a.insertAdjacentHTML('afterend',w); else if(f)f.insertAdjacentHTML('beforebegin',w); else if(g)g.insertAdjacentHTML('beforebegin',w); else m.insertAdjacentHTML('beforeend',w); } }catch(e){}   /* v23.39 날씨 카드 — '더 보기' 밖, 다음·목표 아래(사용자 다안). v23.36의 '더 보기 안'은 펼쳐야 보여서 되돌림 */
+  m.querySelectorAll('[data-sigx]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); sigDismiss(b.dataset.sigx); renderHome(); });   /* v23.47 알림 ✕ */
   m.querySelectorAll('[data-sig]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.sig;
     if(k==='wx'){ subOpen(); }
