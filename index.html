@@ -3135,7 +3135,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.45';
+const APPVER='23.46';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -18301,7 +18301,7 @@ function snapFills(name){
   const sec=t=>pick(full,r=>[...r.querySelectorAll('section.ws-more')].find(x=>(x.querySelector('.ws-h b')||{}).textContent===t));
   const days=()=>sec('날마다').replace('<b>날마다</b>','<b>이번 주 일정</b>'), pmc=()=>sec('체력 · 피로 · 컨디션'), zone=()=>sec('이번 주 강도 나눔');
   let mc=''; try{ mc=`<div class="lcard mile" style="margin:10px 16px 0">${mileCharts(mileage())}</div>`; }catch(e){}
-  const mGoal=()=>pick(mc,r=>{ const c=r.firstElementChild; if(!c)return null; [...c.children].forEach((x,i)=>{ if(i>1)x.remove(); }); return c; });   /* 다음 목표 + 주별 거리 */
+  const mGoal=()=>pick(mc,r=>{ const c=r.firstElementChild; if(!c)return null; [...c.children].forEach((x,i)=>{ if(i>1)x.remove(); }); const gl=c.querySelector('.mc-goal'); if(gl)gl.remove(); return c.children.length?c:null; });   /* 주별 거리 — v23.46 '다음 목표 100km' 칸은 뺌: 그림 맨 위 머리 줄에 이미 '동씨까지 26.9km'가 있고, 이 칸은 다른 목록(100·300·500km)이라 같은 그림에 다른 숫자였다(다안) */
   const ol=()=>{ try{ const h=outlookChart(); return /기록이 생기면/.test(h)?'':h; }catch(e){ return ''; } };   /* 아직 빈 전망(안내 문구뿐)은 채움으로 안 쓴다 */
   if(name==='__parts')return {ol,pmc,mGoal,wk,zone,days};
   name=String(name||'').replace(/\d+$/,''); if(name==='rest')name='today';
@@ -18340,7 +18340,7 @@ function goalPageHTML(){ try{
             <text x="${cx.toFixed(1)}" y="${(B0-h-4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${cur?'#2A1638':'#6B6078'}">${x.km>0?x.km.toFixed(1):''}</text>
             <text x="${cx.toFixed(1)}" y="${B0+14}" text-anchor="middle" font-size="9.5" fill="#8A8096" font-weight="${cur?700:500}">${cur?'이번 주':(+x.mon.slice(5,7))+'.'+(+x.mon.slice(8,10))}</text>`; }).join('')}
       </svg></div>`; } }catch(e){}
-  const pr=snapFills('__parts'); let ol='', mg='', pmc=''; try{ ol=pr.ol().replace(/<div class="ol-now">[\s\S]*?<\/div>\s*(?=<svg)/,''); }catch(e){}   /* 지금·대회일 예상은 위 칸에 이미 있다 — 그래프만 */ try{ mg=pr.mGoal(); if(wkBars&&mg)mg=mg.replace(/<section class="mc-sec">[\s\S]*?<\/section>/,''); }catch(e){} try{ pmc=pr.pmc(); }catch(e){}
+  const pr=snapFills('__parts'); let ol='', mg='', pmc=''; try{ ol=pr.ol().replace(/<div class="ol-now">[\s\S]*?<\/div>\s*(?=<svg)/,''); }catch(e){}   /* 지금·대회일 예상은 위 칸에 이미 있다 — 그래프만 */ try{ mg=wkBars?'':pr.mGoal(); }catch(e){}   /* v23.46 최근 8주 막대가 있으면 주별 거리는 겹침 — 다음 목표 칸도 뺐으므로 남는 것 없음 */ try{ pmc=pr.pmc(); }catch(e){}
   return `<section class="gp">
     <div class="gp-hd"><b>내 목표와 지금</b><span>${dot(t)} 기준</span></div>
     ${hasGoal?`<div class="gp-goal"><i>목표</i><b>${gdLabel(m)}${gs?' '+fmtClock(gs):''}</b>${g.date?`<em>${dot(gd)}${dl!=null?(dl>0?` · D-${dl}`:dl===0?' · 오늘':' · 지남'):''}</em>`:''}</div>`:''}
