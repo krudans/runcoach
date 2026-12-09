@@ -904,6 +904,7 @@ details.noti .sigc{margin:6px 0}
 .rbs-lock{flex:none;width:24px;text-align:center;font-size:13px;color:var(--ink-3)}
 .rbs-m{display:flex;gap:4px;flex:none}.rbs-m button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);font:800 15px/1 system-ui,sans-serif;color:var(--ink-2);padding:0;cursor:pointer}.rbs-m button:disabled{opacity:.3;cursor:default}
 .rbs-r.sv .tagrow{margin:0}
+.rbs-top{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;min-height:28px}.rbs-top b{font-size:17px;font-weight:800;flex:none}.rbs-top span{flex:1;min-width:0;font-size:14px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rbs-top i{font-style:normal;font-size:16px;color:var(--ink-3);flex:none}.rbs-top+.rbs-note{margin-top:10px}
 .sigw{display:flex;align-items:center;margin:6px 0;border-radius:14px;background:var(--warn-bg);padding-right:10px}
 details.noti .sigw .sigc,.sigw .sigc{margin:0;background:none;flex:1;min-width:0}
 .sigx{flex:none;width:34px;height:34px;margin-left:8px;border-radius:50%;border:1.5px solid #E7C9A8;background:var(--panel);color:#7A1F18;font:800 16px/1 system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0}
@@ -3150,7 +3151,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.48';
+const APPVER='23.49';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -14372,15 +14373,19 @@ function rbApply(h){ try{ if(!h)return; const o=rbGet(), E=rbEls(h), off=new Set
   const between=all.slice(i0,i1+1).filter(x=>!top.includes(x));   /* 칸 사이의 다른 것(걷기+달리기 상세 묶음·호흡 실험) — 공유 버튼 바로 위로 */
   const mk=document.createElement('i'); mk.hidden=true; h.insertBefore(mk,first); top.forEach(el=>mk.before(el));
   const sh=E.share&&E.share.parentElement===h?E.share:null; between.forEach(x=>{ if(sh)sh.before(x); else mk.before(x); }); mk.remove(); }catch(e){ console.warn('rbApply',e); } }
+var RB_OPEN=false;   /* v23.49 나안 — 설정에선 한 줄로 접어 두고 지금 상태만 적는다(13줄이 늘 펼쳐져 설정 화면이 2.2장 길이였다) */
 function rbPaint(){ const c=$('rbSet'); if(!c)return; const o=rbGet(), off=new Set(o.order.length?o.off:[]);
+  const top=`<button type="button" class="rbs-top" data-rbopen aria-expanded="${RB_OPEN}"><b>결과 화면</b><span>${RB_KEYS.filter(k=>!off.has(k)).length}칸 보임 · ${o.one?'한 장으로':'나눠서'} 저장</span><i aria-hidden="true">${RB_OPEN?'▴':'▾'}</i></button>`;
+  if(!RB_OPEN){ c.innerHTML=top; return; }
   const row=(k,i,n)=>{ const [t,sub]=RB_NM[k], lock=k==='res';
     return `<div class="rbs-r">${lock?'<span class="rbs-lock">늘</span>':`<button type="button" class="rbs-c${off.has(k)?'':' on'}" data-rbt="${k}" aria-label="${t} ${off.has(k)?'켜기':'끄기'}">${off.has(k)?'':'✓'}</button>`}<span class="rbs-t">${t}${sub?`<small>${sub}</small>`:''}</span><span class="rbs-m"><button type="button" data-rbm="${k}:-1" aria-label="${t} 위로"${i===0?' disabled':''}>↑</button><button type="button" data-rbm="${k}:1" aria-label="${t} 아래로"${i===n-1?' disabled':''}>↓</button></span></div>`
       +(RB_SUB[k]?(()=>{ const s=RB_SUB[k], ps=off.has(k); return `<div class="rbs-r ch"><button type="button" class="rbs-c${off.has(s)||ps?'':' on'}" data-rbt="${s}"${ps?' disabled':''} aria-label="${RB_NM[s][0]} ${off.has(s)?'켜기':'끄기'}">${off.has(s)||ps?'':'✓'}</button><span class="rbs-t">${RB_NM[s][0]}</span></div>`; })():''); };
-  c.innerHTML=`<div class="rbs-hd">결과 화면 — 보일 칸 · 순서</div><div class="rbs-note">체크 = 보임 · ↑↓ = 순서 · 날짜·제목은 늘 맨 위 · 판정 점수와 GPS 주의 안내는 이날 결과 안에 늘 · 저장 이미지도 같은 칸·순서</div>`
+  c.innerHTML=top+`<div class="rbs-note">체크 = 보임 · ↑↓ = 순서 · 날짜·제목은 늘 맨 위 · 판정 점수와 GPS 주의 안내는 이날 결과 안에 늘 · 저장 이미지도 같은 칸·순서</div>`
     +o.order.map((k,i)=>row(k,i,o.order.length)).join('')
     +`<div class="rbs-r sv"><span class="rbs-t">결과 이미지 저장</span><div class="tagrow"><button type="button" class="tag${o.one?' on':''}" data-rbone="1">한 장으로</button><button type="button" class="tag${o.one?'':' on'}" data-rbone="0">나눠서</button></div></div>`
     +`<div class="rbs-r"><button type="button" class="rbs-c${o.goal?' on':''}" data-rbgoal="1" aria-label="내 목표와 지금 장 ${o.goal?'빼기':'붙이기'}">${o.goal?'✓':''}</button><span class="rbs-t">저장 이미지에 '내 목표와 지금' 장 붙이기</span></div>`; }
 document.addEventListener('click',e=>{ const c=$('rbSet'); if(!c||!c.contains(e.target))return; const o=rbGet();
+  if(e.target.closest('[data-rbopen]')){ RB_OPEN=!RB_OPEN; rbPaint(); return; }
   const t=e.target.closest('[data-rbt]'), m=e.target.closest('[data-rbm]'), one=e.target.closest('[data-rbone]'), g=e.target.closest('[data-rbgoal]');
   if(t&&!t.disabled){ const k=t.dataset.rbt; o.off=o.off.includes(k)?o.off.filter(x=>x!==k):o.off.concat(k); }
   else if(m&&!m.disabled){ const [k,d]=m.dataset.rbm.split(':'), i=o.order.indexOf(k), j=i+(+d); if(i<0||j<0||j>=o.order.length)return; [o.order[i],o.order[j]]=[o.order[j],o.order[i]]; }
