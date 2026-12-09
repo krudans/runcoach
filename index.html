@@ -3135,7 +3135,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.44';
+const APPVER='23.45';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -17221,7 +17221,9 @@ document.addEventListener('click',async e=>{
   { const wr=e.target.closest('#plan [data-wkrun]'); if(wr)return openRunView(wr.dataset.wkrun); }
   { const pt=e.target.closest('[data-pasttg]'); if(pt){ window.PAST_OPEN=!window.PAST_OPEN; const h=$('dayList'); if(h){ h.innerHTML=planListHTML(); try{ h.insertAdjacentHTML('beforeend',futureListHTML()); }catch(err){} } try{ const g=$('planGrid')||document.querySelector('.pg-card'); if(g&&typeof paintPlanView==='function')paintPlanView(); }catch(err){} return; } }   /* 지난 4주 — 뛴 날은 그 기록 */
   const up=e.target.closest('[data-unpaste]'); if(up){ e.stopPropagation(); if(await ask('받아 적은 훈련을 지우고 원래 일정으로 되돌릴까요?','되돌리기')){ clearCustom(up.dataset.unpaste); renderPlan(); toast('원래 일정으로 되돌렸어요'); } return; }
-  const g=e.target.closest('[data-pgo]'); if(g)return openConfirm(+g.dataset.pgo);
+  const g=e.target.closest('[data-pgo]'); if(g){ const i=+g.dataset.pgo, s=BLOCK[i];   /* v23.45 이미 뛴 날 → 그날 기록 · 지난 날 → 시작 안 됨 (전엔 어떤 날이든 시작 창이 떠 지난 날을 다시 뛰게 했다) */
+    if(s){ const r=sessRun(s.d); if(r)return openRunView(r.rid); if(String(s.d).slice(0,10)<todayStr()){ toast('지난 날은 시작할 수 없어요'); return; } }
+    return openConfirm(i); }
   const ph=e.target.closest('.pw.pw-f>header'); if(ph){ const sec=ph.parentElement, m=sec.dataset.pwm; const f=sec.classList.toggle('fold'); if(f)PWOPEN.delete(m); else PWOPEN.add(m); return; }
   const ed=e.target.closest('[data-ped0]'); if(ed)return openPlanEdit(ed.dataset.ped0);
   const ad=e.target.closest('[data-padd]'); if(ad)return openPlanEdit(null,ad.dataset.padd,+ad.dataset.wk);
