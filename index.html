@@ -2617,6 +2617,7 @@ body.has-dock .view.on{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
 .pd-row.rest{min-height:46px}.pd-rest{flex:1;font-size:12px;color:var(--ink-3);min-width:0}.pd-rest .pd-rl{display:block;font-weight:700;color:var(--ink-2)}.pd-rest .pd-rl b{color:var(--ink)}.pd-rest i{display:block;font-style:normal;font-size:11px;color:var(--ink-3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pd-row.rest.past:not(.did){opacity:.6}
 .pd-bar.rest{--tc:#9C8AD8;background:color-mix(in srgb,#9C8AD8 18%,transparent)}.pd-st.rest{background:var(--panel-2);color:var(--ink-2)}
 .pd-add{background:none;border:1px dashed var(--line);color:var(--ink-3)}
+.pd-red{display:none}.pt-week .pw.cur .pd-red{display:block}   /* v23.50 — v22.50에서 이번 주 탭의 ＋를 숨기며 쉬는 날을 바꿀 길이 없어졌다 */
 .pw-tools{display:flex;align-items:center;gap:6px;padding:8px 14px 12px;border-top:1px solid var(--line)}.pw-tools span{flex:1;font-size:12px;color:var(--ink-3)}
 .pw-tools button{border:none;background:var(--panel-2);border-radius:10px;padding:7px 12px;font:inherit;font-size:12px;font-weight:700;color:var(--ink-2);cursor:pointer}
 .pe-prev{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:14px;padding:12px;border-left:5px solid var(--tc)}
@@ -3151,7 +3152,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.49';
+const APPVER='23.50';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -17241,7 +17242,7 @@ function planListHTML0(src,monsIn){
         /* 날마다 화면과 같은 점수를 쓴다 — 쉬는 날에 빠르게 뛴 날이 여기선 초록 '✓ 프리런 12km', 날마다에선 0점으로 달랐다(실제 기기 2026-11-21) */
         const st=freeKm?(scored?`<em class="pd-st rest">☾ ${R.score}점 · 프리런</em>`:`<em class="pd-st ok">프리런</em>`)+`<span class="pd-km"><b>${fmtKm1(freeKm)}<span class="unt">km</span></b><small>계획 없음</small></span>`:!scored?'':closed?`<em class="pd-st ok">☾ ${R.score}점 ✓</em>`:ds===t?`<em class="pd-st now">오늘 · ${R.score}점</em>`:ds<t?`<em class="pd-st rest">☾ ${R.score}점</em>`:'';
         const fr=freeKm?RUNS.filter(r=>isRun(r)&&!r.contOf&&ldate(r.date).slice(0,10)===ds).sort((a,b)=>(+b.km||0)-(+a.km||0))[0]:null;   /* 뛴 쉬는 날은 눌러서 그 기록을 연다 — 전엔 눌리지 않았다 */
-        return `<div class="pd-row rest${ds<t?' past':''}${freeKm||closed?' did':''}${ds===t?' today':''}"${fr?` data-wkrun="${ESC(String(fr.rid))}" role="button" tabindex="0"`:''}>${dn}<span class="pd-bar rest"><i style="height:${scored?Math.max(18,(closed||any||ds<t?R.score:0)):0}%"></i></span><span class="pd-rest"><b class="pd-rl">${lab}</b>${sub?`<i>${sub}</i>`:''}</span>${st}${ds>t?`<button type="button" class="pd-add" data-padd="${ds}" data-wk="${wkRaw}" aria-label="${ds} 훈련 추가">＋</button>`:''}</div>`; }
+        return `<div class="pd-row rest${ds<t?' past':''}${freeKm||closed?' did':''}${ds===t?' today':''}"${fr?` data-wkrun="${ESC(String(fr.rid))}" role="button" tabindex="0"`:''}>${dn}<span class="pd-bar rest"><i style="height:${scored?Math.max(18,(closed||any||ds<t?R.score:0)):0}%"></i></span><span class="pd-rest"><b class="pd-rl">${lab}</b>${sub?`<i>${sub}</i>`:''}</span>${st}${ds>t||(ds===t&&!closed&&!freeKm)?`<button type="button" class="pd-add" data-padd="${ds}" data-wk="${wkRaw}" aria-label="${ds} 훈련 추가">＋</button><button type="button" class="pd-ed pd-red" data-padd="${ds}" data-wk="${wkRaw}" aria-label="${ds} 쉬는 날 바꾸기">✎</button>`:''}</div>`; }   /* v23.50 이번 주 탭은 ✎(달리는 날과 같은 버튼 · 가안), 전체 일정 탭은 그대로 점선 ＋ · 오늘도 마감 전·안 뛰었으면 바꿀 수 있게 */
       return list.map(sx=>{ const i=BLOCK.indexOf(sx), sv=(i>=0&&sessionOf(i))||sx, km=DIST[sx.d]||sx.dist, T=TYPES[sx.type]||{}, col=T.col||'#5B2D86';
         /* 놓침 = 홈·알림과 같은 기준 — 일정을 만들기 전 날은 놓침이 아니고(전엔 만든 날이 목요일이면 그 주 화요일도 '놓침'), 건너뛰기로 정한 날은 '건너뜀'으로만 센다 */
         const did=RUNS.some(r=>r.planId===sx.d), pre=!did&&ds<t&&!!planFrom()&&ds<planFrom(), miss=!did&&ds<t&&!pre&&!skippedDay(ds), word=(T.nm||'').replace(/\s*\([^)]*\)/g,'');
