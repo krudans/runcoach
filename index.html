@@ -3152,7 +3152,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.50';
+const APPVER='23.51';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -6136,10 +6136,11 @@ async function startRun(){
   try{ MUS.onRunStart(); }catch(e){}
   const s=sessionOf(pendingIx), T=TYPES[s.type]||{}, adj=ADJ[s.type]||0;
   /* GPS를 먼저 켜서 카운트 도는 동안 위성을 잡게 한다 */
-  let warm=null; try{ warm=DEV.geo.start(()=>{},()=>{}); }catch(e){}
+  /* v23.51 카운트 동안 켠 위치 받기를 끄지 않고 그대로 넘겨받는다. 전엔 카운트가 끝나면 껐다가 새로 켰는데, 카운트 중에 화면을 끄면 '앱이 가려진 채로' 새로 켜져
+     안드로이드가 위치를 주지 않았다(앱 사용 중에만 허용 권한 — 가려진 상태에서 켠 위치 기록은 위치를 못 받는다). 실제 기록 2026-12-09 21:06: 처음 15분 좌표 0개, 전화로 화면이 켜진 뒤부터 받음 */
+  const GW={ok:null,err:null}; let warm=null; try{ warm=DEV.geo.start(p=>{ if(GW.ok)GW.ok(p); },e=>{ if(GW.err)GW.err(e); }); }catch(e){}
   const ok=await countdown(5,`${s.t} · ${T.nm||''}`);
-  try{ if(warm!=null)DEV.geo.stop(warm); }catch(e){}
-  if(!ok)return;
+  if(!ok){ try{ if(warm!=null)DEV.geo.stop(warm); }catch(e){} return; }
   S._fin=null; liveClear();
   { const RI=raceInfo(s); S.rp=RI&&RI.pace?racePlanOf(RI.m,RI.sec):null; }   /* 구간 계획 — 대회 날·목표 정한 프리런 */
   Object.assign(S,{session:{...s,segs:(s.segs||[]).map(g=>({...g}))},T,adj,
@@ -6148,7 +6149,7 @@ async function startRun(){
     contOf:(CONT&&CONT.ix===pendingIx)?CONT.rid:null,
     shoe:$('optShoe').value, running:true,paused:false,t0:Date.now(),elapsed:0,pausedAt:0,
     dist:0,pts:[],win:[],anchor:null,smooth:null,rawLast:null,lastMove:0,overSince:0,vehWarn:false,altBuf:[],asc:0,desc:0,lastAlt:null,gpsWarn:false,
-    segIx:0,segStart:{d:0,t:0},segRecords:[],splits:[],lapKm:0,lapStart:{d:0,t:0},extra:null,planHalf:false,planNear:false,gpsGap:null,lastFixAt:null,lastGoodAt:null,paceHold:null,gapCued:0,gapN:0,gapEndEl:null,hrSec:null,hidAt:null,hidSec:0,hidN:0,gq:null,rearmAt:0,gpsT0:null,autoPz:false,apN:0,apSec:0,apStep:0,apMv:0,apRef:null,lastFix:null,
+    segIx:0,segStart:{d:0,t:0},segRecords:[],splits:[],lapKm:0,lapStart:{d:0,t:0},extra:null,planHalf:false,planNear:false,gpsGap:null,lastFixAt:null,lastGoodAt:null,paceHold:null,gapCued:0,gapN:0,gapEndEl:null,hrSec:null,hidAt:null,hidSec:0,hidN:0,gq:null,firstFixEl:null,rearmAt:0,gpsT0:null,autoPz:false,apN:0,apSec:0,apStep:0,apMv:0,apRef:null,lastFix:null,
     ceilSec:0,bannerState:'',lastCue:0,offCount:0,lastOffDir:0,lastCeilCue:0,result:null,
     hrOverSec:0,hrHoldSec:0,lastHrCue:0,liveRows:[],rail:null,lastHrEnd:null,drift:null,driftCue:false,noHrCue:false,noHrSaid:false,hrBackSaid:false,frozenCue:false,restHrCue:null,hrSoft:(S.factors||[]).length>0,hrLocked:false,hrWhy:null,hrDh:[],hrBadAt:[],hrDropN:0,hrDropKm:null,hrDropD:0,hrDropRef:null,hrLockSaid:false,lockSec:0,lockedSec:0,unlockSec:0,coolCueN:0,lastCoolCue:0,extraWarned:false,hrSince:0,liveDrift:null,segPace0:null,
     critSec:0,urgent:false,lastCrit:0,zoneSec:[0,0,0,0,0],hrCueN:0,ceilCueN:0,lastAnyCue:0,
@@ -6165,8 +6166,9 @@ async function startRun(){
   show('run');
   if(S.opts.wake)S.wake=await DEV.wake.on();
   if(S.opts.cad)DEV.motion.start(onMotion);
-  S.watchId=DEV.geo.start(onPos,onPosErr);
+  if(warm!=null){ GW.ok=onPos; GW.err=onPosErr; S.watchId=warm; } else S.watchId=DEV.geo.start(onPos,onPosErr);   /* v23.51 넘겨받기 */
   if(S.watchId==null)$('rGps').textContent='GPS 사용 불가';
+  if(document.hidden){ S.hidAt=Date.now(); S.hidFix0=(S.gq&&S.gq.n)||0; }   /* v23.51 시작할 때 이미 화면이 꺼져 있었으면 그때부터 센다 — 전엔 안 세어 15분이 빠져도 경고가 없었다 */
   S.tick=setInterval(onTick,500);
   const g=s.segs[0];
   if(S.act!=='run'){ DEV.speak(`${ACTK[S.act].nm} 기록을 시작합니다. 판정 없이 기록만 합니다.`,true); return; }
@@ -6306,7 +6308,7 @@ function onPos(pos){
   if(document.hidden&&window.GAJI_NATIVE)Promise.resolve().then(()=>{ try{ onTick(); }catch(e){} });
   const c=pos.coords,now=pos.timestamp||Date.now(),acc=c.accuracy||99;
   S.lastFixAt=Date.now(); if(acc<=25)S.lastGoodAt=Date.now();
-  { const q=S.gq||(S.gq={n:0,bad:0,sum:0,max:0,gapSec:0,rearm:0,err:0}); q.n++; q.sum+=Math.min(acc,999); if(acc>q.max)q.max=Math.round(acc); if(acc>25)q.bad++; }   /* GPS 품질 — 거리가 이상할 때 원인을 볼 수 있게 기록에 남긴다 */
+  { const q=S.gq||(S.gq={n:0,bad:0,sum:0,max:0,gapSec:0,rearm:0,err:0}); q.n++; if(S.firstFixEl==null)S.firstFixEl=S.elapsed||0; q.sum+=Math.min(acc,999); if(acc>q.max)q.max=Math.round(acc); if(acc>25)q.bad++; }   /* GPS 품질 — 거리가 이상할 때 원인을 볼 수 있게 기록에 남긴다 */
   $('rDot').className='dot '+(acc<=12?'good':acc<=25?'weak':'bad'); S.gpsAcc=acc;
   if(!(S.overSince&&now-S.overSince>10000))
     $('rGps').textContent=`GPS 정확도 ±${Math.round(acc)}m`+(acc>25?' — 샘플 무시':'');
@@ -7382,7 +7384,7 @@ function renderSummary(completed){
     km:+km.toFixed(3),sec:Math.round(S.elapsed),paceAvg:km>0.05?Math.round(S.elapsed/km):null,
     hidSec:S.hidSec?Math.round(S.hidSec):null,hidN:S.hidN||null,
     ap:S.apN?{n:S.apN,sec:Math.round(S.apSec||0)}:null,   /* 자동 일시정지 — 횟수·뺀 시간 */
-    gq:S.gq?{n:S.gq.n,bad:S.gq.bad,acc:S.gq.n?Math.round(S.gq.sum/S.gq.n):null,max:S.gq.max,gapN:S.gapN||0,gapSec:Math.round(S.gq.gapSec||0),rearm:S.gq.rearm||0,err:S.gq.err||0}:null,   /* GPS 품질 */   /* 화면 꺼짐·다른 앱으로 위치를 못 받은 시간 */
+    gq:S.gq?{n:S.gq.n,bad:S.gq.bad,acc:S.gq.n?Math.round(S.gq.sum/S.gq.n):null,max:S.gq.max,gapN:S.gapN||0,gapSec:Math.round(S.gq.gapSec||0),rearm:S.gq.rearm||0,err:S.gq.err||0,f0:S.firstFixEl!=null?Math.round(S.firstFixEl):null,vis:S.gq.vis||0,nlog:(()=>{ try{ return ((window.GAJI_NATIVE&&GAJI_NATIVE.log)||[]).filter(l=>/geo/.test(l)).slice(-12); }catch(e){ return null; } })()}:null,   /* v23.51 첫 좌표가 온 시각(초)·휴대폰 쪽 위치 기록 로그 — 원인을 기록으로 확인하려고 */   /* GPS 품질 */   /* 화면 꺼짐·다른 앱으로 위치를 못 받은 시간 */
     hrAvg,hrMax:Math.max(heldMax(S.hr.samples,5)||S.hr.max||0,hrAvg||0)||null,   /* 최고는 평균보다 낮을 수 없다 — 값이 1~2씩 흔들리면 '5초 유지' 값이 평균보다 낮게 나왔다(평균 138 · 최고 137, 2026-11-17 시험) */   /* 최고 심박 = 5초 넘게 유지된 값 — 광학 센서가 한 번 튄 값이 아니라 */
     hrMaxHeld:heldMax(S.hr.samples,30),drift:S.drift||null,cadAvg,cadRun:(()=>{ const a=cc.filter(v=>v>=140);   /* 달린 부분 = 1분 140보 이상 — 거리·열량에서 걷기와 달리기를 가르는 기준(mvKind)과 같게. 전엔 130이라 빠른 걸음(130~139)이 달린 부분에 섞였다 */ return a.length>20&&a.length<cc.length*0.97?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null; })(),cadWhy,cadSrc:(cadAvg&&S.cad&&(S.cad.wN||0)>cc.length/2)?'dev':undefined,cal,calW:(PROF.w||null),calWalkKm:useW?calSplit.walkKm:undefined,mv:(()=>{ try{ const m=moveSplit((S.pts||[]).filter(p=>isFinite(p.t)&&!p.veh).map(p=>({lat:p.lat,lon:p.lon,t:p.t/1000,c:p.cad||null}))); if(!m)return undefined;
       let lim=5, P; do{ P=[]; m.parts.forEach(x=>{ const L=P[P.length-1]; if(L&&(L.k===x.k||x.d<lim))L.d+=x.d; else P.push({k:x.k,d:x.d}); }); lim*=2; }while(P.length>300);
@@ -7710,6 +7712,8 @@ document.addEventListener('visibilitychange',()=>{ try{
   const nat=!!window.GAJI_NATIVE;
   if(document.hidden){ if(S.paused||S._fin)return; S.hidAt=Date.now(); S.hidFix0=(S.gq&&S.gq.n)||0;
     if(!nat){ DEV.buzz(BZ.off); DEV.speak('화면이 꺼졌어요. 이 상태로는 거리를 못 잽니다. 가지런 화면을 켜 두세요.',true,true); } return; }
+  /* v23.51 다시 보일 때 좌표가 8초 넘게 없었으면 바로 위치 받기를 다시 켠다 — 화면이 켜진 지금 켜야 안드로이드가 위치를 준다 */
+  if(S.watchId!=null&&!S.paused&&Date.now()-(S.lastFixAt||S.t0||0)>8000){ try{ DEV.geo.stop(S.watchId); }catch(e){} try{ S.watchId=DEV.geo.start(onPos,onPosErr); const q=S.gq||(S.gq={n:0,bad:0,sum:0,max:0,gapSec:0,rearm:0,err:0}); q.rearm++; q.vis=(q.vis||0)+1; S.rearmAt=Date.now(); }catch(e){} }
   if(!S.hidAt)return; const sec=Math.round((Date.now()-S.hidAt)/1000); S.hidAt=null;
   if(sec<20)return;   /* 잠깐 알림창 본 정도는 세지 않는다 */
   if(nat&&((S.gq&&S.gq.n)||0)-(S.hidFix0||0)>=sec/4)return;   /* 앱 — 가려진 동안 좌표가 정상으로 왔다(4초에 1개 이상) → 빠진 구간 없음 */
@@ -8066,7 +8070,7 @@ async function selfTest(){
     Object.assign(S,{session:sess,T,adj:0,running:true,paused:false,
       dist:0,pts:[],win:[],anchor:null,smooth:null,lastMove:0,altBuf:[],asc:0,desc:0,lastAlt:null,
       hrLocked:false,hrWhy:null,hrDh:[],hrBadAt:[],hrDropN:0,hrDropKm:null,hrDropD:0,hrDropRef:null,hrLockSaid:false,lockSec:0,lockedSec:0,unlockSec:0,coolCueN:0,lastCoolCue:0,extraWarned:false,
-      segIx:0,segStart:{d:0,t:0},segRecords:[],splits:[],lapKm:0,lapStart:{d:0,t:0},liveRows:[],extra:null,planHalf:false,planNear:false,gpsGap:null,lastFixAt:null,lastGoodAt:null,paceHold:null,gapCued:0,gapN:0,gapEndEl:null,hrSec:null,hidAt:null,hidSec:0,hidN:0,gq:null,rearmAt:0,gpsT0:null,autoPz:false,apN:0,apSec:0,apStep:0,apMv:0,apRef:null,lastFix:null,
+      segIx:0,segStart:{d:0,t:0},segRecords:[],splits:[],lapKm:0,lapStart:{d:0,t:0},liveRows:[],extra:null,planHalf:false,planNear:false,gpsGap:null,lastFixAt:null,lastGoodAt:null,paceHold:null,gapCued:0,gapN:0,gapEndEl:null,hrSec:null,hidAt:null,hidSec:0,hidN:0,gq:null,firstFixEl:null,rearmAt:0,gpsT0:null,autoPz:false,apN:0,apSec:0,apStep:0,apMv:0,apRef:null,lastFix:null,
       ceilSec:0,hrOverSec:0,hrHoldSec:0,lastHrEnd:null,bannerState:'',lastCue:0,offCount:0,
       lastOffDir:0,lastCeilCue:0,lastHrCue:0,elapsed:0,hrCueN:0,ceilCueN:0,lastAnyCue:0,
       hr:{dev:null,bpm:null,samples:[],max:0,segSamples:[]},
