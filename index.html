@@ -897,6 +897,18 @@ details.noti .noti-dot,.noti1 .noti-dot{background:var(--panel);flex:none}
 details.noti[open]{background:var(--panel);border-radius:20px;padding:6px;box-shadow:var(--sh)}
 details.noti .sigc{margin:6px 0}
 .rb-off{display:none!important}
+/* v23.53 결과 3장 */.rvc{padding:10px 10px 8px}.rvc-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 2px 4px;font-size:12px;color:var(--ink-3)}.rvc-h>b{font-size:14px;color:var(--ink);font-weight:800;white-space:nowrap}.rvc-h>span{text-align:right}.rvc-h>span b{color:var(--ink);font-weight:800}
+.rvsv{display:block;width:100%;height:auto;overflow:visible}.rvc .rvch-lg{margin:4px 2px 0}.rvc .rvch-lg i{height:8px;width:10px}
+.rva{padding:2px 14px}.rva-r{display:grid;grid-template-columns:74px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.45}.rva-r:last-child{border-bottom:0}.rva-r b{font-weight:800}.rva-r small{color:var(--ink-3);font-size:11px}
+.rvt .sgh,.rvt .sgr{grid-template-columns:1.05fr .62fr .85fr .8fr 1.3fr .78fr .5fr;align-items:center}.rvt .sgr[data-k="rest"]{opacity:.55}.rvt .sgr .ok{color:#1E9B6E;font-weight:800}.rvt .sgr .bad{color:#D9412B;font-weight:800}
+.rvbl{position:relative;display:block;height:12px;border-radius:6px;background:var(--panel-2);margin:0 4px}.rvbl i{position:absolute;top:0;bottom:0;background:#1E9B6E;opacity:.35;border-radius:6px}.rvbl b{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:1.5px solid #fff}
+.zd{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px;vertical-align:1px}
+.rvkm .spr{grid-template-columns:52px 46px 1fr 52px 34px;padding:4px 4px}.rvkm .spr.top{background:rgba(30,155,110,.12);border-radius:8px}.sp-top{color:#1E9B6E;font-weight:800;margin-left:3px;font-size:10px}.rvkm .sph{font-size:11px;color:var(--ink-3);border-bottom:1px solid var(--line)}.rvkm .sph b,.rvkm .sph u{font-weight:400;text-decoration:none;background:none;height:auto}
+.rzr{display:grid;grid-template-columns:100px 1fr 96px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.rvc-h+.rzr{border-top:0}.rzr b{font-size:12.5px;display:block}.rzr small{font-size:10.5px;color:var(--ink-3)}.rzb{height:14px;border-radius:7px;background:var(--panel-2);overflow:hidden}.rzb i{display:block;height:100%;border-radius:7px}.rzv{text-align:right;font-size:11.5px;color:var(--ink-3);white-space:nowrap}.rzv b{color:var(--ink);font-size:13px}
+.rld-m{display:flex;align-items:baseline;gap:10px;margin:4px 4px 6px;flex-wrap:wrap}.rld-m b{font-size:34px;font-weight:800;line-height:1}.rld-m em{font-style:normal;font-size:15px;font-weight:800}.rld-m span{font-size:12.5px;color:var(--ink-2)}
+.rv-ld .ld-src{margin-top:6px;font-size:11.5px;color:var(--ink-3)}.rv-ld .ld-src p{line-height:1.6;margin:6px 0 0}.rv-ld .ld-rows>div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:4px 0;border-bottom:1px solid var(--line)}.rv-ld .ld-rows i{grid-column:1/-1;font-style:normal;font-size:10.5px}
+.rgo-v{font-size:14.5px;font-weight:800;margin:4px 4px 6px}.rgo-wk{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink-2);border-top:1px solid var(--line);margin-top:6px;padding-top:8px}.rgo-wk b{color:#5B2D86;white-space:nowrap}.rgo-pm>.wstrip{margin:10px 0 0!important}
+.rbs-g{font-size:11.5px;font-weight:800;color:var(--ink-3);margin:10px 2px 2px}
 .rbs{display:block}.rbs-hd{font-size:17px;font-weight:800}.rbs-note{font-size:13px;color:var(--ink-2);margin:4px 0 8px;line-height:1.5}
 .rbs-r{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--line);font-size:15px}.rbs-r.ch{padding:8px 2px 8px 34px;font-size:14px}
 .rbs-t{flex:1;min-width:0}.rbs-t small{display:block;font-size:12px;color:var(--ink-3);margin-top:2px}
@@ -3153,7 +3165,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.52';
+const APPVER='23.53';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -7537,7 +7549,7 @@ function paintZones(host,zs,T,zbIn){
 /* 트랙 다운샘플 — 모양 유지하며 점 수 제한 */
 function simplify(pts,max){
   const t0=pts&&pts.length&&isFinite(pts[0].t)?pts[0].t:null;
-  const P=p=>{ const o={lat:+p.lat.toFixed(5),lon:+p.lon.toFixed(5),over:!!p.over}; if(t0!=null&&isFinite(p.t))o.t=Math.round((p.t-t0)/1000); if(p.hr)o.hr=p.hr; if(p.seg!=null)o.seg=p.seg; if(p.alt!=null)o.alt=Math.round(p.alt); if(p.veh)o.veh=true; if(p.pz)o.pz=1; if(p.gap){ o.gap=true; if(p.gapM!=null)o.gapM=p.gapM; } return o; };
+  const P=p=>{ const o={lat:+p.lat.toFixed(5),lon:+p.lon.toFixed(5),over:!!p.over}; if(t0!=null&&isFinite(p.t))o.t=Math.round((p.t-t0)/1000); if(p.hr)o.hr=p.hr; if(p.cad)o.cad=p.cad; if(p.seg!=null)o.seg=p.seg; if(p.alt!=null)o.alt=Math.round(p.alt); if(p.veh)o.veh=true; if(p.pz)o.pz=1; if(p.gap){ o.gap=true; if(p.gapM!=null)o.gapM=p.gapM; } return o; };
   if(!pts||pts.length<=max)return (pts||[]).map(P);
   const step=Math.ceil(pts.length/max), out=[];
   for(let i=0;i<pts.length;i+=step){
@@ -14291,6 +14303,159 @@ function rvDonut(zs){ const tot=(zs||[]).reduce((a,b)=>a+b,0); if(!tot||tot<60)r
   const top=zs.indexOf(Math.max(...zs));
   return `<svg viewBox="0 0 80 80" class="rv-don" aria-hidden="true">${arcs}<text x="40" y="38" text-anchor="middle" font-size="13" font-weight="900" fill="${ZCOL[top]}">Z${top+1}</text><text x="40" y="51" text-anchor="middle" font-size="8.5" fill="var(--ink-3)">${Math.round(zs[top]/tot*100)}%</text></svg>`;
 }
+/* ───────── v23.53 결과 화면 3장 (사용자 다안 · 2026-12-10) ─────────
+   1장 요약(날짜·제목 · 지도 · 이날 결과 · 분석 4줄) / 2장 이번 달리기(페이스·심박 4그래프 · 구간 표) / 3장 몸 상태(심박 존·훈련 부하 · 목표·체력).
+   화면도 같은 3묶음(.rpg). 저장 '나눠서' = 묶음마다 한 장(내용 높이 그대로 · 빈 곳 채움 카드 없음), '한 장으로' = 이어서 한 장.
+   분석 줄의 숫자는 아래 칸과 같은 계산(구간 표의 페이스 · hrZonesOf · loadOf · 체력 카드와 같은 지수 평균 · predRange)을 그대로 쓴다 */
+const RVW=360, RVL=40, RVR=12;
+function rvZoneOf(hr,zb){ zb=zb&&zb.length===5?zb:zoneBounds(); if(!zb||!hr)return -1; for(let i=4;i>0;i--){ if(zb[i]&&zb[i][0]!=null&&hr>=zb[i][0])return i; } return 0; }
+function rvSeries(r){
+  const tr=(r.track||[]).filter(p=>isFinite(p.lat)&&isFinite(p.lon)), hasT=tr.length>20&&tr.every(p=>isFinite(p.t));
+  if(!hasT)return null;
+  const c=trackCum(tr), tot=Math.max(+r.km||0,c[c.length-1]/1000);
+  let pc=[], j=0;
+  for(let i=0;i<tr.length;i++){ while(j<tr.length-1&&c[j]-c[i]<120)j++; if(j<=i||c[j]-c[i]<60)continue; const dt=tr[j].t-tr[i].t-pzSec(tr,i,j), dd=c[j]-c[i]; if(dt<=0)continue; const v=dt/dd*1000; if(v<150||v>1200)continue; pc.push({d:c[i]/1000,p:v}); }
+  pc=pc.map((x,i)=>{ const a=pc.slice(Math.max(0,i-2),i+3); return {d:x.d,p:a.reduce((s,y)=>s+y.p,0)/a.length}; });   /* 5점 이동 평균 — 기존 그래프와 같게 */
+  const hr=r.hrSuspect?[]:tr.map((p,i)=>p.hr?{d:c[i]/1000,v:p.hr}:null).filter(Boolean);
+  let al=tr.map((p,i)=>typeof p.alt==='number'&&isFinite(p.alt)?{d:c[i]/1000,v:p.alt}:null).filter(Boolean);
+  al=al.map((x,i)=>{ const a=al.slice(Math.max(0,i-3),i+4); return {d:x.d,v:a.reduce((s,y)=>s+y.v,0)/a.length}; });
+  const cd=tr.map((p,i)=>p.cad?{d:c[i]/1000,v:p.cad}:null).filter(Boolean);
+  const sg=[]; let cur=null, st=0; tr.forEach((p,i)=>{ if(p.seg!==cur){ if(cur!=null)sg.push({i:cur,d0:st,d1:c[i]/1000}); cur=p.seg; st=c[i]/1000; } }); if(cur!=null)sg.push({i:cur,d0:st,d1:c[c.length-1]/1000});
+  return {tot,pc,hr,al,cd,sg}; }
+function rvXax(tot,H){ const X=d=>RVL+d/tot*(RVW-RVL-RVR), step=tot>40?10:tot>20?5:tot>8?2:1; let g=`<text x="${RVL}" y="${H-4}" font-size="9" fill="var(--ink-3)" text-anchor="middle">0km</text>`;
+  for(let k=step;k<tot-step*0.3;k+=step)g+=`<text x="${X(k).toFixed(1)}" y="${H-4}" font-size="9" fill="var(--ink-3)" text-anchor="middle">${k}km</text>`; return g; }
+function rvCard(t,sub,body){ return `<div class="rcard rvc"><div class="rvc-h"><b>${t}</b>${sub?`<span>${sub}</span>`:''}</div>${body}</div>`; }
+/* 페이스 — 위 = 빠름 · 회차 칸(연보라) · 목표 범위(초록 띠) · 회차 결과 칩 · 평균 점선 */
+function rvPaceCh(r,S,shP,fast1){ if(!S||S.pc.length<2)return '';
+  const H=178,T=30,B=20,ih=H-T-B, X=d=>RVL+d/S.tot*(RVW-RVL-RVR), SG=r.segments||[];
+  const ps=S.pc.map(x=>x.p).sort((a,b)=>a-b); let lo=ps[Math.floor(ps.length*.05)], hi=ps[Math.min(ps.length-1,Math.floor(ps.length*.95))];
+  SG.forEach(g=>{ if(g.plan){ lo=Math.min(lo,g.plan[0]); hi=Math.max(hi,g.plan[1]); } });
+  const pad=Math.max(10,(hi-lo)*.15), yLo=lo-pad, yHi=hi+pad, Y=p=>T+(Math.min(yHi,Math.max(yLo,p))-yLo)/(yHi-yLo)*ih;
+  let g='';
+  S.sg.forEach(s=>{ const q=SG[s.i]; if(!q)return; const x0=X(s.d0), w=Math.max(0,X(s.d1)-x0);
+    if(q.hard)g+=`<rect x="${x0.toFixed(1)}" y="${T}" width="${w.toFixed(1)}" height="${ih}" fill="#5B2D86" opacity=".08"/>`;
+    if(q.plan)g+=`<rect x="${x0.toFixed(1)}" y="${Math.min(Y(q.plan[0]),Y(q.plan[1])).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(2,Math.abs(Y(q.plan[1])-Y(q.plan[0]))).toFixed(1)}" fill="#1E9B6E" opacity=".22"/>`; });
+  [yLo+pad*.5,(yLo+yHi)/2,yHi-pad*.5].forEach(v=>g+=`<line x1="${RVL}" x2="${RVW-RVR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"/><text x="${RVL-5}" y="${(Y(v)+3).toFixed(1)}" font-size="9" fill="var(--ink-3)" text-anchor="end">${fmtPace(v)}</text>`);
+  if(r.paceAvg){ const y=Y(r.paceAvg); g+=`<line x1="${RVL}" x2="${RVW-RVR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--ink-3)" stroke-dasharray="4 3"/><text x="${RVW-RVR}" y="${(y-3).toFixed(1)}" font-size="9" fill="var(--ink-3)" text-anchor="end">평균 ${fmtPace(r.paceAvg)}</text>`; }
+  g+=`<path d="${S.pc.map((x,i)=>(i?'L':'M')+X(x.d).toFixed(1)+' '+Y(x.p).toFixed(1)).join('')}" fill="none" stroke="#5B2D86" stroke-width="2" stroke-linejoin="round"/>`;
+  /* 회차 칩 — 구간 표와 같은 페이스(shP) · ✓/✗는 같은 판정 */
+  S.sg.forEach(s=>{ const q=SG[s.i]; if(!q||!q.hard||!shP[s.i])return; const cx=(X(s.d0)+X(s.d1))/2, ok=q.pass!==false, col=q.pass===false?'#D9412B':q.pass?'#1E9B6E':'#5B2D86', t=fmtPace(shP[s.i])+(q.pass===false?' ✗':q.pass?' ✓':'');
+    g+=`<rect x="${(cx-25).toFixed(1)}" y="4" width="50" height="17" rx="8.5" fill="${col}"/><text x="${cx.toFixed(1)}" y="16" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">${t}</text>`; void ok; });
+  g+=rvXax(S.tot,H);
+  const lg=`<div class="rvch-lg">${SG.some(q=>q.plan)?'<span><i style="background:#1E9B6E;opacity:.35"></i>목표 범위</span>':''}${SG.some(q=>q.hard)?'<span><i style="background:#5B2D86;opacity:.15"></i>회차</span>':''}<span><i style="border-top:1.5px dashed var(--ink-3);height:0;background:none"></i>평균</span><span>위 = 빠름</span></div>`;
+  return rvCard('페이스',`${r.paceAvg?`평균 <b>${fmtPace(r.paceAvg)}</b>`:''}${fast1?` · 가장 빠른 1km <b>${fmtPace(fast1)}</b>`:''}`,`<svg viewBox="0 0 ${RVW} ${H}" class="rvsv">${g}</svg>${lg}`); }
+/* 심박 — 존 띠 배경 · 선도 존 색 · 최고 표시(기록의 최고 심박과 같은 값) */
+function rvHrCh(r,S){ if(!S||S.hr.length<10)return '';
+  const H=150,T=14,B=20,ih=H-T-B, X=d=>RVL+d/S.tot*(RVW-RVL-RVR), zb=(r.zoneB&&r.zoneB.length===5)?r.zoneB:zoneBounds();
+  const vs=S.hr.map(x=>x.v), hLo=Math.min(...vs)-6, hHi=Math.max(...vs,r.hrMax||0)+6, Y=v=>T+ih-(Math.min(hHi,Math.max(hLo,v))-hLo)/(hHi-hLo)*ih;
+  let g='';
+  if(zb)zb.forEach((z,i)=>{ const a=i===0?hLo:z[0], b=z[1]==null||i===4?hHi:z[1]; if(b<=hLo||a>=hHi)return; const y0=Y(Math.min(b,hHi)), y1=Y(Math.max(a,hLo)); g+=`<rect x="${RVL}" y="${y0.toFixed(1)}" width="${RVW-RVL-RVR}" height="${Math.max(0,y1-y0).toFixed(1)}" fill="${ZCOL[i]}" opacity=".10"/>`;
+    if(i>0&&a>hLo&&a<hHi)g+=`<text x="${RVL-5}" y="${(Y(a)+3).toFixed(1)}" font-size="9" fill="var(--ink-3)" text-anchor="end">${a}</text>`; });
+  /* 선 — 같은 존끼리 이어 그린다. 150m 넘게 끊긴 곳은 잇지 않는다(기존 그래프와 같은 규칙) */
+  let pd=null, pz=null, cur='', pr=null;
+  S.hr.forEach(x=>{ const z=Math.max(0,rvZoneOf(x.v,zb)), brk=pd!=null&&x.d-pd>0.15;
+    if(brk||z!==pz){ if(cur)g+=`<path d="${cur}" fill="none" stroke="${ZCOL[pz]}" stroke-width="2" stroke-linejoin="round"/>`; cur=(!brk&&pr?`M${pr} L`:'M')+X(x.d).toFixed(1)+' '+Y(x.v).toFixed(1); }
+    else cur+=' L'+X(x.d).toFixed(1)+' '+Y(x.v).toFixed(1);
+    pr=X(x.d).toFixed(1)+' '+Y(x.v).toFixed(1); pd=x.d; pz=z; });
+  if(cur)g+=`<path d="${cur}" fill="none" stroke="${ZCOL[pz]}" stroke-width="2" stroke-linejoin="round"/>`;
+  if(r.hrMax){ const mx=S.hr.reduce((a,x)=>x.v>a.v?x:a,S.hr[0]), cx=X(mx.d), cy=Y(Math.min(mx.v,r.hrMax)); g+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.5" fill="#C0352F" stroke="#fff" stroke-width="1.5"/><text x="${cx.toFixed(1)}" y="${(cy-7).toFixed(1)}" font-size="9.5" font-weight="700" fill="#C0352F" text-anchor="middle">최고 ${r.hrMax}</text>`; }
+  g+=rvXax(S.tot,H);
+  const zs=hrZonesOf(r), zt=(zs||[]).reduce((a,b)=>a+b,0);
+  const lg=zt>=60?`<div class="rvch-lg">${zs.map((v,i)=>v?`<span><i style="background:${ZCOL[i]}"></i>${ZNAME[i].replace(/ \(Z\d\)/,'')} ${Math.round(v/zt*100)}%</span>`:'').join('')}</div>`:'';
+  return rvCard('심박',`평균 <b>${hrAvgOf(r)||'—'}</b>${r.hrMax?` · 최고 <b>${r.hrMax}</b>`:''} bpm`,`<svg viewBox="0 0 ${RVW} ${H}" class="rvsv">${g}</svg>${lg}`); }
+function rvEleCh(r,S){ if(!S||S.al.length<10)return ''; const vs=S.al.map(x=>x.v), lo=Math.min(...vs), hi=Math.max(...vs); if(hi-lo<3)return '';
+  const H=84,T=8,B=20,ih=H-T-B, X=d=>RVL+d/S.tot*(RVW-RVL-RVR), pad=Math.max(2,(hi-lo)*.15), Y=v=>T+ih-(v-lo+pad)/(hi-lo+pad*2)*ih;
+  const line=S.al.map((x,i)=>(i?'L':'M')+X(x.d).toFixed(1)+' '+Y(x.v).toFixed(1)).join('');
+  const g=`<path d="${line} L${X(S.al[S.al.length-1].d).toFixed(1)} ${T+ih} L${X(S.al[0].d).toFixed(1)} ${T+ih}Z" fill="#8E77B0" opacity=".28"/><path d="${line}" fill="none" stroke="#8E77B0" stroke-width="1.6"/>
+    <text x="${RVL-5}" y="${(Y(hi)+3).toFixed(1)}" font-size="9" fill="var(--ink-3)" text-anchor="end">${Math.round(hi)}m</text><text x="${RVL-5}" y="${(Y(lo)+3).toFixed(1)}" font-size="9" fill="var(--ink-3)" text-anchor="end">${Math.round(lo)}m</text>${rvXax(S.tot,H)}`;
+  return rvCard('고도',`${r.asc!=null&&isFinite(r.asc)?`오르막 <b>+${r.asc}m</b>`:''}${r.desc!=null&&isFinite(r.desc)?` · 내리막 <b>-${Math.abs(r.desc)}m</b>`:''}`,`<svg viewBox="0 0 ${RVW} ${H}" class="rvsv">${g}</svg>`); }
+/* 케이던스 — 점마다(새 기록) 없으면 1km 칸마다 */
+function rvCadCh(r,S,repCad){ let pts=S&&S.cd.length>=10?S.cd.map(x=>({d:x.d,v:x.v,s:1.4})):[];
+  if(!pts.length){ let d=0; (r.splits||[]).forEach(x=>{ const len=x.part||1; if(x.cad)pts.push({d:d+len/2,v:x.cad,s:3.5}); d+=len; }); }
+  if(pts.length<2)return ''; const tot=S?S.tot:Math.max(+r.km||0,pts[pts.length-1].d+0.5);
+  const H=84,T=8,B=20,ih=H-T-B, X=d=>RVL+d/tot*(RVW-RVL-RVR), vs=pts.map(x=>x.v).sort((a,b)=>a-b), lo=vs[Math.floor(vs.length*.03)]-4, hi=vs[Math.min(vs.length-1,Math.floor(vs.length*.97))]+4, Y=v=>T+ih-(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)*ih;
+  const g=pts.map(x=>`<circle cx="${X(x.d).toFixed(1)}" cy="${Y(x.v).toFixed(1)}" r="${x.s}" fill="#3B74C4" opacity=".75"/>`).join('')
+    +`<text x="${RVL-5}" y="${(Y(hi-4)+3).toFixed(1)}" font-size="9" fill="var(--ink-3)" text-anchor="end">${Math.round(hi-4)}</text><text x="${RVL-5}" y="${(Y(lo+4)+3).toFixed(1)}" font-size="9" fill="var(--ink-3)" text-anchor="end">${Math.round(lo+4)}</text>${rvXax(tot,H)}`;
+  return rvCard('케이던스',`${r.cadAvg?`평균 <b>${r.cadAvg}</b>`:''}${repCad?` · 회차 <b>${repCad}</b>`:''} spm`,`<svg viewBox="0 0 ${RVW} ${H}" class="rvsv">${g}</svg>`); }
+/* 체력·피로·컨디션 — 오늘 값. weekStrip의 '체력 · 피로 · 컨디션' 카드와 같은 식·같은 시작일(그래야 숫자가 같다) */
+function rvPmNow(){ try{ const t=todayStr(), dl=d=>RUNS.filter(r=>isRun(r)&&ldate(r.date).slice(0,10)===d).reduce((a,r)=>{ const L=loadOf(r); return a+(L&&L.tss!=null?L.tss:0); },0)+restLoad(d);
+  const first=RUNS.filter(r=>isRun(r)).map(r=>ldate(r.date).slice(0,10)).sort()[0]||t, start=[first,addDays(t,-150)].sort()[1], kC=1-Math.exp(-1/42), kA=1-Math.exp(-1/7); let C=0,A=0;
+  for(let d=start;d<=t;d=addDays(d,1)){ const ld=dl(d); C+=(ld-C)*kC; A+=(ld-A)*kA; }
+  const ts=Math.round(C)-Math.round(A); return {C:Math.round(C),A:Math.round(A),ts,st:ts>5?'가벼운 상태':ts>=-10?'균형':ts>=-30?'훈련이 쌓이는 중':'피로가 많음'}; }catch(e){ return null; } }
+/* 목표 계산 — goalPageHTML과 같은 식 */
+function rvGoalCalc(){ try{ const g=(PLAN&&PLAN.goal)||GOAL||{}, m=g.m||42195, gs=g.final||g.sec||null, hasGoal=!!(g.m&&(g.sec||g.final))||!!g.date, ver=raceVerified(PROF.race)||fitPoints().length>0;
+  if(!hasGoal&&!ver)return null; const t=todayStr(), dl=g.date?daysLeft(g.date):null, gd=g.date?String(g.date).slice(0,10):addDays(t,84), wks=Math.max(1,daysLeft(gd)/7), wn=g.date?'대회일':'12주 뒤';
+  if(!(VDOT>0))return {g,m,gs,hasGoal,ver:false,t,dl,gd,wn};
+  const P=predRange(VDOT,m), fut={lo:predRange(VDOT+RATE_HI*wks,m).lo,hi:predRange(VDOT+RATE_LO*wks,m).hi};
+  const gapS=gs?P.hi-gs:null, gapT=gs==null?'':gapS<=0?(P.lo<=gs&&P.hi<=gs?'이미 목표 안':'목표 가능권'):fmtGap(gapS);
+  return {g,m,gs,hasGoal,ver,t,dl,gd,wn,P,fut,gapS,gapT}; }catch(e){ return null; } }
+function rvAnaSec(r,shP,reps,sp){ const L=[], today=ldate(r.date).slice(0,10)===todayStr(), tq=today?'':' <small>(오늘 기준)</small>';
+  /* 페이스 — 회차가 있으면 회차(구간 표와 같은 값), 없으면 1km 칸 */
+  { const rp=reps.map(x=>x.p).filter(Boolean);
+    if(rp.length){ const ok=reps.filter(x=>x.g.pass!==false).length, pl=reps.some(x=>x.g.plan);
+      L.push(['페이스','#C2611B',`회차 ${fmtPace(Math.min(...rp))}${rp.length>1?'~'+fmtPace(Math.max(...rp)):''}${pl?` · ${rp.length}회 중 ${ok}회 목표 안`:''}`]); }
+    else { const f=sp.filter(x=>!x.part&&!x.est); if(f.length>=2){ const mn=Math.min(...f.map(x=>x.pace)), k=sp.indexOf(f.find(x=>x.pace===mn))+1; L.push(['페이스','#C2611B',`1km ${f.length}칸 ${fmtPace(mn)}~${fmtPace(Math.max(...f.map(x=>x.pace)))} · 가장 빠른 1km ${k}km째`]); }
+      else if(r.paceAvg)L.push(['페이스','#C2611B',`평균 ${fmtPace(r.paceAvg)}`]); } }
+  /* 심박·부하 */
+  { const hA=hrAvgOf(r), zs=hrZonesOf(r), zt=(zs||[]).reduce((a,b)=>a+b,0), Ld=loadOf(r), p=[];
+    if(hA&&!r.hrSuspect)p.push(`평균 ♥${hA}`); if(zt>=60&&!r.hrSuspect){ const top=zs.indexOf(Math.max(...zs)); p.push(`${ZNAME[top].replace(' (','(')} ${Math.round(zs[top]/zt*100)}%`); }
+    if(Ld){ const b=loadBand(Ld.main.k,Ld.main.v); p.push(`부하 ${Ld.main.v} ${b[0]}`); } if(p.length)L.push(['심박·부하','#2F6DB5',p.join(' · ')]); }
+  { const pm=rvPmNow(); if(pm&&RUNS.some(x=>isRun(x)))L.push(['체력·피로','#C2185B',`체력 ${pm.C} · 피로 ${pm.A} · 컨디션 ${pm.ts>0?'+':''}${pm.ts} ${pm.st}${tq}`]); }
+  { const G=rvGoalCalc(); if(G&&G.hasGoal&&G.gs){ L.push(['목표','#5B2D86',`${gdLabel(G.m)} ${fmtClock(G.gs)} · ${G.ver?`지금 예상 ${predText(G.P)} · ${G.gapT}`:'예상은 TT 기록이 있어야 나와요'}${tq}`]); }
+    else if(G&&G.ver)L.push(['목표','#5B2D86',`지금 ${gdLabel(G.m)} 예상 ${predText(G.P)}${tq}`]); }
+  if(!L.length)return '';
+  return SEC('#5B2D86','분석','',`<div class="rcard rva">${L.map(x=>`<div class="rva-r"><b style="color:${x[1]}">${x[0]}</b><span>${x[2]}</span></div>`).join('')}</div>`); }
+/* 3장 — 심박 존 · 훈련 부하 */
+function rvZoneCard(r){ const zs=hrZonesOf(r)||r.zones, tot=(zs||[]).reduce((a,b)=>a+(+b||0),0); if(!tot||tot<60)return '';
+  const zb=(r.zoneB&&r.zoneB.length===5)?r.zoneB:zoneBounds(), rng=i=>{ if(!zb||!zb[i])return ''; const [lo,hi]=zb[i]; return i===0?`~${hi-1}`:i===4||hi==null?`${lo}~`:`${lo}~${hi-1}`; }, mx=Math.max(...zs);
+  const note=r.hrSuspect?'<p class="rv-note">심박이 걸음 수와 같았어요(손목 심박계가 걸음을 읽음) — 이 존은 판정·부하·이번 주 합계에 쓰지 않아요</p>':hrRecalcOf(r)?`<p class="rv-note">경로 심박(${hrRecalcOf(r).step}초 간격)으로 다시 잰 존 — 근사값 · 멈춘 시간은 빼고</p>`:r.hrLockSec>=60?`<p class="rv-note">존은 심박을 믿은 ${fmtClock(Math.round(tot))}만 — 값이 이상한 ${fmtClock(r.hrLockSec)}은 뺐어요</p>`:'';
+  const rows=[4,3,2,1,0].map(i=>`<div class="rzr"><div><b style="color:${ZCOL[i]}">존 ${i+1} ${ZNAME[i].replace(/ \(Z\d\)/,'')}</b>${rng(i)?`<small>♥ ${rng(i)}</small>`:''}</div><span class="rzb"><i style="width:${Math.max(zs[i]?1.5:0,zs[i]/mx*100).toFixed(1)}%;background:${ZCOL[i]}"></i></span><span class="rzv"><b>${fmtClock(Math.round(zs[i]))}</b> ${Math.round(zs[i]/tot*100)}%</span></div>`).join('');
+  return `<div class="rv-zc">${rvCard('존별 시간',`총 <b>${fmtClock(Math.round(tot))}</b>`,note+rows)}</div>`; }
+function rvLoadCard(r){ const Ld=loadOf(r); if(!Ld)return ''; const m=Ld.main, b=loadBand(m.k,m.v), cut=m.k==='tss'?[150,300,450,600]:m.k==='trimp'?[50,120,200,260]:[200,400,600,800];
+  const col={ok:'#1E9B6E',mid:'#C9A227',hi:'#E35A32',bad:'#C0352F'}, W=RVW-8, X=v=>4+Math.min(1,v/cut[3])*W;
+  let gz=''; [[0,cut[0],'#1E9B6E','가벼움'],[cut[0],cut[1],'#C9A227','보통'],[cut[1],cut[2],'#E35A32','높음'],[cut[2],cut[3],'#C0352F','아주 높음']].forEach(([a,c,cl,t])=>{ gz+=`<rect x="${X(a).toFixed(1)}" y="12" width="${(X(c)-X(a)-2).toFixed(1)}" height="9" rx="3" fill="${cl}" opacity=".85"/><text x="${((X(a)+X(c))/2).toFixed(1)}" y="34" font-size="9.5" fill="var(--ink-3)" text-anchor="middle">${t}</text>`; });
+  gz+=`<path d="M${(X(m.v)-6).toFixed(1)},2 L${(X(m.v)+6).toFixed(1)},2 L${X(m.v).toFixed(1)},11Z" fill="var(--ink)"/>`;
+  const rows=[Ld.tss!=null?['rTSS',Ld.tss,`IF ${Ld.if} · 템포 ${fmtPace(Ld.thr)} 기준`]:null,Ld.trimp!=null?['TRIMP (Banister)',Ld.trimp,`평균 심박 ${hrAvgOf(r)} · 안정 ${Ld.rh} · 최대 ${Ld.hm}`]:null,Ld.edw!=null?['존 TRIMP (Edwards)',Ld.edw,'존별 분 × 1~5']:null,Ld.srpe!=null?['sRPE (Foster)',Ld.srpe,`RPE ${r.rpe} × ${Math.round(r.sec/60)}분`]:null].filter(Boolean);
+  const card=rvCard('훈련 부하',`${m.nm} · 출처 있는 식만`,`<div class="rld-m"><b class="num">${m.v}</b><em style="color:${col[b[2]]}">${b[0]}</em><span>${b[1]||''}</span></div><svg viewBox="0 0 ${RVW} 38" class="rvsv">${gz}</svg>
+    <details class="ld-src"><summary>계산 근거</summary><div class="ld-rows">${rows.map(x=>`<div><span>${x[0]}</span><b class="num">${x[1]}</b><i>${x[2]}</i></div>`).join('')}</div><p><b>rTSS</b> = 초 × IF² ÷ 3600 × 100, IF = 역치 ÷ 실제 (Coggan, TrainingPeaks) · 회복 구간: 150 미만 다음 날 · 150~300 이틀 · 300~450 사흘 (TrainingPeaks)<br><b>TRIMP</b> = 분 × ΔHR비 × 0.64·e<sup>1.92x</sup> (Banister 1991) · <b>존 TRIMP</b> = Σ 존 분 × 존 번호 (Edwards 1993) · <b>sRPE</b> = RPE × 분 (Foster 2001)<br><b>단조도</b> = 7일 평균 ÷ 표준편차, <b>긴장</b> = 합 × 단조도 (Foster 1998)</p></details>`);
+  /* 최근 7일 — weekLoad(rTSS만 · 저장 전 기록도 넣어 센다) */
+  const wk=weekLoad(ldate(r.date).slice(0,10),r), mx=Math.max(1,...wk.days.map(x=>x.v)), h=60, rest=wk.days.filter(x=>!x.v).length, last=wk.days.length-1;
+  const bars=wk.days.map((x,i)=>{ const bw=36, x0=8+i*((RVW-16)/7)+((RVW-16)/7-bw)/2, bh=x.v/mx*h, cur=i===last, dd=x.d===todayStr()?'오늘':i===0?`${+x.d.slice(5,7)}.${+x.d.slice(8,10)} ${dowOf(x.d)}`:dowOf(x.d);
+    return `<rect x="${x0.toFixed(1)}" y="${(h-bh+16).toFixed(1)}" width="${bw}" height="${Math.max(2,bh).toFixed(1)}" rx="5" fill="${cur?'#5B2D86':'#CFC2E3'}"/>${x.v?`<text x="${(x0+bw/2).toFixed(1)}" y="${(h-bh+12).toFixed(1)}" font-size="10.5" font-weight="700" fill="var(--ink)" text-anchor="middle">${Math.round(x.v)}</text>`:''}<text x="${(x0+bw/2).toFixed(1)}" y="${h+30}" font-size="9.5" fill="var(--ink-3)" text-anchor="middle"${cur?' font-weight="700"':''}>${dd}</text>`; }).join('');
+  const w7=rvCard('최근 7일 부하',`합 <b>${wk.sum}</b> · 쉰 날 ${rest}${wk.mono!=null&&wk.mono>2?' · 단조도 높음 — 강약 필요':''}`,`<svg viewBox="0 0 ${RVW} ${h+34}" class="rvsv">${bars}</svg>`);
+  return `<div class="rv-ld">${card}${w7}</div>`; }
+/* 3장 — 목표 · 체력 */
+function rvGoalAxis(G){ const xs=[G.gs,G.P.lo,G.P.hi,G.fut.lo,G.fut.hi].filter(v=>v>0), lo=Math.min(...xs), hi=Math.max(...xs), pad=Math.max(30,(hi-lo)*.12), a=lo-pad, b=hi+pad, W=RVW, X=v=>10+(b-v)/(b-a)*(W-20);   /* 왼쪽 = 느림 · 오른쪽 = 빠름 */
+  const nx=X((G.P.lo+G.P.hi)/2), gx=X(G.gs), fx0=X(G.fut.hi), fx1=X(G.fut.lo), fc=(fx0+fx1)/2;
+  let g=`<rect x="10" y="27" width="${W-20}" height="8" rx="4" fill="var(--panel-2)"/><rect x="${fx0.toFixed(1)}" y="23" width="${Math.max(6,fx1-fx0).toFixed(1)}" height="16" rx="8" fill="#1E9B6E" opacity=".3"/>`;
+  g+=`<line x1="${gx.toFixed(1)}" x2="${gx.toFixed(1)}" y1="17" y2="45" stroke="#B5822A" stroke-width="2" stroke-dasharray="3 2"/>`;
+  g+=`<rect x="${X(G.P.hi).toFixed(1)}" y="25" width="${Math.max(0,X(G.P.lo)-X(G.P.hi)).toFixed(1)}" height="12" rx="6" fill="#5B2D86" opacity=".35"/><circle cx="${nx.toFixed(1)}" cy="31" r="7.5" fill="#5B2D86" stroke="#fff" stroke-width="2"/>`;
+  const anc=x=>x<50?'start':x>W-50?'end':'middle';
+  const gTop=Math.abs(gx-nx)>80;   /* 목표·지금 글자가 겹치면 목표는 아래로 */
+  g+=`<text x="${nx.toFixed(1)}" y="13" font-size="10.5" font-weight="700" fill="#5B2D86" text-anchor="${anc(nx)}">지금 ${predText(G.P)}</text>`;
+  g+=`<text x="${gx.toFixed(1)}" y="${gTop?13:57}" font-size="10.5" font-weight="700" fill="#B5822A" text-anchor="${anc(gx)}">목표 ${fmtClock(G.gs)}</text>`;
+  if(gTop||Math.abs(fc-gx)>110)g+=`<text x="${fc.toFixed(1)}" y="57" font-size="10.5" font-weight="700" fill="#1E9B6E" text-anchor="${anc(fc)}">${G.wn} 예상 ${fmtHMr(G.fut.lo)}~${fmtHMr(G.fut.hi)}</text>`;
+  g+=`<text x="10" y="72" font-size="9.5" fill="var(--ink-3)">← 느림</text><text x="${W-10}" y="72" font-size="9.5" fill="var(--ink-3)" text-anchor="end">빠름 →</text>`;
+  return `<svg viewBox="0 0 ${W} 76" class="rvsv">${g}</svg>`; }
+function rvGoalSec(){ try{ const G=rvGoalCalc(), t=todayStr(), dot=d=>`${d.slice(0,4)}.${+d.slice(5,7)}.${+d.slice(8,10)}`; let out='';
+  if(G&&G.hasGoal&&G.gs&&G.ver){ const ok=G.gapS<=0, vt=ok?(G.gapT==='이미 목표 안'?'지금 실력으로 이미 목표 안이에요':'지금 실력이 목표 가능권이에요'):`목표까지 ${G.gapT} 남았어요`;
+    let prog=''; try{ const st=PLAN&&PLAN.start?planSince():null; if(st&&G.g.date&&st<G.gd){ const a=Date.parse(st+'T12:00:00'), b=Date.parse(G.gd+'T12:00:00'), n=Date.parse(t+'T12:00:00'), f=Math.max(0,Math.min(1,(n-a)/(b-a))), totW=Math.max(1,Math.round((b-a)/6048e5)), curW=Math.max(1,Math.min(totW,Math.floor((n-a)/6048e5)+1));
+      prog=`<div class="gp-prog" style="margin:6px 2px 0"><div class="gp-pk"><span>준비 기간 ${dot(st).slice(5)} ~ ${dot(G.gd).slice(5)}</span><b>${totW}주 중 ${curW}주째 · ${Math.round(f*100)}%</b></div><div class="gp-bar"><i style="width:${(f*100).toFixed(1)}%"></i></div></div>`; } }catch(e){}
+    out+=rvCard(`목표 ${gdLabel(G.m)} ${fmtClock(G.gs)}`,G.g.date?`${dot(G.gd)}${G.dl!=null?(G.dl>0?` · D-${G.dl}`:G.dl===0?' · 오늘':' · 지남'):''}`:'',`<div class="rgo-v" style="color:${ok?'#1E9B6E':'#C2611B'}">${vt}</div>${rvGoalAxis(G)}${prog}`); }
+  if(G&&G.ver){ const eq=RL_D.map(([d,l])=>{ const q=predRange(VDOT,d); return `<div class="${rlDist(G.m)===d?'on':''}"><i>${l}</i><b class="num">${predText(q)}</b></div>`; }).join(''), n=fitPoints().length;
+    out+=rvCard('지금 실력으로 뛰면',n?`검증된 기록 ${n}개`:'',`<div class="gp-eqs" style="margin:6px 0 0">${eq}</div>`); }
+  else if(G&&G.hasGoal)out+=rvCard('지금 실력으로 뛰면','',`<p class="rv-note" style="margin:4px 0 0">예상 기록은 TT·대회 기록으로만 — 5km TT 한 번이면 예상·목표까지·${G.wn} 예상이 나와요</p>`);
+  let pmc=''; try{ pmc=snapFills('__parts').pmc(); }catch(e){} if(pmc)out+=`<div class="rgo-pm">${pmc}</div>`;
+  /* 최근 8주 달린 거리 + 이번 주 한 줄(홈 '이번 주 달성'과 같은 글·숫자) */
+  try{ const mon0=weekMonday(t), W8=[]; for(let i=7;i>=0;i--)W8.push({mon:addDays(mon0,-7*i),km:0});
+    (RUNS||[]).forEach(r=>{ if((r.act||'run')!=='run')return; const w=W8.find(x=>x.mon===weekMonday(ldate(r.date).slice(0,10))); if(w)w.km+=(+r.km||0); });
+    const mx=Math.max(...W8.map(x=>x.km)); if(mx>0){ const h=60, bw=(RVW-16)/8;
+      const sv=W8.map((x,i)=>{ const bh=x.km>0?Math.max(3,x.km/mx*h):0, cx=8+bw*i+bw/2, cur=i===7;
+        return `${bh?`<rect x="${(cx-bw*.36).toFixed(1)}" y="${(h-bh+16).toFixed(1)}" width="${(bw*.72).toFixed(1)}" height="${bh.toFixed(1)}" rx="5" fill="${cur?'#5B2D86':'#CFC2E3'}"/>`:`<line x1="${(cx-bw*.36).toFixed(1)}" x2="${(cx+bw*.36).toFixed(1)}" y1="${h+16}" y2="${h+16}" stroke="var(--line)" stroke-width="2"/>`}${x.km>0?`<text x="${cx.toFixed(1)}" y="${(h-bh+12).toFixed(1)}" font-size="10.5" font-weight="700" fill="var(--ink)" text-anchor="middle">${x.km.toFixed(1)}</text>`:''}<text x="${cx.toFixed(1)}" y="${h+30}" font-size="9.5" fill="var(--ink-3)" text-anchor="middle"${cur?' font-weight="700"':''}>${cur?'이번 주':(+x.mon.slice(5,7))+'.'+(+x.mon.slice(8,10))}</text>`; }).join('');
+      let wl=''; try{ const d=document.createElement('div'); d.innerHTML=weekStrip(); const sub=d.querySelector('.ws-sub'), pc=d.querySelector('.ws-h .num'); if(sub&&sub.textContent.trim())wl=`<div class="rgo-wk"><span>이번 주 ${ESC(sub.textContent.trim())}</span>${pc?`<b>${ESC(pc.textContent.trim())}</b>`:''}</div>`; }catch(e){}
+      out+=rvCard('최근 8주 달린 거리','km',`<svg viewBox="0 0 ${RVW} ${h+34}" class="rvsv">${sv}</svg>${wl}`); } }catch(e){}
+  return out?SEC('#5B2D86','목표 · 체력',`${dot(t)} 기준`,out):''; }catch(e){ console.warn('rvGoalSec',e); return ''; } }
+
 function renderResult(host,r,s,opt){
   const T=TYPES[r.type]||{}, pr=promiseRows(r,s||{dist:0});
   const vd=pr.kind?VERD[pr.kind]:null;
@@ -14307,18 +14472,24 @@ function renderResult(host,r,s,opt){
   const _tk=SG.reduce((a,g)=>a+(g.km||0),0), _ts=SG.reduce((a,g)=>a+(g.sec||0),0), _K=r.km||_tk, _T=r.sec||_ts;
   const _ok=SG.length>=2&&SG.every(g=>g.km!=null&&g.sec)&&Math.abs(_tk-_K)<0.06&&Math.abs(_ts-_T)<15;
   const dKm=_ok?_lr(SG.map(g=>g.km),Math.round(_K*100),100):null, dSec=_ok?_lr(SG.map(g=>g.sec),Math.round(_T),1):null;
-  let segs=SG.map((g,gi)=>{ const shP=dKm&&dSec&&g.pace&&dKm[gi]>0?dSec[gi]/(dKm[gi]/100):g.pace, d=shP&&g.plan?paceOff(shP,g.plan):null;
-    return `<div class="sgr${g.hard?' hard':''}" data-k="${sgKind(g)}"><span>${ESC(g.nm)}</span><span>${dKm?(dKm[gi]/100).toFixed(2):g.km!=null?g.km.toFixed(2):''}</span><span>${dSec?fmtClock(dSec[gi]):g.sec?fmtClock(g.sec):'—'}</span><span>${shP?fmtPace(shP):'—'}</span><span>${g.hr||'—'}</span><span>${g.cad||'—'}</span><span class="${g.pass===false&&!((TYPES[r.type]||{}).primary==='hr'&&!g.hard&&d>0)?'bad':g.pass?'ok':''}">${offTxt(d)}${g.pass===false&&!((TYPES[r.type]||{}).primary==='hr'&&!g.hard&&d>0)?' ✗':g.pass===false?' 느림 허용':g.pass?' ✓':''}</span></div>`; }).join('');   /* 심박이 걸음을 읽은 쉬운 날 — 느린 쪽은 판정(runPass)과 같게 허용 */
+  const shPs=SG.map((g,gi)=>dKm&&dSec&&g.pace&&dKm[gi]>0?dSec[gi]/(dKm[gi]/100):g.pace);   /* v23.53 표·그래프 칩·분석 줄이 같은 페이스 */
+  const zbR=(r.zoneB&&r.zoneB.length===5)?r.zoneB:zoneBounds(), zdot=h=>{ if(!h)return '—'; const z=r.hrSuspect?-1:rvZoneOf(h,zbR); return `<i class="zd" style="background:${z>=0?ZCOL[z]:'var(--ink-3)'}"></i>${h}`; };
+  /* 목표 대비 막대 — 초록 띠 = 목표 범위, 점 = 내 페이스, 오른쪽 = 빠름(사용자 가안) */
+  const bul=(g,p,bad)=>{ if(!g.plan||!p)return ''; const lo=g.plan[0]-45, hi=g.plan[1]+45, P=v=>Math.max(3,Math.min(97,(hi-v)/(hi-lo)*100)), inR=p>=g.plan[0]&&p<=g.plan[1];
+    return `<span class="rvbl"><i style="left:${P(g.plan[1]).toFixed(1)}%;width:${(P(g.plan[0])-P(g.plan[1])).toFixed(1)}%"></i><b style="left:${P(p).toFixed(1)}%;background:${bad?'#D9412B':inR?'#1E9B6E':'#5B2D86'}"></b></span>`; };
+  let segs=SG.map((g,gi)=>{ const shP=shPs[gi], d=shP&&g.plan?paceOff(shP,g.plan):null, bad=g.pass===false&&!((TYPES[r.type]||{}).primary==='hr'&&!g.hard&&d>0);   /* 심박이 걸음을 읽은 쉬운 날 — 느린 쪽은 판정(runPass)과 같게 허용 */
+    return `<div class="sgr${g.hard?' hard':''}" data-k="${sgKind(g)}"${d?` title="${offTxt(d)}"`:''}><span>${ESC(g.nm)}</span><span>${dKm?(dKm[gi]/100).toFixed(2):g.km!=null?g.km.toFixed(2):''}</span><span>${dSec?fmtClock(dSec[gi]):g.sec?fmtClock(g.sec):'—'}</span><span class="${bad?'bad':g.pass&&g.plan?'ok':''}">${shP?fmtPace(shP):'—'}</span><span>${bul(g,shP,bad)}</span><span>${zdot(g.hr)}</span><span>${g.cad||'—'}</span></div>`; }).join('');
   if(SG.length<2&&sp0().length) segs='';
   if(SG.length>=2){ const tk=SG.reduce((a,g)=>a+(g.km||0),0), ts=SG.reduce((a,g)=>a+(g.sec||0),0), hs=SG.filter(g=>g.hr&&g.sec), th=hs.length?Math.round(hs.reduce((a,g)=>a+g.hr*g.sec,0)/hs.reduce((a,g)=>a+g.sec,0)):null;
     const cs=SG.filter(g=>g.cad&&g.sec), tc=cs.length?Math.round(cs.reduce((a,g)=>a+g.cad*g.sec,0)/cs.reduce((a,g)=>a+g.sec,0)):null;
     /* 합계 = 이 기록 전체 값 그대로(위 '오늘 결과'·'이날 결과'와 같은 숫자). 지난 기록을 열면 '오늘 결과'로 보이던 것 → 날짜가 오늘이 아니면 '이날 결과'. 구간을 더한 값은 구간 경계에서 1~2초·반올림이 달라진다 */
     const K=r.km||tk, Ts=r.sec||ts;
-    segs+=`<div class="sgr sgt"><span>합계</span><span>${K.toFixed(2)}</span><span>${fmtClock(Ts)}</span><span>${K>0?fmtPace(r.paceAvg||Ts/K):'—'}</span><span>${hrAvgOf(r)||th||'—'}</span><span>${r.cadAvg||tc||'—'}</span><span></span></div>`; }
+    segs+=`<div class="sgr sgt"><span>합계</span><span>${K.toFixed(2)}</span><span>${fmtClock(Ts)}</span><span>${K>0?fmtPace(r.paceAvg||Ts/K):'—'}</span><span></span><span>${hrAvgOf(r)||th||'—'}</span><span>${r.cadAvg||tc||'—'}</span></div>`; }
   const sgf=SG.length>=5&&new Set(SG.map(sgKind)).size>1?`<div class="sgf"><button type="button" class="on" data-sgf="all">모두</button>${SG.some(g=>sgKind(g)==='wc')?'<button type="button" data-sgf="wc">웜업·쿨다운</button>':''}<button type="button" data-sgf="main">본 구간</button>${SG.some(g=>sgKind(g)==='rest')?'<button type="button" data-sgf="rest">쉬기</button>':''}</div>`:'';
   const sp=sp0(); const spMin=sp.length?Math.min(...sp.map(x=>x.pace)):0, spMax=sp.length?Math.max(...sp.map(x=>x.pace)):1;
   const JMP=splitJumps(sp,r.type||'free');
-  const splits=sp.map((x,i)=>`<div class="spr"><span>${x.part?x.part+'<small>km</small>':i+1}${x.est?'<small style="color:var(--ink-3)"> 추정</small>':''}${!x.part&&JMP.has(+x.km)?'<small style="color:var(--ink-3)" title="앞뒤 1km보다 20% 넘게 빠름 — 위치가 튀었을 수 있어요"> 튐?</small>':''}</span><u><s style="width:${(30+70*(1-(x.pace-spMin)/Math.max(1,spMax-spMin))).toFixed(0)}%"></s></u><b>${fmtPace(x.pace)}</b><i>${x.hr?(x.hrOff?`<span style="opacity:.45" title="심박계 값이 이상해 존·평균에서 뺀 1km">♥${x.hr}?</span>`:'♥'+x.hr):''}</i><i>${x.cad?x.cad+'<small>spm</small>':''}</i></div>`).join('');
+  const spF=sp.filter(x=>!x.part&&!x.est), spFast=spF.length?Math.min(...spF.map(x=>x.pace)):null, spFastS=spFast?fmtPace(spFast):'';
+  const splits=sp.map((x,i)=>{ const top=sp.length>=3&&!x.part&&!x.est&&fmtPace(x.pace)===spFastS; return `<div class="spr${top?' top':''}"><span>${x.part?x.part+'<small>km</small>':i+1}${top?'<small class="sp-top">최고</small>':''}${x.est?'<small style="color:var(--ink-3)"> 추정</small>':''}${!x.part&&JMP.has(+x.km)?'<small style="color:var(--ink-3)" title="앞뒤 1km보다 20% 넘게 빠름 — 위치가 튀었을 수 있어요"> 튐?</small>':''}</span><b>${fmtPace(x.pace)}</b><u><s style="width:${(30+70*(1-(x.pace-spMin)/Math.max(1,spMax-spMin))).toFixed(0)}%;background:${r.paceAvg&&x.pace<=r.paceAvg?'#5B2D86':'#C9B8E0'}"></s></u><i>${x.hr?(x.hrOff?`<span style="opacity:.45" title="심박계 값이 이상해 존·평균에서 뺀 1km">♥${x.hr}?</span>`:zdot(x.hr)):''}</i><i>${x.cad||''}</i></div>`; }).join('');
   /* 판정 — 색: 지킴 초록 · 애매 호박 · 벗어남 빨강 */
   const vc=vd?(vd[1]==='ok'?'#1E9B5C':vd[1]==='bad'?'#D9412B':'#C98A00'):'#7A55B8';
   const rows=(pr.rows||[]).map(x=>`<li class="${x[2]||''}${String(x[1]).replace(/<[^>]+>/g,'').length>18?' long':''}"><i>${x[2]==='ok'?'✓':x[2]==='bad'?'✗':'·'}</i><span>${x[0]}</span><b>${x[1]}</b></li>`).join('');
@@ -14332,31 +14503,31 @@ function renderResult(host,r,s,opt){
   /* 순서: 숫자(사실) → 판정(해석) */
   const hero=`<div class="rnum"><div class="r1"><div><b class="num">${r.indoor&&!(r.km>0)?inBig(r):r.km.toFixed(2)}</b><i>${r.indoor&&!(r.km>0)?(r.indoor.mode==='rep'?'번':'분'):'km'}</i></div><div><b class="num">${fmtClock(r.sec)}</b><i>시간</i></div><div><b class="num">${r.indoor&&!(r.km>0)?ESC(SUB_KIND_NM(r.indoor)):fmtPace(r.paceAvg)}</b><i>${r.indoor&&!(r.km>0)?'실내 운동':'평균 /km'}</i></div></div>
       <div class="r2"><div><b class="num">${hrAvgOf(r)?hrAvgOf(r)+'<span class="unt">bpm</span>':'—'}</b><i>심박${r.hrMax?`·최고${r.hrMax}`:''}</i></div><div><b class="num">${r.cadAvg?r.cadAvg+'<span class="unt">spm</span>':'—'}</b><i>${r.cadAvg||!r.cadWhy?tm('cad'):r.cadWhy==='off'?'케이던스 꺼짐':r.cadWhy==='nosig'?'걸음 신호 없음':`걸음 ${r.cadWhy.valid||0}초뿐`}</i></div><div><b class="num">${isFinite(r.asc)&&r.asc!=null?'+'+r.asc+'m':'—'}</b><i>오르막</i></div><div><b class="num">${r.cal||'—'}</b><i>kcal</i></div></div></div>${verd}${pts}`;
-  const chart=rvPaceHR(r), mv=moveStripHTML(r.mv||moveSplit(r.track));   /* 새 기록은 모든 GPS 점으로 잰 값(r.mv) — 저장 경로는 18초마다 한 점이라 열량의 걸은 거리와 어긋났다 */
+  const S_=rvSeries(r), repCadA=(()=>{ const a=SG.filter(g=>g.hard&&g.cad&&g.sec); return a.length?Math.round(a.reduce((x,g)=>x+g.cad*g.sec,0)/a.reduce((x,g)=>x+g.sec,0)):null; })();
+  /* v23.53 가민식 4그래프 — 같은 거리 눈금 · 데이터 없는 그래프는 뺀다. 트랙이 없으면 예전 1km 막대 그래프 */
+  const chart=S_?rvPaceCh(r,S_,shPs,spFast)+rvHrCh(r,S_)+rvEleCh(r,S_)+rvCadCh(r,S_,repCadA):(()=>{ const o=rvPaceHR(r); return (o?`<div class="rcard rvch-w">${o}</div>`:'')+rvCadCh(r,null,repCadA); })(), mv=moveStripHTML(r.mv||moveSplit(r.track));   /* 새 기록은 모든 GPS 점으로 잰 값(r.mv) — 저장 경로는 18초마다 한 점이라 열량의 걸은 거리와 어긋났다 */
   const hasMap=r.track&&r.track.length>3;
-  const bullets=rvBullets(reps,tgt);
-  const segSec=(bullets||segs||splits)?SEC('goal',reps.length>=2?'회차 · 목표 대비':'구간',reps.length>=2&&r.spread!=null?`회차 차이 ${r.spread}초`:'',
-      bullets+(segs||splits?`<details class="rv-tbl"${bullets?'':' open'}><summary>표로 보기</summary><div class="rcard rtabs">${segs&&splits?`<div class="rtb"><button type="button" class="on" data-rt="seg">구간</button><button type="button" data-rt="km">1km</button></div>`:''}${segs?`<div data-rtp="seg">${sgf}<div class="sgh"><span>구간</span><span>km</span><span>시간</span><span>페이스</span><span>심박</span><span>spm</span><span>차이</span></div>${segs}</div>`:''}${splits?`<div data-rtp="km"${segs?' hidden':''}>${splits}</div>`:''}</div></details>`:'')):'';
-  host.innerHTML=`
+  const kmT=splits?`<div class="rcard rvkm"><div class="rvc-h"><b>1km 구간</b><span>막대 = 빠르기</span></div><div class="spr sph"><span>km</span><b>페이스</b><u>빠르기</u><i>심박</i><i>spm</i></div>${splits}</div>`:'';
+  const segT=segs?`<div class="rcard rvt"><div class="rvc-h"><b>${reps.length>=2?'회차 · 목표 대비':'구간'}</b>${reps.length>=2&&r.spread!=null?`<span>회차 차이 ${r.spread}초</span>`:''}</div>${sgf}<div class="sgh"><span>구간</span><span>km</span><span>시간</span><span>페이스</span><span>목표 대비</span><span>심박</span><span>spm</span></div>${segs}${SG.some(g=>g.plan)?`<div class="rvch-lg"><span><i style="background:#1E9B6E;opacity:.35"></i>목표 범위</span><span><i style="background:#5B2D86;width:8px;border-radius:50%"></i>내 페이스 (오른쪽 = 빠름)</span><span><i style="background:${ZCOL[3]};width:8px;border-radius:50%"></i>심박 존 색</span></div>`:''}</div>`:'';
+  const segSec=(segT||kmT)?SEC('goal','구간',reps.length>=2?'계획 회차 · 목표 대비':'',segT+kmT):'';
+  const repsA=SG.map((g,gi)=>({g,p:shPs[gi]})).filter(x=>x.g.hard&&x.g.pace);
+  const breath=r.breath&&r.breath.length?`<div class="rcard"><div class="rh"><b>호흡 실험 · 구간별</b><span>1 힘듦~5 편함</span></div>
+      ${r.breath.map((b,i)=>`<div class="bcomf"><b class="num">${b.ratio}</b><span style="font-size:11px;color:var(--ink-2)">${b.pace?fmtPace(b.pace):'—'} · ${b.hr?'♥'+b.hr:'심박 없음'}</span>
+        <span><span class="cs">${[1,2,3,4,5].map(n=>`<button data-bc="${i}:${n}" class="${b.comfort===n?'on':''}">${n}</button>`).join('')}</span>
+        <label><input type="checkbox" data-bs="${i}"${b.stitch?' checked':''}>결림</label></span></div>`).join('')}</div>`:'';
+  const zl=rvZoneCard(r)+rvLoadCard(r), zlSec=zl?SEC('body','심박 존 · 훈련 부하','',zl):'', goSec=rvGoalSec();
+  const rwO=t=>r.rw?`<details class="bmore rw-more"><summary>${t}</summary>`:'', rwC=r.rw?'</details>':'';
+  host.innerHTML=`<div class="rpg" data-pg="1">
     <div class="rk">${dt.getMonth()+1}.${dt.getDate()} ${dowOf(ldate(r.date).slice(0,10))} ${pad(dt.getHours())}:${pad(dt.getMinutes())} · <span class="tchip2" style="background:${(LOOK[r.type]||LOOK.free).bg}">${r.race&&r.race.m?'대회':(T.nm||'달리기')}</span></div>
     <h2 class="rt">${ESC(runTitle(r))}${r.rid&&RUNS.includes(r)?'<button type="button" class="rt-ed" data-rtedit aria-label="제목·메모 고치기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>':''}</h2>
     ${r.note?`<p class="rnote">${ESC(r.note)}</p>`:r.rid&&RUNS.includes(r)?'<button type="button" class="rnote-add" data-rtedit>+ 메모 추가</button>':''}
     ${r.cont?`<div class="note green" style="margin:0 0 10px">${r.cont.rids.length+1}번에 나눠 뛴 훈련 — 합계 <b>${contTotal(r).toFixed(2)}km · ${fmtClock(r.own.sec+r.cont.sec)}</b> (이 기록 ${(+r.own.km).toFixed(2)}km + 이어서 ${(+r.cont.km).toFixed(2)}km) · 판정은 합친 값</div>`:r.contOf?(()=>{ let f=null; try{ f=RUNS.find(x=>x.rid===r.contOf); }catch(e){} return `<div class="note blue cont-frag" style="margin:0 0 10px">앞 기록에 이어서 뛴 조각${f?` — 합계 <b>${(contTotal(f)+(RUNS.includes(r)?0:(+r.km||0))).toFixed(2)}km</b>${f.planKm?` / 약속 ${fmtKm1(f.planKm)}km`:''}`:''} · 판정은 앞 기록과 합쳐서 한 번</div>`; })():''}
     ${hasMap?`<div class="rroute">${routeBoxHTML()}</div>`:'<div class="rmap" hidden></div>'}
     ${SEC(vc,ldate(r.date).slice(0,10)===todayStr()?'오늘 결과':'이날 결과','',hidNote(r)+hero+gqNote(r)+apNote(r))}
-    ${chart||mv?SEC('ana','페이스 · 심박','거리순',(chart?`<div class="rcard rvch-w">${chart}</div>`:'')+mv):''}
-    ${r.rw?'<details class="bmore rw-more"><summary>상세 — 구간 · 1km · 부하 · 심박 존</summary>':''}
-    ${segSec}
-    <div class="rsZones"></div>
-    ${loadCard(r)?SEC('rec','훈련 부하','',loadCard(r)):''}
-    ${r.breath&&r.breath.length?`<div class="rcard"><div class="rh"><b>호흡 실험 · 구간별</b><span>1 힘듦~5 편함</span></div>
-      ${r.breath.map((b,i)=>`<div class="bcomf"><b class="num">${b.ratio}</b><span style="font-size:11px;color:var(--ink-2)">${b.pace?fmtPace(b.pace):'—'} · ${b.hr?'♥'+b.hr:'심박 없음'}</span>
-        <span><span class="cs">${[1,2,3,4,5].map(n=>`<button data-bc="${i}:${n}" class="${b.comfort===n?'on':''}">${n}</button>`).join('')}</span>
-        <label><input type="checkbox" data-bs="${i}"${b.stitch?' checked':''}>결림</label></span></div>`).join('')}</div>`:''}
-    ${r.rw?'</details>':''}
+    ${rvAnaSec(r,shPs,repsA,sp)}</div>
+    <div class="rpg" data-pg="2">${chart||mv?SEC('ana','페이스 · 심박','거리순 · 같은 눈금',chart+mv):''}${segSec?rwO('상세 — 구간 · 1km')+segSec+rwC:''}${breath}</div>
+    <div class="rpg" data-pg="3">${zlSec||goSec?rwO('상세 — 심박 존 · 부하 · 목표')+zlSec+goSec+rwC:''}</div>
         <div class="rs-snap">${snapBtn('#'+host.id,'result','훈련 결과','wide')}<button class="btn ghost" data-rs="share">꾸며서 공유</button></div>`;
-  { const zh=host.querySelector('.rsZones'); const tmp=document.createElement('div'); paintZones(tmp,hrZonesOf(r)||r.zones,r.hrSuspect?null:T,r.zoneB);   /* 심박 의심이면 '쉬운 날 Z4↑' 같은 판정 문구 없이 */
-    if(!tmp.hidden&&tmp.innerHTML){ const card=tmp.querySelector('.card'); zh.innerHTML=SEC('body','심박 존','',`${r.hrSuspect?'<p class="rv-note">심박이 걸음 수와 같았어요(손목 심박계가 걸음을 읽음) — 이 존은 판정·부하·이번 주 합계에 쓰지 않아요</p>':hrRecalcOf(r)?`<p class="rv-note">경로 심박(${hrRecalcOf(r).step}초 간격)으로 다시 잰 존 — 근사값 · 멈춘 시간은 빼고</p>`:r.hrLockSec>=60?`<p class="rv-note">존은 심박을 믿은 ${fmtClock(Math.round((hrZonesOf(r)||r.zones||[]).reduce((a,b)=>a+(+b||0),0)))}만 — 값이 이상한 ${fmtClock(r.hrLockSec)}은 뺐어요</p>`:''}<div class="rv-zw">${rvDonut(hrZonesOf(r)||r.zones)}<div class="rv-zr">${card?card.innerHTML:tmp.innerHTML}</div></div>`); } else zh.hidden=true; }
   /* 지도 — 구간 색 / 페이스 색 · 바퀴 · 크게 보기 */
   { const rb=host.querySelector('.rroute'); if(rb){ let m0='seg'; try{ m0=localStorage.getItem('mapMode')||'seg'; }catch(e){} routeWire(rb,r,{mode:m0,sel:null},false); } }
   /* 제목 · 메모 바로 고치기 */
@@ -14373,21 +14544,23 @@ function renderResult(host,r,s,opt){
 /* ───────── v23.48 결과 화면 — 보일 칸 · 순서 (설정 · 사용자 가안) ─────────
    그린 뒤에 끄고(rb-off) 순서만 옮긴다 — 화면을 따로 두 벌 그리지 않는다. 저장 이미지는 보이는 화면을 복사하므로 같은 칸·순서로 저장된다.
    늘 보이는 것: 날짜·제목, 거리·시간·평균 페이스·판정 점수·GPS 주의 안내(이날 결과 안). 이 휴대폰에만 저장(화면 색·간략/풀과 같음). 처음 값 = 전부 · 지금 순서 · 나눠서 · 목표 장 붙임 */
-const RB_KEYS=['map','res','chart','seg','zone','load','crs','share'], RB_SUB={map:'lap',res:'r2',chart:'mv'};
-const RB_NM={map:['지도','경로 · 구간 색'],lap:['지도 아래 1km 칸'],res:['이날 결과','거리 · 시간 · 페이스 · 판정 점수'],r2:['심박 · 케이던스 · 오르막 · kcal 줄'],chart:['페이스 · 심박 그래프'],mv:['멈춘 곳 줄'],seg:['구간 · 회차 표'],zone:['심박 존'],load:['훈련 부하'],crs:['코스 추천'],share:['이미지 · 꾸며서 공유 버튼']};
+const RB_KEYS=['map','res','ana','chart','seg','zone','load','goal','crs','share'], RB_SUB={map:'lap',res:'r2',chart:'mv'};
+const RB_GRP=[['1장 · 요약',['map','res','ana']],['2장 · 이번 달리기',['chart','seg']],['3장 · 몸 상태',['zone','load','goal']],['화면 아래',['crs','share']]];   /* v23.53 다안 — 순서는 같은 장 안에서만 */
+const RB_NM={map:['지도','경로 · 구간 색'],lap:['지도 아래 1km 칸'],res:['이날 결과','거리 · 시간 · 페이스 · 판정 점수'],r2:['심박 · 케이던스 · 오르막 · kcal 줄'],chart:['페이스 · 심박 그래프'],mv:['멈춘 곳 줄'],seg:['구간 · 회차 표','목표 대비 막대 · 1km'],zone:['심박 존','존별 시간'],load:['훈련 부하','부하 점수 · 최근 7일'],ana:['분석','페이스 · 심박·부하 · 체력·피로 · 목표 한 줄씩'],goal:['목표 · 체력','목표 · 예상 기록 · 체력·피로 · 8주 거리'],crs:['코스 추천'],share:['이미지 · 꾸며서 공유 버튼']};
 function rbGet(){ let o=null; try{ o=JSON.parse(localStorage.getItem('rc_rb')||'null'); }catch(e){} o=Object.assign({order:RB_KEYS.slice(),off:[],one:false,goal:true},o||{});
-  o.order=(o.order||[]).filter(k=>RB_KEYS.includes(k)); RB_KEYS.forEach(k=>{ if(!o.order.includes(k))o.order.push(k); }); o.off=(o.off||[]).filter(k=>k!=='res'); return o; }
+  o.order=(o.order||[]).filter(k=>RB_KEYS.includes(k)); RB_KEYS.forEach(k=>{ if(!o.order.includes(k))o.order.push(k); }); o.off=(o.off||[]).filter(k=>k!=='res'); if(o.goal===false){ if(!o.off.includes('goal'))o.off.push('goal'); o.goal=true; }   /* v23.53 '목표 장 붙이기'는 3장 '목표 · 체력' 칸으로 */ return o; }
 function rbSave(o){ try{ localStorage.setItem('rc_rb',JSON.stringify(o)); }catch(e){} }
 function rbEls(h){ const sec=re=>[...h.querySelectorAll('section.sec')].find(s=>re.test(((s.querySelector('.sec-hd b')||{}).textContent)||'')), rn=h.querySelector('.rnum'), mb=h.querySelector('.mvbar');
-  return {map:h.querySelector('.rroute'),res:rn&&rn.closest('section'),chart:sec(/^페이스 · 심박/),seg:sec(/^(구간|회차 · 목표 대비)/),zone:h.querySelector('.rsZones'),load:sec(/^훈련 부하/),crs:h.querySelector('#rvCrs'),share:h.querySelector('.rs-snap'),
+  return {map:h.querySelector('.rroute'),res:rn&&rn.closest('section'),ana:sec(/^분석/),chart:sec(/^페이스 · 심박/),seg:sec(/^(구간|회차 · 목표 대비)/),zone:h.querySelector('.rv-zc'),load:h.querySelector('.rv-ld'),goal:sec(/^목표 · 체력/),crs:h.querySelector('#rvCrs'),share:h.querySelector('.rs-snap'),
     lap:h.querySelector('.rroute .lapbar'),r2:h.querySelector('.rnum .r2'),mv:mb&&mb.closest('.rcard')}; }
 function rbApply(h){ try{ if(!h)return; const o=rbGet(), E=rbEls(h), off=new Set(o.off);
   Object.entries(E).forEach(([k,el])=>{ if(el)el.classList.toggle('rb-off',off.has(k)); });
-  const top=o.order.map(k=>E[k]).filter(el=>el&&el.parentElement===h); if(top.length<2)return;
-  const all=[...h.children], first=all.find(x=>top.includes(x)), last=all.slice().reverse().find(x=>top.includes(x)), i0=all.indexOf(first), i1=all.indexOf(last);
-  const between=all.slice(i0,i1+1).filter(x=>!top.includes(x));   /* 칸 사이의 다른 것(걷기+달리기 상세 묶음·호흡 실험) — 공유 버튼 바로 위로 */
-  const mk=document.createElement('i'); mk.hidden=true; h.insertBefore(mk,first); top.forEach(el=>mk.before(el));
-  const sh=E.share&&E.share.parentElement===h?E.share:null; between.forEach(x=>{ if(sh)sh.before(x); else mk.before(x); }); mk.remove(); }catch(e){ console.warn('rbApply',e); } }
+  h.querySelectorAll('section.sec').forEach(s=>{ const ks=[...s.querySelectorAll('.rv-zc,.rv-ld')]; if(ks.length)s.classList.toggle('rb-off',ks.every(x=>x.classList.contains('rb-off'))); });   /* 존·부하 둘 다 끄면 '심박 존 · 훈련 부하' 머리도 */
+  /* v23.53 순서 — 같은 부모(장) 안에서만 옮긴다. 장 사이로는 옮기지 않는다(다안: 1장 요약 · 2장 이번 달리기 · 3장 몸 상태) */
+  const by=new Map(); o.order.forEach(k=>{ const el=E[k]; if(!el||!el.parentElement)return; const p=el.parentElement; if(!by.has(p))by.set(p,[]); by.get(p).push(el); });
+  by.forEach((els,p)=>{ if(els.length<2)return; const kids=[...p.children], slots=els.map(e=>kids.indexOf(e)).sort((a,b)=>a-b).map(i=>kids[i]);
+    const mks=slots.map(sl=>{ const m=document.createElement('i'); m.hidden=true; p.insertBefore(m,sl); return m; }); els.forEach((e,i)=>mks[i].replaceWith(e)); });
+  h.querySelectorAll('.rpg').forEach(g=>g.classList.toggle('rb-off',![...g.children].some(c=>!c.classList.contains('rb-off')&&!c.hidden&&c.tagName!=='I'))); }catch(e){ console.warn('rbApply',e); } }
 var RB_OPEN=false;   /* v23.49 나안 — 설정에선 한 줄로 접어 두고 지금 상태만 적는다(13줄이 늘 펼쳐져 설정 화면이 2.2장 길이였다) */
 function rbPaint(){ const c=$('rbSet'); if(!c)return; const o=rbGet(), off=new Set(o.order.length?o.off:[]);
   const top=`<button type="button" class="rbs-top" data-rbopen aria-expanded="${RB_OPEN}"><b>결과 화면</b><span>${RB_KEYS.filter(k=>!off.has(k)).length}칸 보임 · ${o.one?'한 장으로':'나눠서'} 저장</span><i aria-hidden="true">${RB_OPEN?'▴':'▾'}</i></button>`;
@@ -14395,15 +14568,15 @@ function rbPaint(){ const c=$('rbSet'); if(!c)return; const o=rbGet(), off=new S
   const row=(k,i,n)=>{ const [t,sub]=RB_NM[k], lock=k==='res';
     return `<div class="rbs-r">${lock?'<span class="rbs-lock">늘</span>':`<button type="button" class="rbs-c${off.has(k)?'':' on'}" data-rbt="${k}" aria-label="${t} ${off.has(k)?'켜기':'끄기'}">${off.has(k)?'':'✓'}</button>`}<span class="rbs-t">${t}${sub?`<small>${sub}</small>`:''}</span><span class="rbs-m"><button type="button" data-rbm="${k}:-1" aria-label="${t} 위로"${i===0?' disabled':''}>↑</button><button type="button" data-rbm="${k}:1" aria-label="${t} 아래로"${i===n-1?' disabled':''}>↓</button></span></div>`
       +(RB_SUB[k]?(()=>{ const s=RB_SUB[k], ps=off.has(k); return `<div class="rbs-r ch"><button type="button" class="rbs-c${off.has(s)||ps?'':' on'}" data-rbt="${s}"${ps?' disabled':''} aria-label="${RB_NM[s][0]} ${off.has(s)?'켜기':'끄기'}">${off.has(s)||ps?'':'✓'}</button><span class="rbs-t">${RB_NM[s][0]}</span></div>`; })():''); };
-  c.innerHTML=top+`<div class="rbs-note">체크 = 보임 · ↑↓ = 순서 · 날짜·제목은 늘 맨 위 · 판정 점수와 GPS 주의 안내는 이날 결과 안에 늘 · 저장 이미지도 같은 칸·순서</div>`
-    +o.order.map((k,i)=>row(k,i,o.order.length)).join('')
+  c.innerHTML=top+`<div class="rbs-note">체크 = 보임 · ↑↓ = 순서(같은 장 안에서) · 날짜·제목은 늘 맨 위 · 판정 점수와 GPS 주의 안내는 이날 결과 안에 늘 · 저장 이미지도 같은 칸·순서 · 나눠서 = 장마다 한 장</div>`
+    +RB_GRP.map(([t,ks])=>{ const od=o.order.filter(k=>ks.includes(k)); return `<div class="rbs-g">${t}</div>`+od.map((k,i)=>row(k,i,od.length)).join(''); }).join('')
     +`<div class="rbs-r sv"><span class="rbs-t">결과 이미지 저장</span><div class="tagrow"><button type="button" class="tag${o.one?' on':''}" data-rbone="1">한 장으로</button><button type="button" class="tag${o.one?'':' on'}" data-rbone="0">나눠서</button></div></div>`
-    +`<div class="rbs-r"><button type="button" class="rbs-c${o.goal?' on':''}" data-rbgoal="1" aria-label="내 목표와 지금 장 ${o.goal?'빼기':'붙이기'}">${o.goal?'✓':''}</button><span class="rbs-t">저장 이미지에 '내 목표와 지금' 장 붙이기</span></div>`; }
+; }
 document.addEventListener('click',e=>{ const c=$('rbSet'); if(!c||!c.contains(e.target))return; const o=rbGet();
   if(e.target.closest('[data-rbopen]')){ RB_OPEN=!RB_OPEN; rbPaint(); return; }
   const t=e.target.closest('[data-rbt]'), m=e.target.closest('[data-rbm]'), one=e.target.closest('[data-rbone]'), g=e.target.closest('[data-rbgoal]');
   if(t&&!t.disabled){ const k=t.dataset.rbt; o.off=o.off.includes(k)?o.off.filter(x=>x!==k):o.off.concat(k); }
-  else if(m&&!m.disabled){ const [k,d]=m.dataset.rbm.split(':'), i=o.order.indexOf(k), j=i+(+d); if(i<0||j<0||j>=o.order.length)return; [o.order[i],o.order[j]]=[o.order[j],o.order[i]]; }
+  else if(m&&!m.disabled){ const [k,d]=m.dataset.rbm.split(':'), grp=(RB_GRP.find(g=>g[1].includes(k))||[0,RB_KEYS])[1], od=o.order.filter(x=>grp.includes(x)), a=od.indexOf(k), b=od[a+(+d)]; if(a<0||!b)return; const i=o.order.indexOf(k), j=o.order.indexOf(b); [o.order[i],o.order[j]]=[o.order[j],o.order[i]]; }
   else if(one)o.one=one.dataset.rbone==='1'; else if(g)o.goal=!o.goal; else return;
   rbSave(o); rbPaint(); });
 rbPaint();
@@ -18321,7 +18494,7 @@ function openMyGoal(){
    보이는 카드를 그대로 PNG로 만든다. 외부 라이브러리 없이: DOM 복제 → 계산된 스타일 인라인 → SVG foreignObject → 캔버스.
    아래에 가지런 로고 줄을 붙이고, 폰이면 공유창(navigator.share), 아니면 파일 저장. */
 const SNAP_HIDE='.mygoal summary,.gs-more>summary,.rv-tbl>summary,.rtb';   /* 지우면 details가 'Details' 기본 글자를 띄운다 — 숨기기만 */
-const SNAP_SKIP='#rvCrs,button,.lapsw,.lapch,.lapinfo span,.lapinfo br,.pw-cv,.pw-sum,.gw-edit,.gw-ed,.gc-more,.gc-edit,.gc-btns,.gc-why,.hero-links,.tdist,.pd-ed,.pd-add,.pw-tools,.db-btns,.db-prop,.tr-links,.tr-go,.st-go,.hlinks,[data-snap],.snap-x,.perfln,.maplo';
+const SNAP_SKIP='#rvCrs,.ld-src,button,.lapsw,.lapch,.lapinfo span,.lapinfo br,.pw-cv,.pw-sum,.gw-edit,.gw-ed,.gc-more,.gc-edit,.gc-btns,.gc-why,.hero-links,.tdist,.pd-ed,.pd-add,.pw-tools,.db-btns,.db-prop,.tr-links,.tr-go,.st-go,.hlinks,[data-snap],.snap-x,.perfln,.maplo';
 function snapInline(src,dst){
   const cs=getComputedStyle(src); let css='';
   for(let i=0;i<cs.length;i++){ const k=cs[i]; if(/^(transition|animation|cursor|pointer-events|-webkit-tap)/.test(k))continue; css+=`${k}:${cs.getPropertyValue(k)};`; }
@@ -18447,7 +18620,8 @@ async function snapCard(el,name,title){
   /* 화면용 아래 여백(아래 메뉴 자리)은 그림에선 빈 곳일 뿐 — 줄인다 */
   { const pb=parseFloat(getComputedStyle(src).paddingBottom)||0; if(pb>16){ src.style.paddingBottom='12px'; clone.style.paddingBottom='12px'; } }
   /* 빈 곳 없는 9:16 — 내용 폭을 바꿔 보며(글줄·칸이 다시 흐른다) 실제로 잘라 본 뒤, 쪽들이 가장 꽉 차는 폭을 고른다 */
-  const ONE=String(name||'').replace(/\d+$/,'')==='result'&&rbGet().one;   /* v23.48 결과 이미지 '한 장으로' — 쪽을 나누지 않고 세로로 긴 한 장(글자 크기 그대로 · 사용자 가안) */
+  const ONE=String(name||'').replace(/\d+$/,'')==='result'&&rbGet().one;
+  const RPG=String(name||'').replace(/\d+$/,'')==='result'&&src.querySelectorAll('.rpg').length>1;   /* v23.53 결과 3장(다안) — 장마다 한 장, 내용 높이 그대로 */   /* v23.48 결과 이미지 '한 장으로' — 쪽을 나누지 않고 세로로 긴 한 장(글자 크기 그대로 · 사용자 가안) */
   let best=null; { const base=W, lo=Math.max(280,Math.round(base*0.7)), hi=Math.round(base*1.45);
     const ws=[]; for(let w=lo; w<=hi; w+=10)ws.push(w); if(!ws.includes(base))ws.push(base);
     const trunc=()=>{ let c=0; src.querySelectorAll('*').forEach(e=>{ if(e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).textOverflow==='ellipsis')c++; }); return c; };
@@ -18455,7 +18629,8 @@ async function snapCard(el,name,title){
     const lines=()=>{ let c=0; const tw=document.createTreeWalker(src,NodeFilter.SHOW_TEXT), rg=document.createRange(); while(tw.nextNode()){ const t=tw.currentNode; if(!t.textContent.trim())continue; rg.selectNodeContents(t); c+=rg.getClientRects().length; } return c; };
     probe.style.width=base+'px'; const t0=trunc(), L0=lines(), h0=src.offsetHeight||1;
     /* 한 쪽에 들어가는 짧은 카드는 폭을 바꾸지 않는다 — 빈 곳은 쪽 높이를 줄여서 없앤다 */
-    if(h0<=snapCH(base)||ONE)best={w:base,sc:1,cuts:[0,h0],h:h0};
+    if(RPG&&!ONE){ const cr=src.getBoundingClientRect(), cs=[0]; [...src.querySelectorAll('.rpg')].slice(1).forEach(p=>{ if(p.offsetHeight<4)return; const y=Math.round(p.getBoundingClientRect().top-cr.top); if(y-cs[cs.length-1]>=40&&h0-y>=40)cs.push(y); }); cs.push(h0); best={w:base,sc:1,cuts:cs,h:h0}; }
+    else if(h0<=snapCH(base)||ONE)best={w:base,sc:1,cuts:[0,h0],h:h0};
     else for(const w of ws){ probe.style.width=w+'px'; const h=src.offsetHeight||1, ch=snapCH(w); let cuts=snapCuts(src,h,ch), n=cuts.length-1;
       if(w<base&&(trunc()>t0||lines()>L0))continue;   /* 좁혀서 글자가 '…'로 잘리거나 줄이 꺾이면 그 폭은 안 쓴다 */
       /* 마지막 쪽만 비지 않게 — 같은 쪽 수 안에서 쪽마다 고르게 나눈다(남는 곳은 위아래로 나눠 가운데 둔다) */
@@ -18467,8 +18642,8 @@ async function snapCard(el,name,title){
   /* 마지막 쪽(한 장짜리 포함)이 4분의 1 넘게 비면 — 관련 카드(이번 주·날마다·체력·마일리지·전망)로 채운다. 저장 그림에만 들어가고 화면엔 없다 */
   /* 테두리 있는 카드(오늘 훈련 등)는 채움 카드를 테두리 밖에 — 카드 아래에 나란히 놓는다 */
   let oS=src, oC=clone; const pairs=[];
-  const isRes=String(name||'').replace(/\d+$/,'')==='result'; let gpH=''; if(isRes&&rbGet().goal){ try{ gpH=goalPageHTML(); }catch(e){} }   /* v23.48 설정에서 끄면 목표 장 없음 */
-  const fills=!ONE&&best.cuts.length>=2?snapFills(gpH?'result+goal':name):[], used=new Set();   /* 한 장으로는 빈 곳이 없어 채움 카드 없음 */
+  const isRes=String(name||'').replace(/\d+$/,'')==='result'; let gpH=''; if(isRes&&!RPG&&rbGet().goal){ try{ gpH=goalPageHTML(); }catch(e){} }   /* v23.48 설정에서 끄면 목표 장 없음 */
+  const fills=!ONE&&!RPG&&best.cuts.length>=2?snapFills(gpH?'result+goal':name):[], used=new Set();   /* 한 장으로는 빈 곳이 없어 채움 카드 없음 */
   /* 가운데 쪽의 빈 곳도 채운다 — 큰 카드는 쪽 사이에서 가르지 않아서, 다음 카드가 안 들어가면 쪽 아래가 4분의 1~3분의 1씩 비었다(3쪽짜리 결과 그림이 쪽마다 휑했다).
      그 쪽의 마지막 카드 바로 아래(다음 쪽 첫 카드 앞)에 관련 카드를 끼운다. 빈 곳에 들어가는 것만, 같은 카드는 한 번만. 뒤쪽 자르는 선은 끼운 높이만큼 민다 */
   if(best.cuts.length>2){ const CHw=snapCH(W); let bS=src, bC=clone;
@@ -18533,8 +18708,8 @@ async function snapCard(el,name,title){
   let where=''; const stamp0=stampFile();   /* 모든 쪽이 같은 시각 이름 — 저장하는 사이 분이 바뀌어도 한 묶음 */
   for(let i=0;i<N;i++){ const sy=cuts[i], ey=cuts[i+1], hh=ey-sy, cv=document.createElement('canvas');
     /* 한 장짜리 짧은 카드는 9:16을 고집하지 않고 내용 높이에 맞춘다 — 아래가 텅 빈 그림이 됐다 */
-    const fit=N===1&&(hh<CH||ONE), PHi=fit?HEAD+hh+16+FOOT:PH;   /* 한 장짜리 짧은 그림도 바닥 띠까지 */
-    const kk=ONE?Math.max(1,Math.min(k,Math.sqrt(16e6/(PW*PHi)),32000/PHi)):k; cv.width=Math.round(PW*kk); cv.height=Math.round(PHi*kk); const x=cv.getContext('2d'); x.scale(kk,kk);   /* 긴 한 장은 캔버스 크기 한도(넓이 1,600만 점·높이 3만 2천 점) 안으로 해상도만 낮춘다 */
+    const fit=RPG||N===1&&(hh<CH||ONE), PHi=fit?HEAD+hh+16+FOOT:PH;   /* 한 장짜리 짧은 그림도 바닥 띠까지 */
+    const kk=(ONE||RPG)?Math.max(1,Math.min(k,Math.sqrt(16e6/(PW*PHi)),32000/PHi)):k; cv.width=Math.round(PW*kk); cv.height=Math.round(PHi*kk); const x=cv.getContext('2d'); x.scale(kk,kk);   /* 긴 한 장은 캔버스 크기 한도(넓이 1,600만 점·높이 3만 2천 점) 안으로 해상도만 낮춘다 */
     x.fillStyle=bg; x.fillRect(0,0,PW,PHi);
     /* 머리 띠 — 모든 쪽 같게: 진보라 띠 + 앱 아이콘 칸 + 큰 '가지런하다' + 버전 · 오른쪽 화면 이름·날짜 (B안) */
     /* 머리 띠 — 라안(2026-12-02 사용자 선택): 왼쪽 큰 레벨 동전 + 레벨 이름(한글·영문) + 이 레벨 안 진행 막대 + 'km / 다음 레벨 km · ○까지 ○km', 오른쪽 로고·버전·제목·날짜.
@@ -18546,10 +18721,7 @@ async function snapCard(el,name,title){
     /* 모든 쪽 같은 바닥줄 — 슬로건(시작 화면과 같은 말: SLOGAN). 쪽 표시는 오른쪽 탭 하나로(점은 겹쳐서 뺐다) */
     snapFoot(x,PW,PHi);
     /* 쪽 번호 탭 — 오른쪽 가장자리 한가운데, 한 장짜리는 안 붙인다 */
-    if(N>1){ const tw=42, th=100, tx=PW-tw, ty=Math.round(PH/2-th/2), r=18;   /* 크게 — 썸네일에서도 읽히게 */
-      x.fillStyle='#5B2D86'; x.beginPath(); x.moveTo(PW,ty); x.lineTo(tx+r,ty); x.quadraticCurveTo(tx,ty,tx,ty+r); x.lineTo(tx,ty+th-r); x.quadraticCurveTo(tx,ty+th,tx+r,ty+th); x.lineTo(PW,ty+th); x.closePath(); x.fill();
-      x.fillStyle='#fff'; x.textAlign='center'; x.textBaseline='middle'; x.font='900 36px '+FO; x.fillText(String(i+1),tx+tw/2+1,ty+38);
-      x.fillStyle='rgba(255,255,255,.7)'; x.font='800 16px '+FO; x.fillText('/'+N,tx+tw/2+1,ty+74); }
+    /* v23.53 쪽 번호 탭은 뺐다(사용자 2026-12-10) — 파일 이름에 _1-3처럼 남는다 */
     x.textAlign='left'; x.textBaseline='alphabetic';
     const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92)); if(!bl){ toast('이미지 생성 실패'); return; } files.push(bl);
     /* 공유창이 아니라 JPG 파일로 내려받는다 — 갤러리/다운로드에 남아야 나중에 쓴다. 이름에 쪽 번호.
