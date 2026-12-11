@@ -3180,7 +3180,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.55';
+const APPVER='23.56';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -18545,12 +18545,33 @@ function openMyGoal(){
    아래에 가지런 로고 줄을 붙이고, 폰이면 공유창(navigator.share), 아니면 파일 저장. */
 const SNAP_HIDE='.mygoal summary,.gs-more>summary,.rv-tbl>summary,.rtb,.rw-more>summary';   /* 지우면 details가 'Details' 기본 글자를 띄운다 — 숨기기만 */
 const SNAP_SKIP='#rvCrs,.ld-src,button,.lapsw,.lapch,.lapinfo span,.lapinfo br,.pw-cv,.pw-sum,.gw-edit,.gw-ed,.gc-more,.gc-edit,.gc-btns,.gc-why,.hero-links,.tdist,.pd-ed,.pd-add,.pw-tools,.db-btns,.db-prop,.tr-links,.tr-go,.st-go,.hlinks,[data-snap],.snap-x,.perfln,.maplo';
-function snapInline(src,dst){
-  const cs=getComputedStyle(src); let css='';
-  for(let i=0;i<cs.length;i++){ const k=cs[i]; if(/^(transition|animation|cursor|pointer-events|-webkit-tap)/.test(k))continue; css+=`${k}:${cs.getPropertyValue(k)};`; }
+/* v23.56 이미지 생성 실패 고침 — 칸마다 계산된 스타일 300여 개를 통째로 적어 넣던 탓에, GPS 경로가 있는 기록(심박·페이스 그래프 점마다 칸)은
+   그림 재료(SVG)가 34MB까지 커져 휴대폰에서 그림으로 바뀌지 못했다(사용자 2026-12-11 실제 기기 '이미지 생성 실패').
+   이제 '기본값과 같고 부모와도 같은' 값은 빼고 적는다 — 둘 다 같으면 빼도 결과가 같다(물려받는 값은 부모 것을, 아닌 값은 기본값을 받으므로) */
+const SNAP_SKIPK=/^(transition|animation|cursor|pointer-events|-webkit-tap)/, SNAP_DEF=new Map(); let SNAP_FR=null;
+/* 도형(점·선·네모)에는 글자가 없어 글꼴·줄 간격 같은 속성이 아무 일도 하지 않는다 — 그리는 데 쓰이는 속성만 적는다.
+   v23.53에서 넣은 케이던스 그래프가 경로 점마다 동그라미를 하나씩(2천여 개) 그리는데, 점마다 글꼴 속성까지 적혀 그림 재료가 2MB → 34MB가 됐다 */
+const SNAP_SHAPE=/^(circle|ellipse|line|path|polygon|polyline|rect|stop)$/, SNAP_SHK=/^(fill|stroke|opacity|color$|cx$|cy$|r$|rx$|ry$|x$|y$|d$|width$|height$|display$|visibility$|transform|clip|mask|filter|vector-effect|paint-order|marker|mix-blend-mode|shape-rendering|stop-|offset)/;
+function snapDef(el){ const ns=el.namespaceURI||'http://www.w3.org/1999/xhtml', k=ns+'|'+el.localName; if(SNAP_DEF.has(k))return SNAP_DEF.get(k);
+  let m=null; try{ if(!SNAP_FR||!SNAP_FR.isConnected){ SNAP_FR=document.createElement('iframe'); SNAP_FR.setAttribute('aria-hidden','true'); SNAP_FR.style.cssText='position:fixed;left:-9999px;top:0;width:400px;height:10px;border:0;visibility:hidden'; document.body.appendChild(SNAP_FR); }
+    const d=SNAP_FR.contentDocument, w=SNAP_FR.contentWindow; if(!d.body)d.documentElement.appendChild(d.createElement('body'));
+    const SV='http://www.w3.org/2000/svg', e=d.createElementNS(ns,el.localName); let host=d.body, box=null;
+    if(ns===SV&&el.localName!=='svg'){ box=d.createElementNS(SV,'svg'); d.body.appendChild(box); host=box; }
+    host.appendChild(e); const cs=w.getComputedStyle(e); m={}; for(let i=0;i<cs.length;i++){ const p=cs[i]; m[p]=cs.getPropertyValue(p); } (box||e).remove(); }catch(err){ m=null; }
+  SNAP_DEF.set(k,m); return m; }
+/* 같은 스타일 글은 한 번만 적는다 — 그래프 점 2천여 개가 똑같은 스타일을 저마다 적고 있었다. 스타일 글 → 이름표(class) 하나로 묶어 <style>에 한 번만 쓴다(내용은 그대로라 그림은 같다) */
+function snapPack(root){ const m=new Map(); let n=0, out='';
+  [root,...root.querySelectorAll('*')].forEach(e=>{ const c=e.getAttribute('style'); if(!c){ e.removeAttribute('class'); return; } let k=m.get(c); if(!k){ k='s'+(n++).toString(36); m.set(c,k); out+='.'+k+'{'+c+'}'; } e.setAttribute('class',k); e.removeAttribute('style'); });
+  const st=document.createElementNS('http://www.w3.org/1999/xhtml','style'); st.textContent=out; return st; }
+function snapInline(src,dst,pcs){
+  const cs=getComputedStyle(src), def=snapDef(src); let css='';
+  const shp=src.namespaceURI==='http://www.w3.org/2000/svg'&&SNAP_SHAPE.test(src.localName);
+  for(let i=0;i<cs.length;i++){ const k=cs[i]; if(SNAP_SKIPK.test(k)||(shp&&!SNAP_SHK.test(k)))continue; const v=cs.getPropertyValue(k);
+    if(def&&def[k]===v&&(!pcs||pcs.getPropertyValue(k)===v))continue;   /* 기본값과 같고 부모와도 같으면 적지 않는다 */
+    css+=`${k}:${v};`; }
   dst.setAttribute('style',css);
   const sc=src.children, dc=dst.children;
-  for(let i=0;i<sc.length&&i<dc.length;i++)snapInline(sc[i],dc[i]);
+  for(let i=0;i<sc.length&&i<dc.length;i++)snapInline(sc[i],dc[i],cs);
 }
 /* 내용을 담은 버튼(일정 한 줄·오늘 그림·결정 기록 줄)은 지우지 않고 div로 바꿔 둔다 — 버튼을 통째로 지우던 탓에 주차 이미지에 훈련이 하나도 안 찍혔다 */
 var SNAP_M={l:46,r:46,head:110,foot:30,band:96};   /* v22.54 라안 — 큰 레벨 동전이 들어가는 높은 머리 띠 */   /* band = 머리 띠 높이, head = 띠 + 내용 위 여백 */
@@ -18743,7 +18764,8 @@ async function snapCard(el,name,title){
   if(ONE)best.cuts=[0,best.h];
   snapInline(src,clone); pairs.forEach(([a,b])=>snapInline(a,b)); clone.style.margin='0'; clone.style.width=W+'px'; if(oC!==clone){ oC.style.width=W+'px'; oC.style.background=getComputedStyle(document.body).backgroundColor; }
   const h2=best.h; probe.remove();
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h2}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">${new XMLSerializer().serializeToString(oC)}</div></foreignObject></svg>`;
+  let pk=''; try{ pk=new XMLSerializer().serializeToString(snapPack(oC)); }catch(e){ pk=''; }
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h2}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">${pk}${new XMLSerializer().serializeToString(oC)}</div></foreignObject></svg>`;
   wrap.remove();
   const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   try{ await img.decode(); }catch(e){ toast('이미지 생성 실패'); return; }
