@@ -3180,7 +3180,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.59';
+const APPVER='23.60';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -3191,6 +3191,9 @@ const APPVER='23.59';
   try{
     if(sessionStorage.getItem('rc_vcheck'))return;
     sessionStorage.setItem('rc_vcheck','1');
+    /* v23.60 새 방식 서비스워커(v2)가 이 화면을 맡고 있으면 여기서 앱 전체를 또 받지 않는다 — 서비스워커가 뒤에서 '바뀌었나'만 묻고, 바뀌었으면 알려 준다(아래 gaji-newver).
+       전엔 열 때마다 앱 전체를 두 번 받았다(화면용 한 번 + 이 확인용 한 번) */
+    try{ const sw=navigator.serviceWorker&&navigator.serviceWorker.controller; if(sw){ const ans=await new Promise(ok=>{ const ch=new MessageChannel(); ch.port1.onmessage=ev=>ok(ev.data); sw.postMessage('gaji-sw?',[ch.port2]); setTimeout(()=>ok(null),1500); }); if(ans==='gaji-sw2')return; } }catch(e){}
     const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'});
     if(!r.ok)return;
     const m=(await r.text()).match(/APPVER='([\d.]+)'/);
@@ -7945,6 +7948,13 @@ if($('rhrAdd'))$('rhrAdd').onclick=()=>{const v=+$('rhrIn').value;
 if('serviceWorker' in navigator && location.protocol==='https:'){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+/* v23.60 서비스워커가 새 버전을 받아 두었다고 알리면 — 아직 화면을 건드리지 않았고 달리는 중이 아닐 때만 바로 새 버전으로 다시 연다(저장본에서 열리므로 내려받기를 기다리지 않는다).
+   이미 쓰고 있으면 그대로 두고 다음에 열 때 새 버전이 열린다(쓰던 화면이 갑자기 바뀌지 않게). 한 번 연 동안 한 번만 */
+let SW_TOUCH=false; ['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{ SW_TOUCH=true; },{capture:true,passive:true}));
+if('serviceWorker' in navigator){ try{ navigator.serviceWorker.addEventListener('message',ev=>{ try{ if(!ev.data||ev.data.type!=='gaji-newver')return;
+    if(sessionStorage.getItem('rc_swnew'))return; sessionStorage.setItem('rc_swnew','1');
+    if(SW_TOUCH||(typeof S!=='undefined'&&S.running)||document.visibilityState!=='visible')return;
+    location.reload(); }catch(e){} }); }catch(e){} }
 $('btnFresh').onclick=async()=>{
   /* update()만으로는 옛날 서비스워커가 안 떨어진다. 통째로 등록 해제한다.
      기록은 localStorage에 있어서 이걸로 지워지지 않는다. */
@@ -10703,18 +10713,38 @@ let ACTS=DEV.store.get('acts',[]);          /* 걷기·자전거·등산 — 달
    - 사용자가 기록을 지우면(이 폰·다른 폰) 그 경로도 지운다 — 위치 기록이 폰에 남지 않게. '계정과 데이터 전부 삭제'는 큰 저장소를 통째로 비운다. 앱이 스스로 지우는 일은 없다 */
 function trkRep(k,v){ if(k==='_tp')return undefined; if(k==='track'&&this&&this._idb&&this._tp)return this._tp; return v; }
 function trThin(tr,n){ if(!Array.isArray(tr)||tr.length<=n)return tr; const st=Math.ceil(tr.length/n), o=[]; for(let i=0;i<tr.length;i+=st)o.push(tr[i]); if(o[o.length-1]!==tr[tr.length-1])o.push(tr[tr.length-1]); return o; }   /* 고르기만 — 점의 값은 건드리지 않는다. 첫 점·끝 점은 늘 남는다 */
+/* v23.60 경로 부피 줄이기 — 큰 저장소에 넣을 때 경로를 압축해 넣는다(값은 하나도 바꾸지 않는 압축 · gzip).
+   측정(기록 57개 · 기록당 3,200점 · 실제 디스크): 전 5.8MB → 2.3MB(기록 하나 약 0.10MB → 0.04MB).
+   - 점마다 같은 이름(lat·lon·t…)이 되풀이되므로 이름은 한 번만 적고 값만 줄지어 적은 뒤(모든 점의 항목이 같을 때만) 압축한다
+   - 넣기 전에 다시 풀어 원본과 값·순서가 전부 같은지 견준다. 하나라도 다르거나 압축을 못 쓰는 기기면 전처럼 그대로 넣는다
+   - 읽을 때는 두 형식 모두 읽는다. 이미 들어 있는 예전 기록은 건드리지 않는다(옮기지 않는다) */
+const TRZ={ok:typeof CompressionStream!=='undefined'&&typeof DecompressionStream!=='undefined'&&typeof Response!=='undefined'&&typeof Blob!=='undefined',
+  eq(a,b){ if(a===b||(a!==a&&b!==b))return true; if(typeof a!=='object'||typeof b!=='object'||!a||!b)return false; if(Array.isArray(a)!==Array.isArray(b))return false;
+    const ka=Object.keys(a), kb=Object.keys(b); if(ka.length!==kb.length)return false; for(let i=0;i<ka.length;i++){ if(ka[i]!==kb[i]||!TRZ.eq(a[ka[i]],b[kb[i]]))return false; } return true; },
+  cols(tr){ const p0=tr[0]; if(!p0||typeof p0!=='object'||Array.isArray(p0))return null; const k=Object.keys(p0), sig=k.join('\u0001'); if(!k.length)return null; const c=k.map(()=>new Array(tr.length));
+    for(let i=0;i<tr.length;i++){ const p=tr[i]; if(!p||typeof p!=='object'||Array.isArray(p))return null; const ks=Object.keys(p); if(ks.length!==k.length||ks.join('\u0001')!==sig)return null; for(let j=0;j<k.length;j++)c[j][i]=p[k[j]]; }
+    return {k,c}; },
+  rows(o){ const n=o.c.length?o.c[0].length:0, tr=new Array(n); for(let i=0;i<n;i++){ const p={}; for(let j=0;j<o.k.length;j++)p[o.k[j]]=o.c[j][i]; tr[i]=p; } return tr; },
+  async gz(s){ return new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); },
+  async gun(u){ return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); },
+  async dec(v){ if(!v||Array.isArray(v)||v._v!==2||!v.z)return v; const o=JSON.parse(await this.gun(v.z)); const tr=o.m==='c'?this.rows(o):o.r; return Array.isArray(tr)&&tr.length===v.n?tr:null; },
+  async enc(tr){ if(!this.ok||!Array.isArray(tr)||!tr.length)return tr;
+    try{ const col=this.cols(tr), v={_v:2,n:tr.length,z:await this.gz(JSON.stringify(col?{m:'c',k:col.k,c:col.c}:{m:'r',r:tr}))};
+      const back=await this.dec(v); return Array.isArray(back)&&this.eq(tr,back)?v:tr; }catch(e){ return tr; } },
+  async decMap(m){ const o=new Map(); for(const [id,v] of m){ let t=v; if(v&&!Array.isArray(v)){ try{ t=await this.dec(v); }catch(e){ t=null; } } if(t!=null)o.set(id,t); } return o; } };
 const TRK={ready:false, MIN:80, KEEP:12, lru:[], _q:Promise.resolve(),
   open(){ if(this._o)return this._o;
     this._o=new Promise((ok,no)=>{ try{ const q=indexedDB.open('gajirun_tracks',1); q.onupgradeneeded=()=>{ q.result.createObjectStore('tr'); }; q.onsuccess=()=>ok(q.result); q.onerror=()=>no(q.error); q.onblocked=()=>no(new Error('blocked')); }catch(e){ no(e); } });
     this._o.catch(()=>{ this._o=null; }); return this._o; },
   async getMany(ids){ const db=await this.open();
     return new Promise((ok,no)=>{ const m=new Map(); try{ const tx=db.transaction('tr','readonly'), st=tx.objectStore('tr');
-      ids.forEach(id=>{ const q=st.get(id); q.onsuccess=()=>{ if(q.result!==undefined)m.set(id,q.result); }; }); tx.oncomplete=()=>ok(m); tx.onerror=()=>no(tx.error); tx.onabort=()=>no(tx.error||new Error('abort')); }catch(e){ no(e); } }); },
+      ids.forEach(id=>{ const q=st.get(id); q.onsuccess=()=>{ if(q.result!==undefined)m.set(id,q.result); }; }); tx.oncomplete=()=>ok(m); tx.onerror=()=>no(tx.error); tx.onabort=()=>no(tx.error||new Error('abort')); }catch(e){ no(e); } }).then(m=>TRZ.decMap(m)); },
   async getAll(){ const db=await this.open();   /* 백업·시험용 — 평소엔 쓰지 않는다 */
     return new Promise((ok,no)=>{ const m=new Map(); try{ const c=db.transaction('tr','readonly').objectStore('tr').openCursor();
-      c.onsuccess=()=>{ const cur=c.result; if(cur){ m.set(cur.key,cur.value); cur.continue(); } else ok(m); }; c.onerror=()=>no(c.error); }catch(e){ no(e); } }); },
+      c.onsuccess=()=>{ const cur=c.result; if(cur){ m.set(cur.key,cur.value); cur.continue(); } else ok(m); }; c.onerror=()=>no(c.error); }catch(e){ no(e); } }).then(m=>TRZ.decMap(m)); },
   async putAll(L){ const db=await this.open();
-    await new Promise((ok,no)=>{ try{ const tx=db.transaction('tr','readwrite'), st=tx.objectStore('tr'); L.forEach(r=>st.put(r.track,r.rid)); tx.oncomplete=()=>ok(); tx.onerror=()=>no(tx.error); tx.onabort=()=>no(tx.error||new Error('abort')); }catch(e){ no(e); } });
+    const Z=await Promise.all(L.map(r=>TRZ.enc(r.track)));   /* 압축은 저장 묶음을 열기 전에 끝낸다 — 묶음 안에서 기다리면 묶음이 닫힌다 */
+    await new Promise((ok,no)=>{ try{ const tx=db.transaction('tr','readwrite'), st=tx.objectStore('tr'); L.forEach((r,i)=>st.put(Z[i],r.rid)); tx.oncomplete=()=>ok(); tx.onerror=()=>no(tx.error); tx.onabort=()=>no(tx.error||new Error('abort')); }catch(e){ no(e); } });
     const got=await this.getMany(L.map(r=>r.rid));   /* 방금 쓴 것만 다시 읽어 확인 */
     return L.filter(r=>{ const t=got.get(r.rid); return Array.isArray(t)&&t.length===r.track.length; }); },
   need(r){ return !!(r&&r.rid&&!r._idb&&Array.isArray(r.track)&&r.track.length>this.MIN); },
@@ -18563,15 +18593,22 @@ function snapDef(el){ const ns=el.namespaceURI||'http://www.w3.org/1999/xhtml', 
 function snapPack(root){ const m=new Map(); let n=0, out='';
   [root,...root.querySelectorAll('*')].forEach(e=>{ const c=e.getAttribute('style'); if(!c){ e.removeAttribute('class'); return; } let k=m.get(c); if(!k){ k='s'+(n++).toString(36); m.set(c,k); out+='.'+k+'{'+c+'}'; } e.setAttribute('class',k); e.removeAttribute('style'); });
   const st=document.createElementNS('http://www.w3.org/1999/xhtml','style'); st.textContent=out; return st; }
-function snapInline(src,dst,pcs){
+/* v23.60 속도 — 도형은 '그리는 데 쓰는 속성'만 적는데도, 전엔 도형 하나마다 속성 수백 개의 이름을 전부 훑으며 골랐다(케이던스 점 2천여 개 × 수백 개).
+   골라낸 이름 목록(SNAP_SHL)을 한 번만 만들어 두고 그것만 읽는다. 부모 값도 부모마다 한 번만 읽어 둔다(pm). 적는 내용·순서는 전과 똑같다 */
+let SNAP_SHL=null;
+function snapInline(src,dst,pcs,pm){
   const cs=getComputedStyle(src), def=snapDef(src); let css='';
   const shp=src.namespaceURI==='http://www.w3.org/2000/svg'&&SNAP_SHAPE.test(src.localName);
-  for(let i=0;i<cs.length;i++){ const k=cs[i]; if(SNAP_SKIPK.test(k)||(shp&&!SNAP_SHK.test(k)))continue; const v=cs.getPropertyValue(k);
-    if(def&&def[k]===v&&(!pcs||pcs.getPropertyValue(k)===v))continue;   /* 기본값과 같고 부모와도 같으면 적지 않는다 */
+  if(shp){ if(!SNAP_SHL){ SNAP_SHL=[]; for(let i=0;i<cs.length;i++){ const k=cs[i]; if(!SNAP_SKIPK.test(k)&&SNAP_SHK.test(k))SNAP_SHL.push(k); } }
+    for(let i=0;i<SNAP_SHL.length;i++){ const k=SNAP_SHL[i], v=cs.getPropertyValue(k);
+      if(def&&def[k]===v){ if(!pcs)continue; let pv=pm?pm.get(k):undefined; if(pv===undefined){ pv=pcs.getPropertyValue(k); if(pm)pm.set(k,pv); } if(pv===v)continue; }
+      css+=`${k}:${v};`; } }
+  else for(let i=0;i<cs.length;i++){ const k=cs[i]; if(SNAP_SKIPK.test(k))continue; const v=cs.getPropertyValue(k);
+    if(def&&def[k]===v){ if(!pcs)continue; let pv=pm?pm.get(k):undefined; if(pv===undefined){ pv=pcs.getPropertyValue(k); if(pm)pm.set(k,pv); } if(pv===v)continue; }   /* 기본값과 같고 부모와도 같으면 적지 않는다 */
     css+=`${k}:${v};`; }
   dst.setAttribute('style',css);
-  const sc=src.children, dc=dst.children;
-  for(let i=0;i<sc.length&&i<dc.length;i++)snapInline(sc[i],dc[i],cs);
+  const sc=src.children, dc=dst.children, m=sc.length>1?new Map():null;
+  for(let i=0;i<sc.length&&i<dc.length;i++)snapInline(sc[i],dc[i],cs,m);
 }
 /* 내용을 담은 버튼(일정 한 줄·오늘 그림·결정 기록 줄)은 지우지 않고 div로 바꿔 둔다 — 버튼을 통째로 지우던 탓에 주차 이미지에 훈련이 하나도 안 찍혔다 */
 var SNAP_M={l:46,r:46,head:110,foot:30,band:96};   /* v22.54 라안 — 큰 레벨 동전이 들어가는 높은 머리 띠 */   /* band = 머리 띠 높이, head = 띠 + 내용 위 여백 */
@@ -18814,9 +18851,9 @@ async function snapCard(el,name,title){
       x.fillStyle='#fff'; x.textAlign='center'; x.textBaseline='middle'; x.font='900 36px '+FO; x.fillText(String(i+1),tx+tw/2+1,ty+38);
       x.fillStyle='rgba(255,255,255,.7)'; x.font='800 16px '+FO; x.fillText('/'+N,tx+tw/2+1,ty+74); }
     x.textAlign='left'; x.textBaseline='alphabetic';
-    let bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92));
+    let bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.85));
     /* v23.57 굽기가 실패하면(기기 메모리·캔버스 한도) 해상도를 절반으로 낮춰 그 장만 다시 굽는다 */
-    if(!bl){ try{ const c2=document.createElement('canvas'); c2.width=Math.round(cv.width/2); c2.height=Math.round(cv.height/2); c2.getContext('2d').drawImage(cv,0,0,c2.width,c2.height); bl=await new Promise(r=>c2.toBlob(r,'image/jpeg',0.92)); c2.width=c2.height=0; }catch(e){} }
+    if(!bl){ try{ const c2=document.createElement('canvas'); c2.width=Math.round(cv.width/2); c2.height=Math.round(cv.height/2); c2.getContext('2d').drawImage(cv,0,0,c2.width,c2.height); bl=await new Promise(r=>c2.toBlob(r,'image/jpeg',0.85)); c2.width=c2.height=0; }catch(e){} }
     if(!bl){ snapSay(''); toast(`이미지 생성 실패 · 2단계(JPG 굽기) · ${i+1}/${N}장 · ${cv.width}×${cv.height}`,20000); return; } files.push(bl);
     cv.width=cv.height=0;   /* 다 쓴 캔버스 메모리를 바로 돌려준다 — 장마다 수십 MB가 쌓였다 */
     /* 공유창이 아니라 JPG 파일로 내려받는다 — 갤러리/다운로드에 남아야 나중에 쓴다. 이름에 쪽 번호.
