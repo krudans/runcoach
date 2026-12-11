@@ -5,6 +5,7 @@ on:
   workflow_dispatch: {}
 permissions:
   contents: write
+  actions: write   # 저장 뒤 '검사 후 배포'를 돌리려고
 jobs:
   races:
     runs-on: ubuntu-latest
@@ -16,6 +17,8 @@ jobs:
       - run: npm install --no-save iconv-lite@0.6.3 linkedom@0.18.5
       - run: node scripts/races.js
       - name: 바뀐 게 있으면 저장
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "gajirun-bot"
           git config user.email "gajirun-bot@users.noreply.github.com"
@@ -25,7 +28,12 @@ jobs:
           # 앱 업로드와 같은 순간에 돌면 저장이 거절된다(2026-11-23, 12-05).
           # 거절되면 최신 상태를 다시 받아 합친 뒤 다시 올린다 — 최대 3번, 사이에 잠깐 쉼
           for n in 1 2 3; do
-            if git pull --rebase origin main && git push origin HEAD:main; then echo "저장됨 (${n}번째)"; exit 0; fi
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              echo "저장됨 (${n}번째)"
+              # 봇이 올린 것은 배포가 자동으로 돌지 않으므로 직접 돌린다
+              gh workflow run check.yml --ref main
+              exit 0
+            fi
             git rebase --abort 2>/dev/null || true
             echo "저장 거절 — ${n}번째, 다시 시도"
             sleep $((n * 20))
