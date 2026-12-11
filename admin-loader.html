@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>가지런 관리자</title>
+<link rel="icon" href="gaji-icon.svg">
+<style>
+body{margin:0;background:#F4EFF8;color:#2A1638;font:14px/1.5 "Noto Sans KR",system-ui,-apple-system,sans-serif}
+.g{max-width:340px;margin:18vh auto 0;padding:28px 24px;background:#fff;border:1px solid #E6DDEF;border-radius:14px;text-align:center}
+.g h1{font-size:18px;margin:0 0 6px}.g p{margin:0 0 18px;color:#72637F;font-size:13px}
+.g button{border:0;background:#5B2D86;color:#fff;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+.g button[disabled]{opacity:.5}
+#e{margin-top:14px;color:#C2410C;font-size:13px;min-height:20px;word-break:keep-all}
+</style>
+</head>
+<body>
+<div class="g"><h1>가지런 관리자</h1><p>관리자 계정으로 로그인해 주세요.</p><button id="b">구글 로그인</button><div id="e"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* 관리자 페이지 문지기 — 이 파일에는 로그인 버튼만 있다.
+   관리자 화면 본체(변경 기록·앱 규정 포함)는 Firestore 관리자 전용 문서(admin_users/~page, ~page0…)에 있고,
+   보안 규칙이 관리자로 확인한 계정만 읽을 수 있다. 관리자가 아니면 본체를 받지 못한다. */
+(()=>{
+  const $=id=>document.getElementById(id), say=t=>{ $('e').textContent=t; };
+  firebase.initializeApp({apiKey:"AIzaSyDlSwvduhTI3Locdls_wYFn70OtTkPoK8g",authDomain:"runcoach-120ff.firebaseapp.com",projectId:"runcoach-120ff",storageBucket:"runcoach-120ff.firebasestorage.app"});
+  const auth=firebase.auth(), db=firebase.firestore();
+  const GP=()=>{ const g=new firebase.auth.GoogleAuthProvider(); g.setCustomParameters({prompt:'select_account'}); return g; };
+  auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(()=>{});
+  $('b').onclick=async()=>{ say(''); try{ await auth.signInWithPopup(GP()); }catch(e){ if(/popup/i.test(e.code||'')){ await auth.signInWithRedirect(GP()); } else say('로그인하지 못했어요: '+(e.message||e)); } };
+  auth.getRedirectResult().catch(()=>{});
+  const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  let busy=false;
+  auth.onAuthStateChanged(async u=>{
+    if(!u||busy)return; busy=true; $('b').disabled=true; say('확인하는 중…');
+    try{
+      const col=db.collection('admin_users'), m=await col.doc('~page').get();
+      if(!m.exists)throw new Error('관리자 화면이 아직 올라와 있지 않아요.');
+      const meta=m.data(), parts=await Promise.all(Array.from({length:meta.n},(_,i)=>col.doc('~page'+i).get()));
+      const html=parts.map(p=>p.data().t).join('');
+      if(await sha(html)!==meta.sha)throw new Error('관리자 화면을 받다가 내용이 어긋났어요. 다시 열어 주세요.');
+      try{ await firebase.app().delete(); }catch(e){}
+      document.open(); document.write(html); document.close();
+    }catch(e){
+      busy=false; $('b').disabled=false;
+      if(/permission|insufficient/i.test((e&&(e.code||e.message))||'')){ say((u.email||'이 계정')+' 은 관리자로 등록되지 않은 계정이에요.'); try{ await auth.signOut(); }catch(x){} }
+      else say(String((e&&e.message)||e));
+    }
+  });
+})();
+</script>
+</body>
+</html>

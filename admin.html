@@ -176,7 +176,7 @@ async function loadAll(){
   S.nicks=nk?nk.docs.map(d=>Object.assign({id:d.id},d.data())):[];
   const am=await get('관리자(admins)',()=>db.collection('admins').get());
   S.admins=am?am.docs.map(d=>Object.assign({id:d.id},d.data())):[];
-  const ad=await get('정지·메모(admin_users)',()=>db.collection('admin_users').get());
+  const ad=await get('정지·메모(admin_users)',()=>db.collection('admin_users').where(firebase.firestore.FieldPath.documentId(),'<','~').get());
   S.adm={}; if(ad)ad.forEach(d=>S.adm[d.id]=d.data());
   const no=await get('공지(notices)',()=>db.collection('notices').orderBy('at','desc').get());
   S.notices=no?no.docs.map(d=>Object.assign({id:d.id},d.data())):[];
