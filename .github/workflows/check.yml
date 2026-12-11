@@ -40,6 +40,7 @@ jobs:
     needs: [version, image]
     runs-on: ubuntu-latest
     permissions:
+      contents: read   # 비공개 저장소에서는 이 줄이 있어야 파일을 받는다
       pages: write
       id-token: write
     environment:
@@ -49,11 +50,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - name: 사이트에 올릴 파일만 모으기
+        env:
+          GH_TOKEN: ${{ github.token }}
         # 앱이 쓰는 파일만 올린다 — 규칙 사본·검사 스크립트·빌드 도구·시험 페이지는 사이트에 올리지 않는다(2026-12-12)
         run: |
           mkdir _site
           cp index.html admin.html privacy.html delete.html closed.html sw.js native.js manifest.json races.json _site/
           cp *.png *.svg _site/
+          # 관리자 문지기(로그인 버튼만) — 시험이 끝날 때까지는 admin2.html로 따로 올린다
+          cp admin-loader.html _site/admin2.html
+          # 앱 설치 파일 — 저장소를 비공개로 돌려도 받을 수 있게 사이트에 둔다
+          gh release download test-apk -p gajirun-test.apk -D _site || echo "설치 파일을 받지 못함"
           ls -la _site
       - uses: actions/upload-pages-artifact@v3
         with:
