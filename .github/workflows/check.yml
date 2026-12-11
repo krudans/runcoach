@@ -48,8 +48,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: 사이트에 올릴 파일만 모으기
+        # 앱이 쓰는 파일만 올린다 — 규칙 사본·검사 스크립트·빌드 도구·시험 페이지는 사이트에 올리지 않는다(2026-12-12)
+        run: |
+          mkdir _site
+          cp index.html admin.html privacy.html delete.html closed.html sw.js native.js manifest.json races.json _site/
+          cp *.png *.svg _site/
+          ls -la _site
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: '_site'
       - id: deployment
         uses: actions/deploy-pages@v4
