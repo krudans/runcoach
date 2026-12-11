@@ -1,0 +1,33 @@
+name: 배포 전 검사
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'admin.html', 'sw.js', 'scripts/check/**', '.github/workflows/check.yml']
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  version:
+    name: 변경 기록 · 문법
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node scripts/check/version.js
+  image:
+    name: 이미지 저장
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 한글 글꼴 · 브라우저
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          pip install -q playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - run: python scripts/check/imgcheck.py
