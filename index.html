@@ -3180,7 +3180,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.57';
+const APPVER='23.58';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -18823,7 +18823,7 @@ async function snapCard(el,name,title){
     if(!window.GAJI_NATIVE&&i<N-1)await new Promise(r=>setTimeout(r,450)); }
   snapSay('');
   window.__snapPages=files;   /* 검사용 */
-  toast((N>1?`JPG ${N}장 저장`:'JPG 저장됨')+' · '+where);
+  toast((N>1?`JPG ${N}장 저장`:'JPG 저장됨')+' · '+where); return true;
 }
 async function snapMedal(){
   let medal=null; try{ lvDefs(); const i=lvIx(mileage().total), d=document.querySelector('#lvDefs defs').innerHTML;
@@ -19361,7 +19361,20 @@ document.addEventListener('click',async e=>{ const b=e.target.closest('[data-sna
   if(!el){ toast('이미지 저장 실패 — 저장할 화면을 찾지 못했어요'); return; }
   if(SNAP_BUSY&&Date.now()-SNAP_BUSY<60000){ toast('이미지 만드는 중이에요 — 잠시만요'); return; }
   SNAP_BUSY=Date.now();
-  try{ await snapCard(el,b.dataset.snapn,b.dataset.snapt); }
+  try{
+    /* v23.58 홈 '오늘 결과' 이미지도 결과 화면과 같은 3장(v23.53 다안)으로 — 전엔 홈 카드만 옛 방식(9:16 + 채움 카드)으로 찍혀 화면마다 그림이 달랐다(사용자 2026-12-11 '홈에서 저장은 옛날 버전').
+       같은 기록을 화면 밖에 결과 화면과 똑같이 그린 뒤 그것을 저장한다. 새 방식이 실패하면 예전 홈 카드 그림으로라도 저장한다 */
+    let done=false;
+    if(b.dataset.snap==='.tres'&&b.dataset.snapn==='result'){ try{
+      const q=el.querySelector('[data-tres],[data-maprid],[data-redit]'), rk=q&&String(q.dataset.tres||q.dataset.maprid||q.dataset.redit||''), r=rk&&RUNS.find(x=>String(x.rid)===rk);
+      if(r&&!(r.act&&r.act!=='run')){ snapSay('이미지 만드는 중…');
+        if(!TRK.isHyd(r))await Promise.race([TRK.load(r).catch(()=>{}),new Promise(ok=>setTimeout(ok,1500))]);
+        const b0=runSessOf(r)||(()=>{ const d=ldate(r.date).slice(0,10), rs=RUNS.filter(x=>isRun(x)&&ldate(x.date).slice(0,10)===d), pb=planOn(d); return pb&&!rs.some(x=>x.planId===pb.d)&&rs[0]===r?pb:null; })(), s=runSess(r,b0);
+        const pad=el.closest('.view'), box=document.createElement('div'), host=document.createElement('div'); box.style.cssText=`position:fixed;left:-9999px;top:0;width:${(pad||el).offsetWidth}px;`;
+        host.className='pad'; host.id='snapRes'; host.style.paddingBottom='12px'; box.appendChild(host); document.body.appendChild(box);
+        const fv=SH.fromView; renderResult(host,r,s); SH.fromView=fv; rbApply(host); await new Promise(ok=>setTimeout(ok,400));
+        done=(await snapCard(host,'result',b.dataset.snapt))===true; box.remove(); } }catch(e1){ console.warn('snap home',e1); } }
+    if(!done)await snapCard(el,b.dataset.snapn,b.dataset.snapt); }
   catch(err){ console.error('snap',err); window.__snapErr=String(err&&err.message||err); toast('이미지 저장 실패 — '+String(err&&err.message||err).slice(0,70)); }
   finally{ SNAP_BUSY=0; clearInterval(snapSay._h); document.querySelectorAll('body>div[style*="left:-9999px"]').forEach(x=>x.remove()); } });
 
