@@ -72,6 +72,12 @@ table.rg td:first-child{width:22%;font-weight:700;color:var(--ink)}table.rg td:n
 .ctm-card{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:560px;max-height:92vh;overflow:auto}
 .cfbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cfbar b{font-size:12px;color:#5E4A6E}
 .dis-li{border-top:1px solid #EEE;padding:7px 0;font-size:13px;line-height:1.5}.dis-li:first-child{border-top:0}
+/* 카톡 소식(가안) */
+.kmsg{background:#B2C7D9;border-radius:16px;padding:16px}.kmsg .bub{background:#fff;border-radius:4px 14px 14px 14px;padding:12px 14px;font-size:13.5px;line-height:1.65;white-space:pre-wrap;max-width:440px}.kmsg .who{font-size:12px;color:#33475b;margin-bottom:6px;font-weight:700}
+.krow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #eee;font-size:13.5px;cursor:pointer}.krow:first-child{border:none}.krow input{width:17px;height:17px;flex:none}.krow em{font-style:normal;color:#888;font-size:12px;margin-left:auto;white-space:nowrap}
+.kbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.kk{background:#FEE500;color:#191919;border:none;border-radius:10px;padding:9px 14px;font-weight:800;font-size:13.5px;cursor:pointer}
+a.btn{text-decoration:none;display:inline-block}.k2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.kstep{font-size:12.5px;color:#666;margin-top:10px;line-height:1.7}
+@media(max-width:720px){.k2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -90,6 +96,7 @@ table.rg td:first-child{width:22%;font-weight:700;color:var(--ink)}table.rg td:n
       <button data-tab="users">회원</button>
       <button data-tab="plans">목표·일정</button>
       <button data-tab="races">대회 목록</button>
+      <button data-tab="kakao">카톡 소식 <i id="kkN" hidden></i></button>
       <button data-tab="notices">공지·알림</button>
       <button data-tab="wx">날씨 기준</button>
       <button data-tab="rules">앱 규정</button>
@@ -181,6 +188,8 @@ async function loadAll(){
   S.banner=bn&&bn.exists?bn.data():{};
   const ct=await get('대회 추가·숨김(catalog)',()=>db.collection('catalog').doc('races').get());
   S.cat=Object.assign({add:[],hide:[]},ct&&ct.exists?ct.data():{});
+  const kk=await get('카톡 소식(catalog/kakao)',()=>db.collection('catalog').doc('kakao').get());
+  S.kk=Object.assign({sent:[],seen:{},done:[]},kk&&kk.exists?kk.data():{}); S.kkOff=new Set();
   try{ const r=await fetch('races.json',{cache:'no-store'}); S.racesJson=r.ok?await r.json():null; }catch(e){ S.racesJson=null; }
   try{ const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'}); const t=await r.text(); const m=t.match(/const APPVER='([^']+)'/); S.appVer=m?m[1]:null; }catch(e){ S.appVer=null; }
   /* 자동 삭제 — 처리방침에 적은 보관 기간(1년)이 지난 것. 무료 요금제엔 자동 만료(TTL)가 없어, 관리자 페이지를 열 때 지운다 */
@@ -891,9 +900,9 @@ document.addEventListener('click',async e=>{
     try{ await db.collection('courses').doc(x.id).delete(); try{ await db.collection('course_owner').doc(x.id).delete(); }catch(e){} S.courses=S.courses.filter(y=>y.id!==x.id); toast('지웠어요'); render(); }catch(err){ alert('지우지 못했어요: '+(err.code||err.message)); } return; }
 });
 /* ── 화면 ── */
-function render(){ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
+function render(){ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab)); kkBadge();
   const err=S.errs&&S.errs.length?`<div class="card" style="border-color:#F6A07A"><b style="color:var(--warn)">일부를 읽지 못했어요</b><div class="err">${ESC(S.errs.join('\n'))}\n\n대부분 Firestore 보안 규칙에 관리자 권한이 아직 없어서예요 — 함께 드린 규칙을 Firebase 콘솔에 넣어 주세요.</div></div>`:'';
-  $('main').innerHTML=err+({dash,inst:members,users:members,plans,races,notices,wx:wxTab,fb,vers,rules,admins,db:dbst,courses:courseTab,land:landAdm}[S.tab])(); bind(); }
+  $('main').innerHTML=err+({dash,inst:members,users:members,plans,races,kakao:kakaoTab,notices,wx:wxTab,fb,vers,rules,admins,db:dbst,courses:courseTab,land:landAdm}[S.tab])(); bind(); }
 document.getElementById('nav').onclick=e=>{ const b=e.target.closest('[data-tab]'); if(b){ S.tab=b.dataset.tab; render(); } };
 
 function dash(){ const L=S.users.map(U), n=L.length, a7=L.filter(x=>ACT(x.upd)).length, a30=L.filter(x=>x.upd&&Date.now()-x.upd<30*864e5).length;
@@ -1151,6 +1160,54 @@ function plans(){ const C=S.users.map(U).filter(x=>x.g.kind); C.forEach(x=>x.src
   const cols=[{k:'email',h:'회원',v:x=>ESC(x.email)+(x.src==='dev'?' <span class="tag gray">기기 정보</span>':''),s:x=>x.email},{k:'goal',h:'목표',v:x=>ESC(x.goal),s:x=>x.goal},{k:'date',h:'대회일',num:1,v:x=>x.date||'—',s:x=>x.date||''},{k:'dd',h:'D-day',num:1,v:x=>x.dd!=null?(x.dd>=0?'D-'+x.dd:'지남'):'—',s:x=>x.dd??null},{k:'days',h:'뛰는 요일',v:x=>ESC(x.days)||'—',s:x=>x.days},{k:'ps',h:'일정 시작',num:1,v:x=>x.planStart||'—',s:x=>x.planStart||''},{k:'wk',h:'4주 주간 거리',num:1,v:x=>x.wkKm.join(' → ')||'—',s:x=>x.wkKm.reduce((a,b)=>a+b,0)},{k:'race',h:'기준 기록',num:1,v:x=>x.race&&x.race.sec?DIST(x.race.m)+' '+clock(x.race.sec):'—',s:x=>x.race&&x.race.sec?x.race.sec/(x.race.m||1):null}];
   return `<h2>목표·일정</h2><p class="sub">회원이 정한 목표와 지금 4주 일정의 주간 거리. 클라우드 회원은 행을 누르면 일정 전체를 볼 수 있어요. '기기 정보'는 클라우드에 올리지 않은 사람이라 목표와 대회일만 있어요.</p>
   ${grid('plans',cols,L,{sort:'dd',per:50,unit:'명',ph:'회원·목표 검색',search:x=>x.email+' '+x.goal,row:x=>x.uid?` class="click" data-uid="${x.uid}"`:'',empty:'목표를 정한 회원이 없어요'})}`; }
+
+/* ═══ 카톡 소식(가안, 2026-12-11) — 지난번 보낸 뒤 새로 접수가 열린 대회를 모아 채널 메시지 글을 만든다.
+   카카오는 채널 친구에게 자동으로 보내는 API가 없어(devtalk 2024-06-19·2025-03-06) 글 복사 → 채널 관리자센터에 붙여 넣기 → 보내기 → '보냈어요'로 반자동.
+   카카오 규칙(카카오비즈니스 도움말 채널 메시지 작성법): 본문 최대 400자, 버튼명 최대 8자 → 버튼 '대회 일정 보기'(사용자 가안),
+   400자를 넘으면 들어가는 만큼 넣고 '외 N개 대회는 아래 버튼에서'(사용자 가안).
+   기록: catalog/kakao {seen:{대회id:처음 본 날}, done:[알린·뺀 대회 id], sent:[{at,n,skip,ids,uid}]} — catalog는 앱도 읽는 곳이라 이메일은 넣지 않는다(보낸 사람은 uid) */
+const KK_BT='대회 일정 보기', KK_MAX=400, KK_CENTER='https://center-pf.kakao.com/_xhxkxixmX';
+const kkToday=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+const kkDead=r=>/취소/.test([r.name,r.place,r.host].join(' '))||/대회\s*연기|\(\s*연기\s*\)|\[\s*연기\s*\]|연기\s*됨/.test([r.name,r.place,r.host].join(' '));   /* 앱 v23.55 rcDead와 같은 규칙 */
+function kkCands(){ const t=kkToday(), hide=new Set((S.cat&&S.cat.hide)||[]), done=new Set((S.kk&&S.kk.done)||[]);
+  const all=((S.racesJson&&S.racesJson.races)||[]).filter(r=>!hide.has(r.id)).concat((S.cat&&S.cat.add)||[]);
+  return all.filter(r=>r&&r.id&&r.open&&r.date>=t&&!kkDead(r)&&!done.has(String(r.id))).sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name))); }
+function kkDay(d){ const x=new Date(d+'T00:00:00+09:00'); return `${String(x.getMonth()+1).padStart(2,'0')}.${String(x.getDate()).padStart(2,'0')}(${'일월화수목금토'[x.getDay()]})`; }
+function kkMsg(rows){ const t=kkToday(), head=`[가지런] 새로 접수가 열린 대회 · ${+t.slice(5,7)}.${+t.slice(8,10)}\n\n`;
+  const foot="\n\n대회마다 접수 안내와 거리·지역 찾기는 가지런 홈페이지에서 볼 수 있어요\n앱에서 '새 접수 알림'을 켜면 원하는 대회만 바로 알려 드려요";
+  const line=r=>`■ ${kkDay(r.date)} ${r.name}\n   ${r.area||'기타'} · ${(r.courses||[]).join('·')}`;
+  const mk=n=>head+rows.slice(0,n).map(line).join('\n')+(n<rows.length?`\n■ 외 ${rows.length-n}개 대회는 아래 '${KK_BT}'에서`:'')+foot;
+  let n=rows.length; while(n>0&&[...mk(n)].length>KK_MAX)n--; return {t:mk(n),n}; }
+function kkBadge(){ try{ const n=kkCands().length, e=$('kkN'); if(e){ e.textContent=n; e.hidden=!n; } }catch(e){} }
+async function kkSeen(){ try{ const t=kkToday(), seen=Object.assign({},S.kk.seen||{}); let add=0; kkCands().forEach(r=>{ if(!seen[r.id]){ seen[r.id]=t; add++; } });
+  const live=new Set(kkCands().map(r=>String(r.id))); Object.keys(seen).forEach(id=>{ if(!live.has(id))delete seen[id]; });
+  if(add){ await db.collection('catalog').doc('kakao').set({seen},{merge:true}); } S.kk.seen=seen; }catch(e){} }
+function kakaoTab(){ if(!S.kk)S.kk={sent:[],seen:{},done:[]}; if(!S.kkOff)S.kkOff=new Set(); if(!S._kkSeenOnce){ S._kkSeenOnce=true; kkSeen().then(()=>{ if(S.tab==='kakao')render(); }); }
+  const C=kkCands(), on=C.filter(r=>!S.kkOff.has(String(r.id))), M=kkMsg(on), used=new Set(on.slice(0,M.n).map(r=>String(r.id)));
+  const last=(S.kk.sent||[]).slice().sort((a,b)=>msOf(b.at)-msOf(a.at))[0], md=x=>{ const d=new Date(msOf(x)); return isNaN(d)?'—':`${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`; };
+  const seenD=id=>{ const v=(S.kk.seen||{})[id]; return v?`${v.slice(5,7)}.${v.slice(8,10)} 새로 뜸`:'오늘 새로 뜸'; };
+  const row=r=>{ const id=String(r.id), off=S.kkOff.has(id); return `<label class="krow"><input type="checkbox" data-kk="${ESC(id)}"${off?'':' checked'}><span><b>${ESC(r.name)}</b><br><small style="color:#888">${kkDay(r.date)} · ${ESC(r.area||'기타')} · ${ESC((r.courses||[]).join('·'))}</small></span><em>${off?'글에서 뺌':used.has(id)?seenD(id):`<b style="color:#B8860B">글에는 '외 ${on.length-M.n}개'로</b>`}</em></label>`; };
+  const who=x=>x.uid&&auth.currentUser&&x.uid===auth.currentUser.uid?ESC(auth.currentUser.email||''):'다른 관리자';
+  const hist=(S.kk.sent||[]).slice().sort((a,b)=>msOf(b.at)-msOf(a.at)).slice(0,20);
+  const len=[...M.t].length;
+  return `<h2>카톡 소식 — 보낼 글</h2><p class="sub">${last?`지난번 보낸 뒤(${md(last.at)})`:'처음이라 지금 접수 중인'} 새로 접수가 열린 대회를 자동으로 모았어요 · 빼고 싶은 대회는 체크를 풀면 글에서도 빠져요</p>
+  ${C.length?`<div class="k2"><div class="card"><h3>새로 접수가 열린 대회 ${C.length}개</h3>${C.map(row).join('')}</div><div>
+   <div class="kmsg"><div class="who">가지런 (채널 메시지 미리 보기)</div><div class="bub">${ESC(on.length?M.t:'글에 넣을 대회를 하나 이상 체크해 주세요')}<div style="margin-top:10px;border-top:1px solid #eee;padding-top:10px;text-align:center;font-weight:800;color:#191919">${KK_BT}</div></div>
+   <div style="display:flex;gap:8px;font-size:11.5px;color:#33475b;margin-top:6px"><span style="flex:1">버튼 주소: 가지런 홈페이지 대회 일정 (홈페이지가 열리면 그 주소로)</span><b style="color:${len>KK_MAX?'#c0392b':'#1a7f37'}">글자 ${len} / ${KK_MAX}자</b></div></div>
+   <div class="kbtns"><button class="kk" id="kkCopy"${on.length?'':' disabled'}>글 복사</button><a class="btn" href="${KK_CENTER}" target="_blank" rel="noopener">채널 관리자센터 열기</a><button class="btn ghost" id="kkSent"${on.length?'':' disabled'}>보냈어요로 표시</button></div>
+   <div class="kstep">① 글 복사 → ② 관리자센터 '메시지 › 새 메시지'에 붙여 넣기 → ③ 보내기 → ④ 여기서 '보냈어요' (다음 글은 그 뒤 새로 뜬 대회만 모아요)</div></div></div>`
+   :`<div class="card empty">${last?`지난번 보낸 뒤(${md(last.at)})`:''} 새로 접수가 열린 대회가 없어요 · 매일 새벽 대회 목록이 바뀌면 여기에 모여요</div>`}
+  <div class="card" style="margin-top:16px"><h3>보낸 기록</h3>${hist.length?`<table class="mini"><tr><th>보낸 날</th><th>대회 수</th><th>보낸 사람</th></tr>${hist.map(x=>`<tr><td>${md(x.at)}</td><td>${x.n}개${x.skip?` <small style="color:#888">(뺀 대회 ${x.skip}개)</small>`:''}</td><td>${who(x)}</td></tr>`).join('')}</table>`:'<p class="sub" style="margin:0">아직 보낸 기록이 없어요</p>'}</div>`; }
+document.getElementById('main').addEventListener('change',e=>{ const c=e.target.closest('[data-kk]'); if(c&&S.tab==='kakao'){ if(!S.kkOff)S.kkOff=new Set(); const id=c.dataset.kk; if(c.checked)S.kkOff.delete(id); else S.kkOff.add(id); render(); } });
+document.getElementById('main').addEventListener('click',async e=>{ if(S.tab!=='kakao')return;
+  if(e.target.closest('#kkCopy')){ const on=kkCands().filter(r=>!S.kkOff.has(String(r.id))), M=kkMsg(on);
+    try{ await navigator.clipboard.writeText(M.t); toast('글을 복사했어요 — 관리자센터 새 메시지에 붙여 넣으세요'); }catch(err){ const ta=document.createElement('textarea'); ta.value=M.t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); toast('글을 복사했어요'); }catch(x){ alert('복사하지 못했어요 — 미리 보기 글을 직접 골라 복사해 주세요'); } ta.remove(); } return; }
+  if(e.target.closest('#kkSent')){ const C=kkCands(), on=C.filter(r=>!S.kkOff.has(String(r.id)));
+    if(!confirm(`채널에 보냈나요?\n\n글에 넣은 대회 ${on.length}개${C.length>on.length?` · 뺀 대회 ${C.length-on.length}개`:''}를 '보냄'으로 표시해요.\n다음 글에는 이 대회들이 다시 나오지 않아요.`))return;
+    const ids=C.map(r=>String(r.id)), rec={at:new Date().toISOString(),n:on.length,skip:C.length-on.length,ids:on.map(r=>String(r.id)),uid:(auth.currentUser&&auth.currentUser.uid)||null};
+    const done=[...new Set((S.kk.done||[]).concat(ids))].slice(-2000), sent=(S.kk.sent||[]).concat([rec]).slice(-100);
+    try{ await db.collection('catalog').doc('kakao').set({done,sent,at:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}); S.kk.done=done; S.kk.sent=sent; S.kkOff=new Set(); kkBadge(); render(); toast('보냈어요로 표시했어요'); }
+    catch(err){ alert('저장하지 못했어요: '+(err.code||err.message)+'\n(Firestore 규칙에 catalog/kakao 쓰기 권한이 있는지 확인)'); } } });
 
 function races(){ const R=(S.racesJson&&S.racesJson.races)||[], hide=new Set(S.cat.hide||[]), today=new Date().toISOString().slice(0,10);
   const fut=R.filter(r=>r.date>=today), F=S.rf, CAP=['서울','경기','인천'];
