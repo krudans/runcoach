@@ -3180,7 +3180,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.56';
+const APPVER='23.57';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -11075,8 +11075,8 @@ function openDec(o){
     go(back); if(msg)setTimeout(()=>toast(msg),60); });
   show('dec');
 }
-function toast(m){ let t=$('toast'); if(!t){ t=document.createElement('div'); t.id='toast'; document.body.appendChild(t); }
-  t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),3200); }
+function toast(m,ms){ let t=$('toast'); if(!t){ t=document.createElement('div'); t.id='toast'; document.body.appendChild(t); }
+  t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),ms||3200); }
 
 /* ───────── 오늘 무엇을 기르나 — 연구로 확인된 것만 '기른다'고 쓴다 ───────── */
 const GROWS={
@@ -18765,10 +18765,20 @@ async function snapCard(el,name,title){
   snapInline(src,clone); pairs.forEach(([a,b])=>snapInline(a,b)); clone.style.margin='0'; clone.style.width=W+'px'; if(oC!==clone){ oC.style.width=W+'px'; oC.style.background=getComputedStyle(document.body).backgroundColor; }
   const h2=best.h; probe.remove();
   let pk=''; try{ pk=new XMLSerializer().serializeToString(snapPack(oC)); }catch(e){ pk=''; }
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h2}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">${pk}${new XMLSerializer().serializeToString(oC)}</div></foreignObject></svg>`;
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h2}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">${pk}${new XMLSerializer().serializeToString(oC)}</div></foreignObject></svg>`;
   wrap.remove();
-  const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-  try{ await img.decode(); }catch(e){ toast('이미지 생성 실패'); return; }
+  /* v23.57 실패하면 왜 실패했는지 보이게 + 한 번 더 시도 — 전엔 두 단계가 같은 말('이미지 생성 실패')이라 실제 기기에서 어디가 문제인지 알 수 없었다(사용자 2026-12-11).
+     decode()가 실패해도 onload로는 읽히는 기기가 있어 그 방식으로 다시 읽는다 */
+  /* XML에 쓸 수 없는 글자(제어 문자·짝 잃은 이모지 반쪽)가 하나라도 있으면 그림 전체가 안 읽힌다 — 기기 이름·음악 제목 같은 바깥 글자에서 들어올 수 있어 미리 뺀다 */
+  const svg0=svg; svg=svg.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,'');
+  const img=new Image(), svgMB=(svg.length/1048576).toFixed(1); let e1='';
+  const ld=new Promise(r=>{ img.onload=()=>r(true); img.onerror=()=>r(false); });
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  try{ await img.decode(); }catch(e){ e1=String(e&&(e.name||e.message)||e).slice(0,40);
+    const ok=await Promise.race([ld,new Promise(r=>setTimeout(()=>r(false),15000))]);
+    if(!ok||!img.naturalWidth){ let px=''; try{ const pe=new DOMParser().parseFromString(svg,'image/svg+xml').querySelector('parsererror'); if(pe)px=' · XML 오류: '+pe.textContent.replace(/\s+/g,' ').slice(0,90); }catch(x){}
+      if(svg0.length!==svg.length)px+=` · 못 쓰는 글자 ${svg0.length-svg.length}개 뺌`; e1+=px;
+      snapSay(''); toast(`이미지 생성 실패 · 1단계(그림 읽기) · 재료 ${svgMB}MB · ${W}×${Math.round(h2)} · ${e1}`,20000); return; } }
   /* 머리 아이콘 자리 = 내 레벨 메달(앱 머리와 같게 · 그림이라 돌지 않고 정면) — 전엔 앱 로고였다(사용자 2026-11-23 '여기는 로고 적용 안 되어 있음') */
   const medal=await snapMedal();
   /* 모든 저장 이미지는 9:16 쪽으로 — 맨 위 머리줄(브랜드·제목·날짜), 가운데 내용, 쪽 번호는 하나만:
@@ -18799,7 +18809,11 @@ async function snapCard(el,name,title){
       x.fillStyle='#fff'; x.textAlign='center'; x.textBaseline='middle'; x.font='900 36px '+FO; x.fillText(String(i+1),tx+tw/2+1,ty+38);
       x.fillStyle='rgba(255,255,255,.7)'; x.font='800 16px '+FO; x.fillText('/'+N,tx+tw/2+1,ty+74); }
     x.textAlign='left'; x.textBaseline='alphabetic';
-    const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92)); if(!bl){ toast('이미지 생성 실패'); return; } files.push(bl);
+    let bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92));
+    /* v23.57 굽기가 실패하면(기기 메모리·캔버스 한도) 해상도를 절반으로 낮춰 그 장만 다시 굽는다 */
+    if(!bl){ try{ const c2=document.createElement('canvas'); c2.width=Math.round(cv.width/2); c2.height=Math.round(cv.height/2); c2.getContext('2d').drawImage(cv,0,0,c2.width,c2.height); bl=await new Promise(r=>c2.toBlob(r,'image/jpeg',0.92)); c2.width=c2.height=0; }catch(e){} }
+    if(!bl){ snapSay(''); toast(`이미지 생성 실패 · 2단계(JPG 굽기) · ${i+1}/${N}장 · ${cv.width}×${cv.height}`,20000); return; } files.push(bl);
+    cv.width=cv.height=0;   /* 다 쓴 캔버스 메모리를 바로 돌려준다 — 장마다 수십 MB가 쌓였다 */
     /* 공유창이 아니라 JPG 파일로 내려받는다 — 갤러리/다운로드에 남아야 나중에 쓴다. 이름에 쪽 번호.
        한 쪽을 그리는 대로 바로 저장하고 '저장 중 2/3'을 끝날 때까지 띄워 둔다 — 전엔 모든 쪽을 다 그린 뒤에야 저장을 시작했고 안내('이미지 만드는 중…')는 3초 뒤 사라져서,
        다 된 줄 알고 화면을 나가면 한 장만 남았다(실제 기기 2026-11-19) */
