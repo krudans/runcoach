@@ -3180,7 +3180,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.58';
+const APPVER='23.59';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -14528,7 +14528,7 @@ function renderResult(host,r,s,opt){
   const noT=!SG.some(g=>g.plan);   /* v23.54 목표가 없는 표(걷기+달리기 등)는 '목표 대비' 칸을 뺀다 — 전엔 빈 칸이 자리만 차지해 구간 이름이 두 줄로 꺾였다 */
   const xCad=gi=>{ const g=SG[gi]; if(!r.cadAvg||!r.sec||!g||!g.sec)return null; const o=SG.filter((x,i)=>i!==gi); if(o.some(x=>x.sec&&!x.cad))return null; const v=(r.cadAvg*r.sec-o.reduce((a,x)=>a+(x.cad||0)*(x.sec||0),0))/g.sec; return v>60&&v<230?Math.round(v):null; };   /* 전에 저장된 '추가' 구간은 spm이 비어 있다 — 전체 평균에서 나머지 구간을 뺀 값(합계 줄과 맞음) */
   let segs=SG.map((g,gi)=>{ const shP=shPs[gi], d=shP&&g.plan?paceOff(shP,g.plan):null, bad=g.pass===false&&!((TYPES[r.type]||{}).primary==='hr'&&!g.hard&&d>0);   /* 심박이 걸음을 읽은 쉬운 날 — 느린 쪽은 판정(runPass)과 같게 허용 */
-    return `<div class="sgr${g.hard?' hard':''}" data-k="${sgKind(g)}"${d?` title="${offTxt(d)}"`:''}><span>${ESC(g.nm)}</span><span>${dKm?(dKm[gi]/100).toFixed(2):g.km!=null?g.km.toFixed(2):''}</span><span>${dSec?fmtClock(dSec[gi]):g.sec?fmtClock(g.sec):'—'}</span><span class="${bad?'bad':g.pass&&g.plan?'ok':''}">${shP?fmtPace(shP):'—'}</span>${noT?'':`<span>${bul(g,shP,bad)}</span>`}<span>${zdot(g.hr)}</span><span>${g.cad||(g.extra?xCad(gi):null)||'—'}</span></div>`; }).join('');
+    return `<div class="sgr${g.hard?' hard':''}" data-k="${sgKind(g)}"${d?` title="${ESC(offTxt(d))}"`:''}><span>${ESC(g.nm)}</span><span>${dKm?(dKm[gi]/100).toFixed(2):g.km!=null?g.km.toFixed(2):''}</span><span>${dSec?fmtClock(dSec[gi]):g.sec?fmtClock(g.sec):'—'}</span><span class="${bad?'bad':g.pass&&g.plan?'ok':''}">${shP?fmtPace(shP):'—'}</span>${noT?'':`<span>${bul(g,shP,bad)}</span>`}<span>${zdot(g.hr)}</span><span>${g.cad||(g.extra?xCad(gi):null)||'—'}</span></div>`; }).join('');
   if(SG.length<2&&sp0().length) segs='';
   if(SG.length>=2){ const tk=SG.reduce((a,g)=>a+(g.km||0),0), ts=SG.reduce((a,g)=>a+(g.sec||0),0), hs=SG.filter(g=>g.hr&&g.sec), th=hs.length?Math.round(hs.reduce((a,g)=>a+g.hr*g.sec,0)/hs.reduce((a,g)=>a+g.sec,0)):null;
     const cs=SG.filter(g=>g.cad&&g.sec), tc=cs.length?Math.round(cs.reduce((a,g)=>a+g.cad*g.sec,0)/cs.reduce((a,g)=>a+g.sec,0)):null;
@@ -18764,6 +18764,11 @@ async function snapCard(el,name,title){
   if(ONE)best.cuts=[0,best.h];
   snapInline(src,clone); pairs.forEach(([a,b])=>snapInline(a,b)); clone.style.margin='0'; clone.style.width=W+'px'; if(oC!==clone){ oC.style.width=W+'px'; oC.style.background=getComputedStyle(document.body).backgroundColor; }
   const h2=best.h; probe.remove();
+  /* v23.59 '이미지 생성 실패'의 실제 원인 — 구간 표 줄의 말풍선(title)에 목표 대비 값이 따옴표째 들어갔다(+1'05" → title="+1'05"").
+     끝의 따옴표가 '"'라는 이름의 속성이 되고, 그림 재료(XML)에는 그런 이름을 쓸 수 없어 그림 전체가 읽히지 않았다.
+     목표에서 1분 넘게 벗어난 구간이 있는 기록에서만 났다(사용자 2026-12-11 실제 기기 · 시뮬 재현 확인).
+     위에서 값을 ESC로 고쳤고, 여기서는 어디서 생겼든 XML에 못 쓰는 이름의 속성을 그림 재료에서 뺀다 */
+  try{ [oC,...oC.querySelectorAll('*')].forEach(e=>[...e.attributes].forEach(a=>{ if(!/^[A-Za-z_][\w.\-:]*$/.test(a.name)){ try{ e.removeAttributeNode(a); }catch(x){} } })); }catch(e){}
   let pk=''; try{ pk=new XMLSerializer().serializeToString(snapPack(oC)); }catch(e){ pk=''; }
   let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h2}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">${pk}${new XMLSerializer().serializeToString(oC)}</div></foreignObject></svg>`;
   wrap.remove();
