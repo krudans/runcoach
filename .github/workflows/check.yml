@@ -55,10 +55,11 @@ jobs:
         # 앱이 쓰는 파일만 올린다 — 규칙 사본·검사 스크립트·빌드 도구·시험 페이지는 사이트에 올리지 않는다(2026-12-12)
         run: |
           mkdir _site
-          cp index.html admin.html privacy.html delete.html closed.html sw.js native.js manifest.json races.json _site/
+          cp index.html privacy.html delete.html closed.html sw.js native.js manifest.json races.json _site/
           cp *.png *.svg _site/
-          # 관리자 문지기(로그인 버튼만) — 시험이 끝날 때까지는 admin2.html로 따로 올린다
-          cp admin-loader.html _site/admin2.html
+          # 관리자 주소에는 문지기(로그인 버튼만)를 올린다. 본체(admin.html)는 사이트에 올리지 않는다 —
+          # 본체는 Firestore 관리자 전용 문서에 있고 관리자로 로그인해야 받는다(2026-12-12)
+          cp admin-loader.html _site/admin.html
           # 앱 설치 파일 — 저장소를 비공개로 돌려도 받을 수 있게 사이트에 둔다
           gh release download test-apk -p gajirun-test.apk -D _site || echo "설치 파일을 받지 못함"
           ls -la _site
