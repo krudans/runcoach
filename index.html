@@ -3180,7 +3180,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.61';
+const APPVER='23.62';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -7643,6 +7643,7 @@ function commitRun(){
   /* 그때 쓴 기준값을 기록에 박아 둔다 — 역치·최대심박·안정심박. 뒤에 기준이 바뀌어도 이 기록의 점수(rTSS·TRIMP)는 이 값으로 */
   try{ S.result.base={T:Math.round(Z.T),tv:2,hrmax:HRMAX,rhr:restHr()}; }catch(e){}
   if(!S.result.src)S.result.src='app';   /* 가지런으로 기록한 달리기 — 러닝 마일리지는 이것만 센다(v21.92) */
+  try{ const g=gapFixCalc(S.result,S.result.track); if(g)gapFixApply(S.result,g); }catch(e){}   /* v23.62 시작 때 위치를 못 받은 동안의 거리 — 걸음 수 × 이 기록의 보폭 */
   RUNS.push(S.result);
   if(S.result.contOf){ contMerge(S.result.contOf); CONT=null; }   /* 이어서 뛴 조각 — 앞 기록의 판정을 합친 값으로 */
   try{ setTimeout(()=>{ try{ usagePing(true); }catch(e){} },2500); }catch(e){}
@@ -7758,7 +7759,9 @@ function hidNote(r){ return r&&r.hidSec>=20?`<p class="hidnote">⚠ 화면 꺼�
 function apNote(r){ const a=r&&r.ap; return a&&a.n?`<p class="gqnote">자동 일시정지 ${a.n}번 · ${hidFmt(a.sec)} (시간에서 뺌)</p>`:''; }
 function gqNote(r){ const q=r&&r.gq; if(!q||!q.n&&!q.gapSec&&!q.err)return q?'<p class="gqnote bad">GPS 좌표를 하나도 받지 못했어요</p>':'';
   const badPct=q.n?Math.round(q.bad/q.n*100):0, per=r.sec&&q.n?(r.sec/q.n):0, warn=badPct>=30||q.gapSec>=60||(per>3);
-  return `<p class="gqnote${warn?' bad':''}">GPS 좌표 ${q.n.toLocaleString()}개${per?` (${per<0.9?'1초에 '+(1/per).toFixed(1)+'개':per<1.05?'1초마다':per.toFixed(1)+'초에 1개'})`:''}<br>평균 정확도 ±${q.acc}m · 버린 좌표 ${badPct}%${q.gapSec>=10||q.gapN?`<br>끊김 ${q.gapN||0}번 ${q.gapSec>=1?hidFmt(q.gapSec):'1초 미만'}`:''}${q.rearm?` · 다시 연결 ${q.rearm}번`:''}${warn?' — 거리가 실제보다 짧을 수 있어요':''}</p>`; }
+  return `<p class="gqnote${warn?' bad':''}">GPS 좌표 ${q.n.toLocaleString()}개${per?` (${per<0.9?'1초에 '+(1/per).toFixed(1)+'개':per<1.05?'1초마다':per.toFixed(1)+'초에 1개'})`:''}<br>평균 정확도 ±${q.acc}m · 버린 좌표 ${badPct}%${q.gapSec>=10||q.gapN?`<br>끊김 ${q.gapN||0}번 ${q.gapSec>=1?hidFmt(q.gapSec):'1초 미만'}`:''}${q.rearm?` · 다시 연결 ${q.rearm}번`:''}${warn?' — 거리가 실제보다 짧을 수 있어요':''}</p>${gapNote(r)}`; }
+/* v23.62 시작 때 위치를 못 받은 동안의 거리를 걸음 수로 메운 기록 — 얼마를 더했는지, 위치로 잰 거리는 얼마인지 */
+function gapNote(r){ const g=r&&r.gapFix; return g?`<p class="gqnote">처음 ${hidFmt(g.sec)} 동안은 위치를 못 받아 걸음 수로 잰 <b>${(+g.km).toFixed(2)}km</b>를 더했어요(추정) · 위치로 잰 거리 ${(+g.gps).toFixed(2)}km</p>`:''; }
 function hidBanner(sec,tot){ let b=$('hidBan'); if(!b){ b=document.createElement('div'); b.id='hidBan'; b.setAttribute('role','alert'); document.body.appendChild(b); b.addEventListener('click',()=>{ b.hidden=true; }); }
   b.innerHTML=`<b>위치를 못 받은 시간 ${hidFmt(sec)}</b><span>${window.GAJI_NATIVE?'앱이 가려진 동안 휴대폰이 위치를 넘겨 주지 않았어요.':'화면이 꺼지거나 다른 앱이 앞에 있었어요.'} 그 구간은 직선거리로만 이어져 실제보다 짧게 기록돼요.${tot>sec?` 오늘 합계 ${hidFmt(tot)}.`:''}</span><span>${window.GAJI_NATIVE?'휴대폰 설정에서 가지런의 위치 권한·배터리 사용 제한 확인':'이 화면을 켜 둔 채로 뛰세요'} · 눌러서 닫기</span>`; b.hidden=false; }
 document.addEventListener('visibilitychange',()=>{ try{
@@ -14506,6 +14509,52 @@ function rvLoadCard(r){ const Ld=loadOf(r); if(!Ld)return ''; const m=Ld.main, b
     return `<rect x="${x0.toFixed(1)}" y="${(h-bh+16).toFixed(1)}" width="${bw}" height="${Math.max(2,bh).toFixed(1)}" rx="5" fill="${cur?'#5B2D86':'#CFC2E3'}"/>${x.v?`<text x="${(x0+bw/2).toFixed(1)}" y="${(h-bh+12).toFixed(1)}" font-size="10.5" font-weight="700" fill="var(--ink)" text-anchor="middle">${Math.round(x.v)}</text>`:''}<text x="${(x0+bw/2).toFixed(1)}" y="${h+30}" font-size="9.5" fill="var(--ink-3)" text-anchor="middle"${cur?' font-weight="700"':''}>${dd}</text>`; }).join('');
   const w7=rvCard('최근 7일 부하',`합 <b>${wk.sum}</b> · 부하 없는 날 ${rest}${wk.mono!=null&&wk.mono>2?' · 단조도 높음 — 강약 필요':''}`,`<svg viewBox="0 0 ${RVW} ${h+34}" class="rvsv">${bars}</svg>`);
   return `<div class="rv-ld">${card}${w7}</div>`; }
+/* ───────── v23.62 시작 때 위치를 못 받은 기록 — 빠진 거리 메우기 ─────────
+   달리는 중에 GPS가 끊기면 앱은 '걸음 수 × 그날 배운 보폭'으로 거리를 이어 간다(내비의 터널과 같은 방식).
+   그런데 시작부터 위치가 안 오면 배운 보폭이 아직 없어 그동안의 거리가 0으로 남았다(실제 기록 2026-12-09 21:06 — 31:38 중 처음 16:40 좌표 0개, 1.79km로 저장.
+   위치를 못 받은 원인은 v23.51에서 고쳤지만 이미 저장된 기록의 빠진 거리는 그대로였다).
+   같은 방식을 뒤에서 적용한다 — 그 기록에서 위치가 잡힌 뒤의 '거리 ÷ 걸음 수'(보폭)와 걸음 수로 빠진 거리를 잰다. 잰 값은 '추정'으로 표시하고 원래 값(gps)을 남긴다.
+   조건을 못 채우면(뒤 구간이 0.3km 미만 · 걸음 수 없음 · 보폭이 0.5~2.2m 밖) 손대지 않는다 */
+function gapFixCalc(r,tr){ try{
+  if(!r||r.gapFix||!isAppRun(r)||(r.act&&r.act!=='run')||!(r.sec>0)||!(r.km>0))return null;
+  const sp=r.splits||[]; if(sp.length<2||!Array.isArray(tr)||tr.length<5)return null;
+  const s1=sp[0]; if(!s1||s1.est||s1.part||!(s1.cad>0)||!(s1.sec>0))return null;
+  /* 저장된 경로의 시각(t)은 '첫 좌표부터 몇 초'다 — 위치를 받은 동안 = 끝 점 t − 첫 점 t. 달린 시간에서 그만큼을 뺀 것이 위치를 못 받은 시간 */
+  const ta=+tr[0].t, tb=+tr[tr.length-1].t; if(!isFinite(ta)||!isFinite(tb)||tb<=ta)return null;
+  const span=(tb-ta)/(tb>1e11?1000:1), t1=r.sec-span; if(!(t1>=120)||t1>s1.sec-20)return null;   /* 2분 넘게 못 받은 기록만 · 첫 1km 칸 안에서 */
+  const later=sp.slice(1).filter(x=>x&&!x.est&&x.cad>0&&x.sec>0); if(!later.length)return null;
+  const lKm=later.reduce((a,x)=>a+(+x.part||1),0), lSec=later.reduce((a,x)=>a+x.sec,0), lSteps=later.reduce((a,x)=>a+x.sec*x.cad/60,0);
+  if(lKm<0.3||!(lSteps>100))return null;
+  const stride=lKm*1000/lSteps; if(!(stride>0.5&&stride<2.2))return null;
+  const cadRef=lSteps/lSec*60, steps=s1.sec*s1.cad/60-(s1.sec-t1)*cadRef/60; if(!(steps>60))return null;
+  let km=steps*stride/1000; km=Math.min(km,t1*(lKm/lSec));   /* 위치가 잡힌 뒤의 평균 속도보다 빠르게 치지 않는다 */
+  if(!(km>=0.1))return null;
+  return {sec:Math.round(t1),steps:Math.round(steps),stride:+stride.toFixed(3),km:+km.toFixed(3),cad:Math.round(steps/(t1/60))};
+}catch(e){ return null; } }
+function gapFixApply(r,g){
+  const sp=r.splits, s1=sp[0], gk=+g.km.toFixed(2);
+  r.gapFix={v:1,sec:g.sec,steps:g.steps,stride:g.stride,km:g.km,gps:r.km};
+  r.splits=[{km:gk,part:gk,sec:g.sec,pace:Math.round(g.sec/g.km),hr:null,cad:g.cad,est:true},
+    Object.assign({},s1,{km:+(g.km+1).toFixed(2),sec:Math.max(1,s1.sec-g.sec),pace:Math.max(1,s1.sec-g.sec),cad:null})]
+    .concat(sp.slice(1).map(x=>Object.assign({},x,{km:+((+x.km||0)+g.km).toFixed(2)})));
+  r.km=+(r.km+g.km).toFixed(3); r.paceAvg=Math.round(r.sec/r.km);
+  return r; }
+/* 저장돼 있는 기록 — 앱을 열 때 한 번씩 본다(본 기록은 다시 보지 않는다) */
+async function gapFixAll(){ try{
+  if(typeof S!=='undefined'&&S.running){ setTimeout(()=>{ gapFixAll(); },120000); return 0; }   /* 달리는 중에는 하지 않는다 */
+  let seen={}; try{ seen=JSON.parse(localStorage.getItem('rc_gapchk'))||{}; }catch(e){}
+  let n=0;
+  for(const r of RUNS.slice()){ if(!r||!r.rid||r.gapFix||seen[r.rid])continue;
+    const sp=r.splits||[], q=r.gq;
+    const cand=isAppRun(r)&&sp.length>=2&&sp[0]&&sp[0].cad>0&&q&&q.n>0&&q.n<r.sec*0.8;   /* 좌표 수가 달린 시간(초)의 80%가 안 되는 기록만 경로를 꺼내 본다 */
+    if(cand){ let tr=null; try{ tr=await TRK.full(r); }catch(e){}
+      if(!tr)continue;   /* 경로를 못 꺼냈다 — 다음에 다시 */
+      const g=gapFixCalc(r,tr); if(g){ gapFixApply(r,g); n++; } }
+    seen[r.rid]=1; }
+  try{ localStorage.setItem('rc_gapchk',JSON.stringify(seen)); }catch(e){}
+  if(n){ DEV.store.set('runs',RUNS); try{ afterRunsChanged(); }catch(e){} try{ if(typeof FB!=='undefined'&&FB.user)FB.sync().catch(()=>{}); }catch(e){} }
+  return n; }catch(e){ console.warn('gapFixAll',e); return 0; } }
+setTimeout(()=>{ gapFixAll(); },6000);
 /* 3장 — 목표 · 체력 */
 function rvGoalAxis(G){ const xs=[G.gs,G.P.lo,G.P.hi,G.fut.lo,G.fut.hi].filter(v=>v>0), lo=Math.min(...xs), hi=Math.max(...xs), pad=Math.max(30,(hi-lo)*.12), a=lo-pad, b=hi+pad, W=RVW, X=v=>10+(b-v)/(b-a)*(W-20);   /* 왼쪽 = 느림 · 오른쪽 = 빠름 */
   const nx=X((G.P.lo+G.P.hi)/2), gx=X(G.gs), fx0=X(G.fut.hi), fx1=X(G.fut.lo), fc=(fx0+fx1)/2;
@@ -14573,7 +14622,7 @@ function renderResult(host,r,s,opt){
   const sp=sp0(); const spMin=sp.length?Math.min(...sp.map(x=>x.pace)):0, spMax=sp.length?Math.max(...sp.map(x=>x.pace)):1;
   const JMP=splitJumps(sp,r.type||'free');
   const spF=sp.filter(x=>!x.part&&!x.est), spFast=spF.length?Math.min(...spF.map(x=>x.pace)):null, spFastS=spFast?fmtPace(spFast):'';
-  const splits=sp.map((x,i)=>{ const top=sp.length>=3&&!x.part&&!x.est&&fmtPace(x.pace)===spFastS; return `<div class="spr${top?' top':''}"><span>${x.part?x.part+'<small>km</small>':i+1}${top?'<small class="sp-top">최고</small>':''}${x.est?'<small style="color:var(--ink-3)"> 추정</small>':''}${!x.part&&JMP.has(+x.km)?'<small style="color:var(--ink-3)" title="앞뒤 1km보다 20% 넘게 빠름 — 위치가 튀었을 수 있어요"> 튐?</small>':''}</span><b>${fmtPace(x.pace)}</b><u><s style="width:${(30+70*(1-(x.pace-spMin)/Math.max(1,spMax-spMin))).toFixed(0)}%;background:${r.paceAvg&&x.pace<=r.paceAvg?'#5B2D86':'#C9B8E0'}"></s></u><i>${x.hr?(x.hrOff?`<span style="opacity:.45" title="심박계 값이 이상해 존·평균에서 뺀 1km">♥${x.hr}?</span>`:zdot(x.hr)):''}</i><i>${x.cad||''}</i></div>`; }).join('');
+  const splits=sp.map((x,i)=>{ const top=sp.length>=3&&spF.length>=2&&!x.part&&!x.est&&fmtPace(x.pace)===spFastS;   /* 온전한 1km가 둘 이상일 때만 '최고' */ return `<div class="spr${top?' top':''}"><span>${x.part?x.part+'<small>km</small>':i+1}${top?'<small class="sp-top">최고</small>':''}${x.est?'<small style="color:var(--ink-3)"> 추정</small>':''}${!x.part&&JMP.has(+x.km)?'<small style="color:var(--ink-3)" title="앞뒤 1km보다 20% 넘게 빠름 — 위치가 튀었을 수 있어요"> 튐?</small>':''}</span><b>${fmtPace(x.pace)}</b><u><s style="width:${(30+70*(1-(x.pace-spMin)/Math.max(1,spMax-spMin))).toFixed(0)}%;background:${r.paceAvg&&x.pace<=r.paceAvg?'#5B2D86':'#C9B8E0'}"></s></u><i>${x.hr?(x.hrOff?`<span style="opacity:.45" title="심박계 값이 이상해 존·평균에서 뺀 1km">♥${x.hr}?</span>`:zdot(x.hr)):''}</i><i>${x.cad||''}</i></div>`; }).join('');
   /* 판정 — 색: 지킴 초록 · 애매 호박 · 벗어남 빨강 */
   const vc=vd?(vd[1]==='ok'?'#1E9B5C':vd[1]==='bad'?'#D9412B':'#C98A00'):'#7A55B8';
   const rows=(pr.rows||[]).map(x=>`<li class="${x[2]||''}${String(x[1]).replace(/<[^>]+>/g,'').length>18?' long':''}"><i>${x[2]==='ok'?'✓':x[2]==='bad'?'✗':'·'}</i><span>${x[0]}</span><b>${x[1]}</b></li>`).join('');
