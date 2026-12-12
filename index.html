@@ -3180,7 +3180,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.62';
+const APPVER='23.63';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -15438,19 +15438,30 @@ function odoHTML(){ try{ const M=mileage(), n=Math.max(0,mileR(M.total)), ip=Str
 function paintOdo(){ try{ const o=$('hOdo'); if(o)o.outerHTML=odoHTML(); }catch(e){} }
 /* 켜고 기록을 불러온 뒤 한 번 — 클라우드에서 기록이 늦게 와도 잡히게 3초마다 최대 10번 본다 */
 /* ───────── 레벨 (v21.95) — 가지런으로 기록한 러닝 마일리지로 오른다 ─────────
-   그라운드 → 씨 → 잎 → 가지 × 동·은·금 → 크리스탈 가지 · 11단계 (사용자 결정 2026-11-23: 그라운드 추가 · 씨 30/60/100 · 가지 1,000/2,500/5,000 · 크리스탈 10,000).
+   (v23.63부터 23단계 — 아래 LV 주석) 처음엔 그라운드 → 씨 → 잎 → 가지 × 동·은·금 → 크리스탈 가지 · 11단계 (사용자 결정 2026-11-23: 그라운드 추가 · 씨 30/60/100 · 가지 1,000/2,500/5,000 · 크리스탈 10,000).
    문장 그림은 승인된 시안(금속 문장 · 빛이 지나감) 그대로. 내려가지 않는다(마일리지는 줄지 않음) · 기능을 막지 않는다 — 표시만 · 무료·플러스 같음.
    반짝임(금속 빛이 지나감)과 입체 회전(6초에 한 바퀴)은 내 레벨 문장만 — 머리 아이콘 · 레벨 카드 · 표의 내 칸 · 안내(사용자 결정 2026-11-23). 다른 단계는 멈춘 그림.
    보이는 곳: 홈 머리 아이콘 자리 · 러닝 마일리지를 누르면 맨 위 · 크리스탈은 영상으로 */
 const LV_P={seed:'M12 2.6C7.4 6.6 5.8 11.4 7.3 16c1 3.1 3 5.4 4.7 5.4s3.7-2.3 4.7-5.4C18.2 11.4 16.6 6.6 12 2.6z',
   leaf:'M4.2 19.8C3.2 11 9.6 3.8 20.8 3.2c.6 11.2-6.6 17.6-16.6 16.6zM4.4 19.1L2.2 21.3l.7.7 2.2-2.2z',
   gaji:'M 16.72 3.84 C 18.76 5.11 18.50 7.78 17.23 9.82 C 15.96 11.85 17.23 15.48 14.69 19.55 C 12.30 23.37 8.49 23.81 5.44 21.90 C 2.38 20.00 1.11 16.37 3.50 12.56 C 6.04 8.48 9.85 8.04 11.13 6.00 C 12.40 3.97 14.69 2.57 16.72 3.84Z M 16.17 3.14 L 17.48 0.60 Q 18.71 0.66 19.36 1.77 L 17.59 4.03Z',
+  flower:'M12.00 3.00a4.1 4.1 0 1 1 0 8.2a4.1 4.1 0 1 1 0 -8.2zM16.95 6.59a4.1 4.1 0 1 1 0 8.2a4.1 4.1 0 1 1 0 -8.2zM15.06 12.41a4.1 4.1 0 1 1 0 8.2a4.1 4.1 0 1 1 0 -8.2zM8.94 12.41a4.1 4.1 0 1 1 0 8.2a4.1 4.1 0 1 1 0 -8.2zM7.05 6.59a4.1 4.1 0 1 1 0 8.2a4.1 4.1 0 1 1 0 -8.2z',
+  fruit:'M12 6.6a7.6 7.6 0 1 1 0 15.2a7.6 7.6 0 1 1 0-15.2zM11.3 7V3h1.4v4zM12.6 5c1.1-2.3 3.4-3.2 6-2.7-.5 2.6-2.7 3.8-6 2.7z',
+  moon:'M15.6 2.6A9.9 9.9 0 1 0 21.6 16.2 7.9 7.9 0 0 1 15.6 2.6z',
+  star:'M12.00 2.80 L14.41 9.28 L21.32 9.57 L15.90 13.87 L17.76 20.53 L12.00 16.70 L6.24 20.53 L8.10 13.87 L2.68 9.57 L9.59 9.28Z',
   ground:'M6.6 9.8a3 3 0 0 1 .3-6 4.3 4.3 0 0 1 8.3-1 3.5 3.5 0 0 1 2.4 7zM8.4 11.6l-1 2.6M12.2 11.6l-1 2.6M16 11.6l-1 2.6M10.3 14.6l-.8 2M14.1 14.6l-.8 2M2.6 21.2C6 19 9 18.4 12 18.4s6 .6 9.4 2.8c-.4 1-1.2 1.6-2.3 1.6H4.9c-1.1 0-1.9-.6-2.3-1.6z'};
 const LV_V={seed:'M12 6.2C10.6 9.6 10.6 14.6 12 18.6',leaf:'M4.8 19.2C8.6 15.6 13.2 10.6 18.6 5.4M8.6 15.4L8.1 11M11.4 12.6L11.2 8.2M14.2 9.8L14.6 6.3M8.6 15.4L13.1 15.9M11.4 12.6L15.9 13M14.2 9.8L17.8 10',
-  gaji:'M 11.37 5.16 L 14.12 4.62 L 14.12 8.01 L 17.17 6.52 L 17.88 9.23',ground:'M5.5 20.7c2.2-.7 4.3-1 6.5-1M14.4 20.3l1.4.3M8.6 21.6l1.2-.2'};
-const LV=[['그라운드','GROUND','e','ground',0],['동씨','BRONZE SEED','b','seed',30],['은씨','SILVER SEED','s','seed',60],['금씨','GOLD SEED','g','seed',100],
-  ['동잎','BRONZE LEAF','b','leaf',150],['은잎','SILVER LEAF','s','leaf',300],['금잎','GOLD LEAF','g','leaf',500],
-  ['동가지','BRONZE GAJI','b','gaji',1000],['은가지','SILVER GAJI','s','gaji',2500],['금가지','GOLD GAJI','g','gaji',5000],['크리스탈 가지','CRYSTAL GAJI','c','gaji',10000]]
+  gaji:'M 11.37 5.16 L 14.12 4.62 L 14.12 8.01 L 17.17 6.52 L 17.88 9.23',ground:'M5.5 20.7c2.2-.7 4.3-1 6.5-1M14.4 20.3l1.4.3M8.6 21.6l1.2-.2',
+  flower:'M12 9.5a2.7 2.7 0 1 0 0 5.4a2.7 2.7 0 1 0 0-5.4',fruit:'M8 13.4c.5-2 1.8-3.2 3.6-3.6',
+  moon:'M8.2 13.2a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 1 0 0-2.2M11.6 17.4a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6M7.6 8.6a.7.7 0 1 0 0 1.4a.7.7 0 1 0 0-1.4',star:'M12 6.4V12.6M12 12.6L6.4 10.6M12 12.6L17.6 10.6M12 12.6L8.5 17.6M12 12.6L15.5 17.6'};
+/* v23.63 23단계(사용자 결정 2026-12-12 가안) — 그라운드 → 씨 → 잎 → 꽃 → 열매 → 달 → 별 → 가지 × 동·은·금 → 크리스탈 가지.
+   씨 30/60/100 · 크리스탈 10,000은 그대로, 예전 기준(150 · 300 · 500 · 1,000 · 2,500 · 5,000)도 모두 남기고 그 사이를 채웠다 — 이미 받은 레벨과 받은 날짜가 그대로 맞는다.
+   가장 긴 간격 5,000km → 1,500km. 예전 11단계: 그라운드 0 · 씨 30/60/100 · 잎 150/300/500 · 가지 1,000/2,500/5,000 · 크리스탈 10,000 */
+const LV=[['그라운드','GROUND','e','ground',0]].concat(
+  [['씨','SEED','seed',[30,60,100]],['잎','LEAF','leaf',[150,200,300]],['꽃','FLOWER','flower',[400,500,600]],['열매','FRUIT','fruit',[800,1000,1250]],
+   ['달','MOON','moon',[1500,2000,2500]],['별','STAR','star',[3000,4000,5000]],['가지','GAJI','gaji',[6000,7500,9000]]]
+   .flatMap(([ko,en,p,km])=>[['동','BRONZE','b'],['은','SILVER','s'],['금','GOLD','g']].map(([mk,me,m],x)=>[mk+ko,me+' '+en,m,p,km[x]])),
+  [['크리스탈 가지','CRYSTAL GAJI','c','gaji',10000]])
   .map(([ko,en,m,p,km])=>({ko,en,m,p,km}));
 const LV_TC={e:'#D8C7A6',b:'#E7A774',s:'#E3E8EE',g:'#F2C94C',c:'#C9A2F0'};
 const CRYS_STILL='data:image/jpeg;base64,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';
@@ -15539,7 +15550,7 @@ function lvCrystalOpen(){ let v=document.getElementById('lvVid'); if(v)v.remove(
   document.body.appendChild(v); v.addEventListener('click',e=>{ if(e.target===v||e.target.closest('[data-lvclose]'))v.remove(); }); }
 document.addEventListener('click',e=>{ if(e.target.closest('[data-lvcrys]')){ lvCrystalOpen(); return; }
   const la=e.target.closest('[data-lvall]'); if(la){ lvSheet(); return; }   /* v23.06 목록 창 */
-  const c=e.target.closest('[data-lvc]'); if(c){ if(Date.now()-(window.__lvSwT||0)<400)return; const j=+c.dataset.lvc; if(j===10)return lvCrystalOpen(); const X=LV[j]; try{ toast(`${X.ko} · ${j===0?'처음 0~30km':kmc(X.km)+'km부터'}`); }catch(err){} } });
+  const c=e.target.closest('[data-lvc]'); if(c){ if(Date.now()-(window.__lvSwT||0)<400)return; const j=+c.dataset.lvc; if(LV[j]&&LV[j].m==='c')return lvCrystalOpen(); const X=LV[j]; try{ toast(`${X.ko} · ${j===0?'처음 0~30km':kmc(X.km)+'km부터'}`); }catch(err){} } });
 /* 메달 획득 — 처음 켠 날 한 번(지금 단계 메달) · 레벨이 오른 날 한 번(사용자: '메달이라 생각', '메달 획득') — 지금까지 뛴 거리로 바로 시작(그라운드부터 다시 하지 않음) */
 /* ═══ v23.42 레벨업 선물 배달(사용자 가안) · 메달함(사용자 가안) ═══
    레벨이 오르면 다음에 앱을 열 때 → 화면 가운데 선물 상자(흔들림) → 누르면 팡 소리·진동 + 화면 가득 꽃가루 + 메달.
