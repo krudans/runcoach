@@ -3180,7 +3180,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    런코치 v3
    기기 기능은 DEV 창구 한 겹을 거친다 → 네이티브 이식 시 안쪽만 교체
    ══════════════════════════════════════════════════════════════════════ */
-const APPVER='23.60';
+const APPVER='23.61';
 
 /* ───────── 새 버전 자동 받기 ─────────
    옛날 서비스워커가 헌 파일을 붙들고 안 놓는 일이 계속 있었다.
@@ -7215,7 +7215,7 @@ function finish(completed){
   else closeSegAt();
   renderSummary(completed);
   S._fin={completed:!!completed}; liveSave();
-  try{ if(autoSaveOk(S.result))commitRun(); }catch(e){ console.error('auto save',e); }   /* 종료하면 바로 저장 — 실수로 켰다 끈 것만 묻는다 */
+  try{ if(autoSaveOk(S.result)&&commitRun()&&S._rr)S._rr(); }catch(e){ console.error('auto save',e); }   /* 종료하면 바로 저장 — 실수로 켰다 끈 것만 묻는다 */
   try{ sumButtons(); }catch(e){}
   DEV.speak(completed?`운동을 마쳤습니다. 거리는 ${(S.dist/1000).toFixed(1)}킬로미터, 시간은 ${fmtTimeVoice(S.elapsed)}입니다. 수고하셨습니다.`:'운동을 종료했습니다.',true);
 
@@ -7474,7 +7474,11 @@ function renderSummary(completed){
   if(S.rp)S.result.rp={sec:S.rp.sec,dS:S.rp.dS,cp:S.rp.cp,start:Math.round(S.rp.start),mid:Math.round(S.rp.mid),end:Math.round(S.rp.end),adapt:S.rp.adapt};
   else if(!S.act||S.act==='run'){ try{ const g=GOAL; if(g&&g.m&&(g.kind==='race'||g.kind==='finish')&&g.date&&String(g.date).slice(0,10)===ldate(S.result.date).slice(0,10)&&!S.contOf)S.result.race={goal:true,name:goalLabel(g),role:'goal',m:g.m}; }catch(e){} }   /* 일정에 대회 칸이 없던 예전 일정도 목표 날 기록은 대회로 */   /* 신청한 대회 날 — 저장할 때 대회 기록으로 남긴다 */   /* 이어서 뛴 조각 — 계획 칸은 앞 기록이 가진다 */
   if(S.act&&S.act!=='run'){ Object.assign(S.result,{act:S.act,title:ACTK[S.act].nm,name:ACTK[S.act].nm,steps:(S.cad&&S.cad.steps)||null}); }
-  try{ SH.fromView='sum'; if(S.act&&S.act!=='run')renderActResult($('sNew'),S.result); else renderResult($('sNew'),S.result,(s.d==='free'||S.contOf)?null:s,{noPoints:s.d!=='free'}); }catch(e){ console.error(e); $('sOld').hidden=false; }
+  /* v23.61 결과 화면을 그리는 일을 따로 둔다 — 저장(commitRun) 뒤에 한 번 더 그린다. 전엔 저장 전에 한 번만 그려
+     '목표 · 체력'(체력·피로·컨디션, 최근 8주 거리, 이번 주 달성)과 분석의 체력·피로에 방금 뛴 기록이 빠져 있었다(러닝일지·저장 이미지와 숫자가 달랐다) */
+  const contS=(s.d==='free'||S.contOf)?null:s;
+  S._rr=()=>{ try{ SH.fromView='sum'; if(S.act&&S.act!=='run')renderActResult($('sNew'),S.result); else renderResult($('sNew'),S.result,contS,{noPoints:s.d!=='free'}); }catch(e){ console.error(e); $('sOld').hidden=false; } };
+  S._rr();
   /* 이어서 뛴 조각 — 이 조각만으로 판정하지 않고, 합친 거리를 먼저 보여 준다 */
   if(S.contOf){ try{ const f=RUNS.find(x=>x.rid===S.contOf); if(f){ const a=contTotal(f), tot=a+S.result.km, el=document.createElement('div'); el.className='note green'; el.style.margin='0 0 12px';
       el.innerHTML=`<b>이어서 뛴 기록</b> — 앞 기록 ${a.toFixed(2)}km + 이번 ${S.result.km.toFixed(2)}km = <b>${tot.toFixed(2)}km</b> / 약속 ${fmtKm1(f.planKm)}km<br>판정은 앞 기록과 합쳐서 한 번`; $('sNew').querySelectorAll('.cont-frag').forEach(x=>x.remove());   /* 같은 말이 두 번 나오지 않게 — 결과 화면에선 위 한 줄만 */ $('sNew').prepend(el); } }catch(e){} }
@@ -7803,7 +7807,7 @@ function liveResume(o,ix){
   Object.assign(S,o);
   if(typeof ix==='number')pendingIx=ix;
   if(S.hr)S.hr.dev=null;
-  if(S._fin){ S.running=false; renderSummary(!!S._fin.completed); try{ if(autoSaveOk(S.result))commitRun(); }catch(e){} try{ sumButtons(); }catch(e){} show('sum'); return; }   /* 끝난 뒤 저장 안 된 채 남은 것(예전 판에서 넘어옴 포함)도 바로 저장 */
+  if(S._fin){ S.running=false; renderSummary(!!S._fin.completed); try{ if(autoSaveOk(S.result)&&commitRun()&&S._rr)S._rr(); }catch(e){} try{ sumButtons(); }catch(e){} show('sum'); return; }   /* 끝난 뒤 저장 안 된 채 남은 것(예전 판에서 넘어옴 포함)도 바로 저장 */
   /* 이어서 — 꺼져 있던 동안은 멈춘 것으로. 다시 시작하면 그 자리부터 잰다 */
   S.running=true; S.paused=true; S._p=Date.now();
   S.pausedAt=(Date.now()-S.t0)/1000-(S.elapsed||0);
